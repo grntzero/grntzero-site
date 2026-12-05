@@ -101,15 +101,15 @@
         c.strokeStyle = '#4a3320'; c.lineWidth = 0.22 * u; c.beginPath(); c.arc(px, pz, (R + 0.2) * u, 0, 6.3); c.stroke();
         c.strokeStyle = '#c9a23a'; c.lineWidth = 0.13 * u; c.beginPath(); c.arc(px, pz, (R + 0.2) * u, 0, 6.3); c.stroke();
         c.strokeStyle = 'rgba(255,236,160,0.7)'; c.lineWidth = 0.03 * u; c.beginPath(); c.arc(px, pz, (R + 0.23) * u, 3.4, 5.2); c.stroke();
-        for (let k = 0; k < 8; k++) { const a = (k / 8) * 6.2832 + 0.39; c.fillStyle = '#6b4f22'; c.beginPath(); c.arc(px + Math.cos(a) * (R + 0.2) * u, pz + Math.sin(a) * (R + 0.2) * u, 0.05 * u, 0, 6.3); c.fill(); }
+        for (let k = 0; k < 8; k++) { const a = (k / 8) * 6.2832 + 0.39; c.fillStyle = '#6b4f22'; c.beginPath(); c.arc(px + TG.dm.cos(a) * (R + 0.2) * u, pz + TG.dm.sin(a) * (R + 0.2) * u, 0.05 * u, 0, 6.3); c.fill(); }
         c.fillStyle = '#4a3320'; c.beginPath(); c.arc(px, pz, R * 0.2 * u, 0, 6.3); c.fill();
         c.fillStyle = '#c46a3a'; c.beginPath(); c.arc(px, pz, R * 0.2 * u - 3, 0, 6.3); c.fill();
         c.fillStyle = '#ffd966'; c.beginPath(); c.arc(px - R * 0.05 * u, pz - R * 0.05 * u, R * 0.06 * u, 0, 6.3); c.fill();
       };
       AR.floorGears.forEach(([gx, gz, th]) => { pit(gx, gz, FG.R); });
-      AR.floorGears.forEach(([gx, gz, th]) => { pit(gx + Math.cos(th) * FG.d, gz + Math.sin(th) * FG.d, FG.r); });
+      AR.floorGears.forEach(([gx, gz, th]) => { pit(gx + TG.dm.cos(th) * FG.d, gz + TG.dm.sin(th) * FG.d, FG.r); });
       // 맞물리는 틈은 다시 짙게 (두 홈의 테가 겹친 곳)
-      AR.floorGears.forEach(([gx, gz, th]) => { const mx = gx + Math.cos(th) * (FG.R - 0.05), mz = gz + Math.sin(th) * (FG.R - 0.05); c.fillStyle = '#4b3a44'; c.beginPath(); c.arc(X(mx), Z(mz), 0.42 * u, 0, 6.3); c.fill(); });
+      AR.floorGears.forEach(([gx, gz, th]) => { const mx = gx + TG.dm.cos(th) * (FG.R - 0.05), mz = gz + TG.dm.sin(th) * (FG.R - 0.05); c.fillStyle = '#4b3a44'; c.beginPath(); c.arc(X(mx), Z(mz), 0.42 * u, 0, 6.3); c.fill(); });
       // 안쪽 분출구 둘레: 옅은 물기 자국 (바닥에 붙어 있음)
       AR.vents2.forEach(([vx, vz]) => { const q = c.createRadialGradient(X(vx), Z(vz), 0.8 * u, X(vx), Z(vz), 1.7 * u); q.addColorStop(0, 'rgba(60,40,50,0.22)'); q.addColorStop(1, 'rgba(60,40,50,0)'); c.fillStyle = q; c.beginPath(); c.arc(X(vx), Z(vz), 1.7 * u, 0, 6.3); c.fill(); });
       // 가장자리 테두리 타일 (두 칸 폭의 긴 돌) + 안쪽 황동 줄
@@ -167,7 +167,7 @@
       ring(184, 7, '#7c5a1e');
       c.fillStyle = '#c0962f'; c.beginPath(); c.arc(0, 0, 180, 0, 6.3); c.fill();       // 안쪽 판
       for (let i = 0; i < 8; i++) { // 리벳
-        const a = (i / 8) * 6.2832 + 0.39, x = Math.cos(a) * 206, y = Math.sin(a) * 206;
+        const a = (i / 8) * 6.2832 + 0.39, x = TG.dm.cos(a) * 206, y = TG.dm.sin(a) * 206;
         c.fillStyle = '#6b4a16'; c.beginPath(); c.arc(x + 1.5, y + 2.5, 13, 0, 6.3); c.fill();
         c.fillStyle = '#e6c25a'; c.beginPath(); c.arc(x, y, 11.5, 0, 6.3); c.fill();
         c.fillStyle = '#fff0b0'; c.beginPath(); c.arc(x - 3.5, y - 4, 4.5, 0, 6.3); c.fill();
@@ -176,12 +176,12 @@
       c.lineCap = 'round';
       for (let i = 0; i < 12; i++) {
         const a = (i / 12) * 6.2832, r0 = i % 2 ? 112 : 96, r1 = 160;
-        c.strokeStyle = '#7c5a1e'; c.lineWidth = 15; c.beginPath(); c.moveTo(Math.cos(a) * r0, Math.sin(a) * r0); c.lineTo(Math.cos(a) * r1, Math.sin(a) * r1); c.stroke();
-        c.strokeStyle = '#dcb548'; c.lineWidth = 7; c.beginPath(); c.moveTo(Math.cos(a) * r0 - 2, Math.sin(a) * r0 - 3); c.lineTo(Math.cos(a) * r1 - 2, Math.sin(a) * r1 - 3); c.stroke();
+        c.strokeStyle = '#7c5a1e'; c.lineWidth = 15; c.beginPath(); c.moveTo(TG.dm.cos(a) * r0, TG.dm.sin(a) * r0); c.lineTo(TG.dm.cos(a) * r1, TG.dm.sin(a) * r1); c.stroke();
+        c.strokeStyle = '#dcb548'; c.lineWidth = 7; c.beginPath(); c.moveTo(TG.dm.cos(a) * r0 - 2, TG.dm.sin(a) * r0 - 3); c.lineTo(TG.dm.cos(a) * r1 - 2, TG.dm.sin(a) * r1 - 3); c.stroke();
       }
       // 가운데 톱니 문양 (구리)
-      c.fillStyle = '#6b4a16'; c.beginPath(); for (let i = 0; i <= 40; i++) { const a = (i / 40) * 6.2832, r = (i % 4 < 2) ? 78 : 62; c.lineTo(Math.cos(a) * r, Math.sin(a) * r); } c.closePath(); c.fill();
-      c.fillStyle = '#c46a3a'; c.beginPath(); for (let i = 0; i <= 40; i++) { const a = (i / 40) * 6.2832, r = (i % 4 < 2) ? 71 : 56; c.lineTo(Math.cos(a) * r, Math.sin(a) * r); } c.closePath(); c.fill();
+      c.fillStyle = '#6b4a16'; c.beginPath(); for (let i = 0; i <= 40; i++) { const a = (i / 40) * 6.2832, r = (i % 4 < 2) ? 78 : 62; c.lineTo(TG.dm.cos(a) * r, TG.dm.sin(a) * r); } c.closePath(); c.fill();
+      c.fillStyle = '#c46a3a'; c.beginPath(); for (let i = 0; i <= 40; i++) { const a = (i / 40) * 6.2832, r = (i % 4 < 2) ? 71 : 56; c.lineTo(TG.dm.cos(a) * r, TG.dm.sin(a) * r); } c.closePath(); c.fill();
       c.fillStyle = '#6b4a16'; c.beginPath(); c.arc(0, 0, 24, 0, 6.3); c.fill();
       c.fillStyle = '#e6c25a'; c.beginPath(); c.arc(0, 0, 17, 0, 6.3); c.fill();
       // 윗빛 한 줄
@@ -196,7 +196,7 @@
       c.fillStyle = '#2a2433'; c.beginPath(); c.arc(0, 0, 100, 0, 6.3); c.fill();
       c.strokeStyle = '#6e6480'; c.lineWidth = 12;
       for (let i = -3; i <= 3; i++) { c.beginPath(); c.moveTo(i * 26, -Math.sqrt(10000 - i * i * 676)); c.lineTo(i * 26, Math.sqrt(10000 - i * i * 676)); c.stroke(); }
-      for (let i = 0; i < 8; i++) { const a = (i / 8) * 6.283; c.fillStyle = '#6b4a16'; c.beginPath(); c.arc(Math.cos(a) * 110, Math.sin(a) * 110, 6, 0, 6.3); c.fill(); }
+      for (let i = 0; i < 8; i++) { const a = (i / 8) * 6.283; c.fillStyle = '#6b4a16'; c.beginPath(); c.arc(TG.dm.cos(a) * 110, TG.dm.sin(a) * 110, 6, 0, 6.3); c.fill(); }
     });
   }
 
@@ -256,11 +256,11 @@
     for (let i = 0; i <= N; i++) {
       const a = (i / N) * Math.PI * 2, k = i % 4;
       const rad = k === 0 || k === 3 ? r : R;
-      const x = Math.cos(a) * rad, y = Math.sin(a) * rad;
+      const x = TG.dm.cos(a) * rad, y = TG.dm.sin(a) * rad;
       if (i === 0) s.moveTo(x, y); else s.lineTo(x, y);
     }
     const hole = new T.Path(); hole.absarc(0, 0, r * 0.3, 0, Math.PI * 2, true); s.holes.push(hole);
-    for (let i = 0; i < 4; i++) { const a = (i / 4) * Math.PI * 2 + 0.6, hp = new T.Path(); hp.absarc(Math.cos(a) * r * 0.64, Math.sin(a) * r * 0.64, r * 0.19, 0, Math.PI * 2, true); s.holes.push(hp); }
+    for (let i = 0; i < 4; i++) { const a = (i / 4) * Math.PI * 2 + 0.6, hp = new T.Path(); hp.absarc(TG.dm.cos(a) * r * 0.64, TG.dm.sin(a) * r * 0.64, r * 0.19, 0, Math.PI * 2, true); s.holes.push(hp); }
     const g = new T.ExtrudeGeometry(s, { depth, bevelEnabled: false, curveSegments: 4 });
     g.translate(0, 0, -depth / 2);
     return g;
@@ -271,11 +271,11 @@
     const s = new T.Shape(), p = (Math.PI * 2) / teeth;
     for (let i = 0; i < teeth; i++) {
       const a = i * p;
-      [[-0.27, root], [-0.17, 1], [0.17, 1], [0.27, root]].forEach(([k, rad], j) => { const x = Math.cos(a + k * p) * rad, y = Math.sin(a + k * p) * rad; if (i === 0 && j === 0) s.moveTo(x, y); else s.lineTo(x, y); });
+      [[-0.27, root], [-0.17, 1], [0.17, 1], [0.27, root]].forEach(([k, rad], j) => { const x = TG.dm.cos(a + k * p) * rad, y = TG.dm.sin(a + k * p) * rad; if (i === 0 && j === 0) s.moveTo(x, y); else s.lineTo(x, y); });
     }
     s.closePath();
     const hole = new T.Path(); hole.absarc(0, 0, 0.24, 0, Math.PI * 2, true); s.holes.push(hole);
-    for (let i = 0; i < 5; i++) { const a = (i / 5) * Math.PI * 2 + 0.3, hp = new T.Path(); hp.absarc(Math.cos(a) * 0.55, Math.sin(a) * 0.55, 0.15, 0, Math.PI * 2, true); s.holes.push(hp); }
+    for (let i = 0; i < 5; i++) { const a = (i / 5) * Math.PI * 2 + 0.3, hp = new T.Path(); hp.absarc(TG.dm.cos(a) * 0.55, TG.dm.sin(a) * 0.55, 0.15, 0, Math.PI * 2, true); s.holes.push(hp); }
     const g = new T.ShapeGeometry(s, 5);
     g.rotateX(-Math.PI / 2);
     return g;
@@ -413,7 +413,7 @@
     for (let z = -fz + (2 * fz) / Math.round((2 * fz) / STEP); z < fz - 0.01; z += (2 * fz) / Math.round((2 * fz) / STEP)) { post(-fx, z); post(fx, z); }
     const rail = new T.CylinderGeometry(1, 1, 1, 6);
     [[-fx, -fz, fx, -fz], [-fx, fz, fx, fz], [-fx, -fz, -fx, fz], [fx, -fz, fx, fz]].forEach((r) => {
-      const len = Math.hypot(r[2] - r[0], r[3] - r[1]);
+      const len = TG.dm.hypot(r[2] - r[0], r[3] - r[1]);
       const horizontalX = Math.abs(r[2] - r[0]) > 0.1;
       [0.7, 1.4].forEach((h) => {
         if (horizontalX) add('brass', rail, (r[0] + r[2]) / 2, ch + h, r[1], 0, 0.12, len, 0.12, 0, Math.PI / 2);
@@ -427,8 +427,8 @@
     add('stone2', cylBig, tp.x, 0.08, tp.z, 0, 5.1, 0.16, 5.1);
     add('brass', new T.TorusGeometry(4.7, 0.12, 5, 40), tp.x, 0.46, tp.z, 0, 1, 1, 1, Math.PI / 2);
     for (let i = 0; i < 10; i++) { // 낮은 화분 (탑 옆·뒤에만)
-      const a = (i / 10) * Math.PI * 2 + 0.2, x = tp.x + Math.cos(a) * 4.2, z = tp.z + Math.sin(a) * 4.2;
-      if (Math.sin(a) > 0.2) continue; // 앞쪽(시계 쪽)은 비워 둠
+      const a = (i / 10) * Math.PI * 2 + 0.2, x = tp.x + TG.dm.cos(a) * 4.2, z = tp.z + TG.dm.sin(a) * 4.2;
+      if (TG.dm.sin(a) > 0.2) continue; // 앞쪽(시계 쪽)은 비워 둠
       add('copper', cyl, x, 0.68, z, 0, 0.4, 0.5, 0.4);
       add('leaf', ico, x, 1.1, z, 0, 0.52, 0.4, 0.52);
       add(i % 2 ? 'flowerR' : 'flowerY', sph, x + 0.2, 1.42, z + 0.15, 0, 0.14);
@@ -437,7 +437,7 @@
 
     // 뒤쪽 원경 집 (절차 생성, 멀리)
     const house = (x, z, w, d, h, ry, wallKey) => {
-      const c = Math.cos(ry), sn = Math.sin(ry);
+      const c = TG.dm.cos(ry), sn = TG.dm.sin(ry);
       const L = (lx, ly, lz) => [x + lx * c + lz * sn, ly, z - lx * sn + lz * c];
       let p = L(0, h / 2, 0); addFar(wallKey, box, p[0], p[1], p[2], ry, w, h, d);
       const rh = Math.min(3, d * 0.6);
@@ -461,7 +461,7 @@
       addFar('leaf', ico, x - 0.5 * s, 2.0 * s, z - 0.4 * s, TG.rr(0, 3), 0.75 * s);
     };
     [[-31, -18, 1.5], [31, -18, 1.5], [-22.5, 17.5, 1.3], [22.5, 17.5, 1.3], [-34, 6, 1.6], [34, 6, 1.6], [-12.5, -19.5, 1.1], [12.5, -19.5, 1.1], [-3.5, -20, 1.0], [3.5, -20, 1.0]].forEach((t) => tree(t[0], t[1], t[2]));
-    for (let x = -26; x <= 26; x += 3.2) { const z = 17.4 + Math.sin(x) * 0.4; addFar(x % 2 ? 'leaf' : 'leaf2', ico, x, 0.5, z, x, 1.0, 0.65, 0.9); }
+    for (let x = -26; x <= 26; x += 3.2) { const z = 17.4 + TG.dm.sin(x) * 0.4; addFar(x % 2 ? 'leaf' : 'leaf2', ico, x, 0.5, z, x, 1.0, 0.65, 0.9); }
     // 광장 가장자리 화분 (낮게)
     PLANTERS.forEach(([x, z], i) => {
       add('copper', cyl, x, 0.4, z, 0, 0.5, 0.8, 0.5); add('brass', new T.TorusGeometry(0.5, 0.07, 5, 12), x, 0.8, z, 0, 1, 1, 1, Math.PI / 2);
@@ -472,7 +472,7 @@
 
     // 벽면 톱니: 울타리 밖 벽돌 벽에 붙어 천천히 돎 (전투 영역 안에는 두지 않음)
     const wallPanel = (x, z, ry, w, h) => {
-      const c = Math.cos(ry), sn = Math.sin(ry);
+      const c = TG.dm.cos(ry), sn = TG.dm.sin(ry);
       addFar('brick', box, x, h / 2, z, ry, w, h, 0.6);
       addFar('stone2', box, x, h + 0.14, z, ry, w + 0.4, 0.28, 0.9);
       [-1, 1].forEach((k) => addFar('stone', box, x + k * (w / 2) * c, h / 2 + 0.2, z - k * (w / 2) * sn, ry, 0.7, h + 0.4, 0.8));
@@ -545,6 +545,16 @@
     AR.setMap('pipe');
   };
   // 던전 맵 바꿔 끼우기(그림만): 그룹 보이기·바닥 재질·가운데 소품. 없는 id = 광장
+  // 11-27 층별 맵 모습(그림만): n = 0 광장/끔 · 1~3 층 · 4 보스전. 맵 rec.fl = { 이름: Group } 켜고 끄기(rec.flShow[n]) + 빛 배율(rec.flLook[n] = { hemi, sun, fog }) — game.js 가 startFloor·startBossIntro·applyTheme 에서 부름
+  AR.flK = { hemi: 1, sun: 1, fog: 0 }; AR.floorN = 0;
+  AR.setFloorLook = function (n) {
+    AR.floorN = n | 0;
+    for (const k in AR.maps) { const r = AR.maps[k]; if (!r.fl) continue; const on = (k === AR.mapId && r.flShow && r.flShow[AR.floorN]) || []; for (const key in r.fl) r.fl[key].visible = on.indexOf(key) >= 0; }
+    const m = AR.map, L = (m && m.flLook && m.flLook[AR.floorN]) || null;
+    AR.flK = { hemi: L && L.hemi != null ? Math.max(0.9, L.hemi) : 1, sun: L && L.sun != null ? L.sun : 1, fog: L && L.fog ? L.fog : 0, sunCol: L ? L.sunCol : null };
+    try { const R = TG.R, G = TG.G; if (R && R.sun && G && G.sunBase) { R.sun.intensity = G.sunBase * AR.flK.sun; R.sun.color.set(G.sunCol || 0xfff1dc); if (AR.flK.sunCol) R.sun.color.lerp(new T.Color(AR.flK.sunCol), 0.45); } } catch (e) { /* 무시 */ } // 햇빛 색은 단계 색에 층 색을 45% 만 섞음(단계 1·5·10 색 차이는 유지)
+    if (m && m.onFloor) m.onFloor(AR.floorN);
+  };
   AR.setMap = function (id) {
     if (!AR.maps[id]) id = 'pipe';
     AR.mapId = id;
@@ -571,7 +581,7 @@
     AR.floorGears.forEach(([x, z, th], i) => {
       // 눕힌 톱니는 rotation.y = b 일 때 이빨이 방향 -b 를 봄 → 큰 것은 이빨, 작은 것은 틈이 서로를 보게 맞춤
       tmpM.compose(tmpP.set(x, 0.012, z), tmpQ.setFromEuler(tmpE.set(0, -th + t * w, 0)), tmpS.set(FG.R, 1, FG.R)); big.setMatrixAt(i, tmpM);
-      tmpM.compose(tmpP.set(x + Math.cos(th) * FG.d, 0.012, z + Math.sin(th) * FG.d), tmpQ.setFromEuler(tmpE.set(0, -(th + Math.PI + Math.PI / FG.n) - t * w * (FG.N / FG.n), 0)), tmpS.set(FG.r, 1, FG.r)); small.setMatrixAt(i, tmpM);
+      tmpM.compose(tmpP.set(x + TG.dm.cos(th) * FG.d, 0.012, z + TG.dm.sin(th) * FG.d), tmpQ.setFromEuler(tmpE.set(0, -(th + Math.PI + Math.PI / FG.n) - t * w * (FG.N / FG.n), 0)), tmpS.set(FG.r, 1, FG.r)); small.setMatrixAt(i, tmpM);
     });
     big.instanceMatrix.needsUpdate = small.instanceMatrix.needsUpdate = true;
   };
@@ -622,7 +632,7 @@
           AR.ventT[i] = TG.rr(4, 8);
           const [x, z, k] = AR.ventAll[i];
           TG.FX.steam(x, z, 0.2, k);
-          if (player) { const d = Math.hypot(player.x - x, player.z - z); if (d < 16) TG.A.play('sfx_steam', { gain: (i > 3 ? 0.22 : 0.35) * (1 - d / 16), pan: TG.clamp((x - player.x) / 12, -1, 1) }); }
+          if (player) { const d = TG.dm.hypot(player.x - x, player.z - z); if (d < 16) TG.A.play('sfx_steam', { gain: (i > 3 ? 0.22 : 0.35) * (1 - d / 16), pan: TG.clamp((x - player.x) / 12, -1, 1) }); }
         }
       });
     } else if (AR.map && AR.map.ambient) AR.map.ambient(dt, t, player); // 던전 맵 꾸밈(그림만 — 규칙 난수 X)

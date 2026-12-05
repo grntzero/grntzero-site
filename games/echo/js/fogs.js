@@ -174,10 +174,17 @@
       faces: [{ brow: true, mouth: 'pout' }, { brow: 'worry', mouth: 'o', sweat: true }, { brow: 'worry', lid: 0.26, mouth: 'wavy', sweat: true }] });
     // 11-24 귀여운 보스(쎄니 「삐진 먹구름」·베리 「잠꾸러기 큰 나무」, 계획 v8 11쪽): 같은 포도송이 모양·같은 규칙 틀, 재질(표정 3벌)만 바꿔 끼움 — 새 3D 없음(크레딧 0)
     //  먹구름: 삐짐(눈썹↘·삐죽) → 놀람(물감 맞음) → 웃음(친구) / 큰 나무: 쿨쿨(눈 감김) → 하품(반쯤 뜸) → 웃음. 무서운 얼굴 X
-    const bossMatCloud = fogMat({ color: 0x8e8ca8, key: 'bosscloud', rim: 0.45, spec: 0, flashCol: 'vec3(0.92, 0.82, 1.05)', gy0: '0.0', gy1: '3.9', cx: '0.0', cy: '2.015', cz: '0.13', sep: 0.27, ey: 0.1, size: 0.205,
+    const bossMatCloud = fogMat({ color: 0xd8dcee, key: 'bosscloud', rim: 0.55, spec: 0.6, flashCol: 'vec3(1.0, 0.9, 1.05)', gy0: '0.0', gy1: '4.6', cx: '0.0', cy: '2.3', cz: '-0.3', sep: 0.3, ey: 0.1, size: 0.205,
       sel: 'uMood', fUni: ' uniform float uMood;', uni: { uMood: bossMood }, faces: [{ brow: true, mouth: 'pout' }, { mouth: 'o' }, { mouth: 'smile' }] });
     const bossMatTree = fogMat({ color: 0x8fb86a, key: 'bosstree', rim: 0.4, spec: 0, flashCol: 'vec3(1.0, 0.86, 0.92)', gy0: '0.0', gy1: '3.9', cx: '0.0', cy: '2.9', cz: '0.1', sep: 0.27, ey: 0.1, size: 0.205, // 11-24 얼굴 중심 = 나무 수관 가운데(looks.js bossC)
       sel: 'uMood', fUni: ' uniform float uMood;', uni: { uMood: bossMood }, faces: [{ lid: 0.78, mouth: 'flat' }, { lid: 0.3, mouth: 'o' }, { mouth: 'smile' }] });
+    // 11-27 보스 재작업(대표: 보스가 던전마다 완전히 달라야): 얼굴도 보스마다 — 세포 뜀틀(졸린 큰 눈·동그란 입, 얼굴 중심 뒤로 빼 뜀틀 앞면에 크게) · 허조교 북(찡그린 눈·일자 입, 북 앞면) · 모쉬 스피커(우퍼 속 큰 눈 둘·물결 입 = 이퀄라이저)
+    const bossMatGym = fogMat({ color: 0xe9d3a8, key: 'bossgym', rim: 0.3, spec: 0.1, flashCol: 'vec3(1.0, 0.9, 0.85)', gy0: '0.0', gy1: '4.4', cx: '0.0', cy: '2.4', cz: '-0.6', sep: 0.36, ey: 0.08, size: 0.3,
+      sel: 'uMood', fUni: ' uniform float uMood;', uni: { uMood: bossMood }, faces: [{ lid: 0.5, mouth: 'o' }, { lid: 0.2, brow: 'worry', mouth: 'o', sweat: true }, { lid: 0.6, brow: 'worry', mouth: 'wavy', sweat: true }] });
+    const bossMatDrill = fogMat({ color: 0x8a8f5a, key: 'bossdrill', rim: 0.35, spec: 0.1, flashCol: 'vec3(0.95, 0.95, 0.8)', gy0: '0.0', gy1: '3.2', cx: '0.0', cy: '1.6', cz: '-0.9', sep: 0.34, ey: 0.1, size: 0.34,
+      sel: 'uMood', fUni: ' uniform float uMood;', uni: { uMood: bossMood }, faces: [{ lid: 0.55, brow: true, mouth: 'flat' }, { lid: 0.25, brow: 'worry', mouth: 'o', sweat: true }, { lid: 0.5, brow: 'worry', mouth: 'wavy', sweat: true }] });
+    const bossMatDark = fogMat({ color: 0x3c4066, key: 'bossdark', rim: 0.5, spec: 0.3, flashCol: 'vec3(0.7, 0.95, 1.05)', gy0: '0.0', gy1: '5.0', cx: '0.0', cy: '1.35', cz: '-0.9', sep: 0.46, ey: 0.0, size: 0.3,
+      sel: 'uMood', fUni: ' uniform float uMood;', uni: { uMood: bossMood }, faces: [{ brow: true, mouth: 'wavy' }, { brow: 'worry', mouth: 'o', sweat: true }, { brow: 'worry', lid: 0.3, mouth: 'wavy', sweat: true }] });
     const boss = new T.Mesh(bgeo, bossMat);
     boss.castShadow = true;
     const bg2 = new T.Group(); bg2.add(boss); bg2.visible = false; scene.add(bg2);
@@ -215,7 +222,16 @@
       transparent: true, depthWrite: false,
     }));
     band.visible = false; band.renderOrder = 4; band.frustumCulled = false; band.position.y = 0.09; scene.add(band);
-    F.bossObj = { group: bg2, mesh: boss, mat: bossMat, mats: { def: bossMat, cloud: bossMatCloud, tree: bossMatTree }, mood: bossMood, pgr, parts, partsMat, partsSpin: true, shells, beads, band, spin: 0, bubS: [0, 0, 0], bubOn: [true, true, true], cap: [new T.Vector3(), new T.Vector3(), new T.Vector3()] };
+    const bossMats = { def: bossMat, cloud: bossMatCloud, tree: bossMatTree, gym: bossMatGym, drill: bossMatDrill, dark: bossMatDark };
+    // 11-28 주민 던전(js/looks_res.js): 보스 얼굴 재질은 모양 표의 bossFace = { var, mat: fogMat 값 } 로 — 새 변형 키일 때만 쓰임(지금 6던전 영향 0)
+    if (TG.LOOKS && TG.LOOKS.ids) for (const id of TG.LOOKS.ids()) { const bf = TG.LOOKS[id].bossFace; if (bf && bf.var && !bossMats[bf.var]) bossMats[bf.var] = fogMat(Object.assign({ sel: 'uMood', fUni: ' uniform float uMood;', uni: { uMood: bossMood } }, bf.mat)); }
+    // 11-28 POY 「볼륨 바늘 휙~」(sweep): 보스 둘레를 쓸고 가는 바늘 막대 2개(9단계는 반대편 하나 더) — 그 행동 때만 보임(그림만, 판정은 b.pat.ang)
+    const needle = new T.Group(); needle.visible = false; scene.add(needle);
+    { const nm = R.toon({ color: 0xf2f4fa, rim: 0.5, spec: 0.5, key: 'bossneedle' }); nm.vertexColors = true;
+      const ng = TG.LOOKS && TG.LOOKS._kit ? TG.LOOKS._kit.merge([TG.LOOKS._kit.P.box(0, 0.55, 4.9, [0.55, 0.32, 8.2], 0xf2f4fa), TG.LOOKS._kit.P.box(0, 0.58, 8.6, [0.75, 0.36, 1.0], 0x5fe08a), TG.LOOKS._kit.P.cyl(0, 0.55, 0.9, 0.55, 0.55, 0.5, 0xc8ccd8)], 0xffffff) : new T.BoxGeometry(0.55, 0.32, 9);
+      TG.R.addOutlineNormals(ng);
+      for (let i = 0; i < 2; i++) { const arm = new T.Group(), m = new T.Mesh(ng, nm); m.castShadow = true; needle.add(arm); arm.add(m); R.addOutline(m, 1.2); } } // 팔(Group)마다 몸 + 외곽선 — 팔을 돌림
+    F.bossObj = { group: bg2, mesh: boss, mat: bossMat, mats: bossMats, mood: bossMood, pgr, parts, partsMat, partsSpin: true, shells, beads, band, needle, spin: 0, bubS: [0, 0, 0], bubOn: [true, true, true], cap: [new T.Vector3(), new T.Vector3(), new T.Vector3()] };
     F.lookId = 'pipe'; F.setLevelLook(null);
     // 회색 고리 (좁혀 오는 구역)
     F.zone = makeZone(scene);
@@ -236,7 +252,7 @@
     swapGeo(F.bubbleMesh, c.bubble, { aFlash: F.bubbleFlash, aLook: F.bubbleLook, aVar: F.bubbleVar });
     swapGeo(F.echoMesh, c.echo, { aFlash: F.echoFlash, aLook: F.echoLook, aVar: F.echoVar });
     swapGeo(F.clumpMesh, c.clump, { aFlash: F.clumpFlash, aLook: F.clumpLook, aVar: F.clumpVar });
-    const o = F.bossObj; swapGeo(o.mesh, c.boss); swapGeo(o.parts, c.parts); o.partsSpin = L.spin !== false;
+    const o = F.bossObj; swapGeo(o.mesh, c.boss); swapGeo(o.parts, c.parts); o.partsSpin = L.spin !== false; o.pgr.position.set(0, 0, 0); o.pgr.rotation.set(0, 0, 0); o.pgr.scale.set(1, 1, 1); o.bossDraw = L.bossDraw || null; // 11-28 주민 던전 보스 몸짓 함수(그림만, looks_res.js) — 부품 자리·회전 초기화
     F.lookId = id; F.lookName = L.name;
     return id;
   };
@@ -339,14 +355,14 @@
     q.on = true; q.t = 0; q.dur = o.dur || 0.8;
     const u = q.m.material.uniforms; u.uCircle.value = kind === 'circle' ? 1 : 0;
     if (kind === 'circle') { q.m.position.set(x, 0.09, z); q.m.rotation.y = 0; q.m.scale.set(o.r * 2, 1, o.r * 2); }
-    else { q.m.rotation.y = o.dir; q.m.position.set(x + Math.sin(o.dir) * o.len / 2, 0.09, z + Math.cos(o.dir) * o.len / 2); q.m.scale.set(o.w, 1, o.len); }
+    else { q.m.rotation.y = o.dir; q.m.position.set(x + TG.dm.sin(o.dir) * o.len / 2, 0.09, z + TG.dm.cos(o.dir) * o.len / 2); q.m.scale.set(o.w, 1, o.len); }
     q.m.visible = true;
   };
   function updateTele(dt) {
     for (const q of teles) {
       if (!q.on) continue;
       q.t += dt; const k = q.t / q.dur;
-      const u = q.m.material.uniforms; u.uK.value = Math.min(1, k); u.uA.value = k < 1 ? Math.min(1, k * 4) * (0.75 + 0.25 * Math.sin(q.t * 30)) : Math.max(0, 1 - (k - 1) * 5);
+      const u = q.m.material.uniforms; u.uK.value = Math.min(1, k); u.uA.value = k < 1 ? Math.min(1, k * 4) * (0.75 + 0.25 * TG.dm.sin(q.t * 30)) : Math.max(0, 1 - (k - 1) * 5);
       if (k > 1.2) { q.on = false; q.m.visible = false; }
     }
   }
@@ -354,7 +370,7 @@
   F.reset = function () {
     teles.forEach((q) => { q.on = false; q.m.visible = false; });
     F.list.length = 0; F.notes.length = 0; F.friends.length = 0; F.popped = 0;
-    F.boss = null; F.bossObj.group.visible = false; F.bossObj.beads.visible = false; F.bossObj.band.visible = false;
+    F.boss = null; F.bossObj.group.visible = false; F.bossObj.beads.visible = false; F.bossObj.band.visible = false; if (F.bossObj.needle) F.bossObj.needle.visible = false;
     F.zone.on = false; F.zone.a = 0; F.zone.plane.visible = false; F.zone.wall.visible = false;
     F.tickBeat = 0; uid = 1;
     cocoons.forEach((c) => { c.g.visible = false; });
@@ -394,9 +410,9 @@
     const AR = TG.AR;
     let x, z;
     if (side === 0) { x = TG.srr(-14, 14); z = -AR.bz + 0.5; } else if (side === 1) { x = TG.srr(-14, 14); z = AR.bz - 0.5; } else if (side === 2) { x = -AR.bx + 0.5; z = TG.srr(-9, 9); } else { x = AR.bx - 0.5; z = TG.srr(-9, 9); }
-    const dir = Math.atan2(px - x, pz - z);
+    const dir = TG.dm.atan2(px - x, pz - z);
     for (let i = 0; i < n; i++) {
-      const bx = x - Math.sin(dir) * i * 1.5, bz = z - Math.cos(dir) * i * 1.5;
+      const bx = x - TG.dm.sin(dir) * i * 1.5, bz = z - TG.dm.cos(dir) * i * 1.5;
       const u = F.spawn('tick', TG.clamp(bx, -AR.bx, AR.bx), TG.clamp(bz, -AR.bz, AR.bz), { dir, beatOff: 0 });
       if (u) u.spawnT = -i * 0.15;
     }
@@ -405,10 +421,10 @@
   // ── 맞힘 (안개·기계만. 사람·고치 속 주민은 대상이 아님) ──
   // 돌려줌: 'pop' | 'hit' | 'convert' | 'bounce' | null
   // 11-25 타격감: 고무공 찌그러짐 곡선(그림 전용). p = 0(맞은 순간) → 1(끝). 1 = 완전 납작, 음수 = 위로 늘어남. 감쇠 진동: 0 → −0.26(0.45 지점) → +0.07 → 0
-  F.bounceQ = function (p) { p = TG.clamp(p, 0, 1); return Math.exp(-3 * p) * Math.cos(p * Math.PI * 2.2) * (1 - p * p * p); };
+  F.bounceQ = function (p) { p = TG.clamp(p, 0, 1); return TG.dm.exp(-3 * p) * TG.dm.cos(p * Math.PI * 2.2) * (1 - p * p * p); };
   F.damage = function (u, dmg, fromX, fromZ, big) {
     if (u.state !== 'live' || u.spawnT < 0.3 || u.kind === 'cocoon') return null;
-    const dx = u.x - fromX, dz = u.z - fromZ, d = Math.hypot(dx, dz) || 1;
+    const dx = u.x - fromX, dz = u.z - fromZ, d = TG.dm.hypot(dx, dz) || 1;
     if (u.kind === 'echo' && u.shield && !big) { // 메아리 안개: 첫 파동은 통 튕겨냄
       u.shield = false; u.flash = 0.7; u.sqT = u.sqD = 0.2; u.sqA = 0.7; // 11-25 타격감: 튕김도 고무공 찌그러짐(그림만, 약하게)
       u.vx += (dx / d) * 3; u.vz += (dz / d) * 3;
@@ -429,7 +445,7 @@
     for (let i = 0; i < n; i++) {
       if (F.notes.length >= CAP.note) break;
       const a = TG.sr() * 6.283, sp = TG.srr(1.5, 3.5) * (burst || 1);
-      F.notes.push({ x, z, y: 0.8, px: x, pz: z, py: 0.8, vx: Math.cos(a) * sp, vz: Math.sin(a) * sp, vy: TG.srr(4, 7), t: 0, mag: false, ph: TG.sr() * 6.28, noGauge: !!noGauge });
+      F.notes.push({ x, z, y: 0.8, px: x, pz: z, py: 0.8, vx: TG.dm.cos(a) * sp, vz: TG.dm.sin(a) * sp, vy: TG.srr(4, 7), t: 0, mag: false, ph: TG.sr() * 6.28, noGauge: !!noGauge });
     }
   };
 
@@ -488,11 +504,11 @@
       if (u.mistT > 0) u.mistT -= dt; if (u.stainT > 0) u.stainT -= dt;
       // 11-17 허조교 고함 「올려놔!」: 뚱 멈춤(u.stun 초) — 제자리에 서서 어질, 다가오지 않음(닿는 판정은 그대로 — 홀린 게 아니라 멈춘 것). 뛰는 중인 째깍이는 뛰기 끝나고
       if (u.stun > 0 && u.state === 'live' && u.kind !== 'cocoon' && !u.fly && !(u.dance > 0) && !(u.kind === 'tick' && u.leap && u.leap.t >= 0.5)) { // 날아가는 중(밀착)·춤 중엔 멈춤보다 그 상태가 우선(검토 ②4)
-        const dx = P.x - u.x, dz = P.z - u.z, d = Math.hypot(dx, dz) || 1;
+        const dx = P.x - u.x, dz = P.z - u.z, d = TG.dm.hypot(dx, dz) || 1;
         u.stun -= dt; u.stunK = (u.stunK || 0) + dt;
         u.vx = TG.damp(u.vx, 0, 14, dt); u.vz = TG.damp(u.vz, 0, 14, dt);
         u.y = TG.damp(u.y, u.kind === 'clump' ? 0.12 : u.kind === 'tick' ? 0 : 0.95, 10, dt);
-        u.yaw += Math.sin(u.stunK * 28) * 0.12 * dt * 60 * 0.08; // 어질어질(작게)
+        u.yaw += TG.dm.sin(u.stunK * 28) * 0.12 * dt * 60 * 0.08; // 어질어질(작게)
         if (u.kind === 'tick' && u.leap) u.leap = null;
         if (u.dash) u.dash = 0;
         if (TG.fr() < 0.1) TG.FX.emit(TG.FX.CELL.star, u.x + TG.fra(-0.4, 0.4), u.y + 1.5 * u.scale, u.z, { vy: 1.2, life: 0.4, size: 0.3, size1: 0, color: [2.4, 2.3, 1.0], rot: 0, vrot: 6 });
@@ -505,7 +521,7 @@
       if (u.dance > 0 && u.state === 'live' && u.kind !== 'cocoon') { // 세포 「세포체조!」: 홀린 듯 신나게 춤(폴짝폴짝·빙글) — 끝나면 game.js 가 퐁
         u.dance = Math.max(u.dance - dt, 1e-3); u.danceK = (u.danceK || 0) + dt; // 0 에 닿지 않게(끝내는 건 game.js 콜백 — 검토 ①)
         u.vx = TG.damp(u.vx, 0, 8, dt); u.vz = TG.damp(u.vz, 0, 8, dt);
-        const base = u.kind === 'clump' ? 0.12 : 0.95, hop = Math.abs(Math.sin(u.danceK * 8.4)); // 체조 박자(약 161 BPM)에 맞춰 폴짝
+        const base = u.kind === 'clump' ? 0.12 : 0.95, hop = Math.abs(TG.dm.sin(u.danceK * 8.4)); // 체조 박자(약 161 BPM)에 맞춰 폴짝
         u.y = base + hop * (u.kind === 'clump' ? 0.5 : 0.8);
         u.yaw += dt * 5.5; u.sqT = hop < 0.15 ? 0.08 : u.sqT;
         if (TG.fr() < 0.08) TG.FX.emit(TG.FX.CELL.note, u.x + TG.fra(-0.5, 0.5), u.y + 1.3 * u.scale, u.z, { vy: TG.fra(1.5, 3), life: 0.6, size: 0.45, size1: 0.1, color: [[2.4, 0.6, 0.5], [2.4, 2.0, 0.6], [0.7, 1.9, 2.4]][u.id % 3], rot: 0, pop: true });
@@ -536,7 +552,7 @@
         }
         continue;
       }
-      const dx = P.x - u.x, dz = P.z - u.z, d = Math.hypot(dx, dz) || 1;
+      const dx = P.x - u.x, dz = P.z - u.z, d = TG.dm.hypot(dx, dz) || 1;
       if (u.kind === 'cocoon') {
         if (u.state === 'live') {
           // 곁에 2초 서 있으면 풀림 (판정·조준 대상이 아님)
@@ -552,23 +568,23 @@
         if (u.state === 'live') {
           marching++;
           // 박자 맞춰 통통 행진, SEFO 쪽으로 천천히 방향 틀기
-          const want = Math.atan2(dx, dz);
+          const want = TG.dm.atan2(dx, dz);
           u.leapT -= dt * u.slowK;
           if (u.leap) { // 앞으로 뛰어오르기 (예고 0.5초 → 점프)
             u.leap.t += dt;
             if (u.leap.t < 0.5) { u.vx = TG.damp(u.vx, 0, 12, dt); u.vz = TG.damp(u.vz, 0, 12, dt); u.y = 0; u.sqT = Math.max(u.sqT, 0.05); }
             else {
               const k = (u.leap.t - 0.5) / 0.38;
-              u.vx = (u.leap.tx - u.leap.sx) / 0.38; u.vz = (u.leap.tz - u.leap.sz) / 0.38; u.y = Math.sin(Math.min(1, k) * Math.PI) * 1.8;
+              u.vx = (u.leap.tx - u.leap.sx) / 0.38; u.vz = (u.leap.tz - u.leap.sz) / 0.38; u.y = TG.dm.sin(Math.min(1, k) * Math.PI) * 1.8;
               if (k >= 1) { u.vx = u.vz = 0; u.y = 0; u.sqT = 0.13; TG.FX.dust(u.x, u.z, 8, 0.9); TG.FX.shake(0.06); TG.A.play('sfx_bonk', { gain: 0.35, rate: 1.4 });
-                if (Math.hypot(P.x - u.x, P.z - u.z) < 1.6) { const h = P.hurt(u.x, u.z); if (h) G.onHurt(u, h); }
+                if (TG.dm.hypot(P.x - u.x, P.z - u.z) < 1.6) { const h = P.hurt(u.x, u.z); if (h) G.onHurt(u, h); }
                 u.leap = null; u.leapT = TG.srr(4, 7); }
             }
           } else {
             u.dir += TG.clamp(TG.angDiff(u.dir, want), -0.9 * dt, 0.9 * dt);
-            const step = Math.pow(Math.sin(Math.PI * bph), 2) * 2 * u.spd * u.slowK;
-            u.vx = TG.damp(u.vx, Math.sin(u.dir) * step, 10, dt); u.vz = TG.damp(u.vz, Math.cos(u.dir) * step, 10, dt);
-            u.y = Math.sin(Math.PI * bph) * 0.32;
+            const step = TG.dm.ipow(TG.dm.sin(Math.PI * bph), 2) * 2 * u.spd * u.slowK;
+            u.vx = TG.damp(u.vx, TG.dm.sin(u.dir) * step, 10, dt); u.vz = TG.damp(u.vz, TG.dm.cos(u.dir) * step, 10, dt);
+            u.y = TG.dm.sin(Math.PI * bph) * 0.32;
             if (u.leapT <= 0 && d < 9 && d > 2.5 && playing) {
               const L = Math.min(3.8, d), tx = u.x + (dx / d) * L, tz = u.z + (dz / d) * L;
               u.leap = { t: 0, sx: u.x, sz: u.z, tx, tz }; u.dir = want;
@@ -581,15 +597,15 @@
         } else if (u.state === 'dance') {
           u.danceT += dt;
           u.yaw += dt * 9;
-          u.y = Math.abs(Math.sin(u.danceT * 7)) * 0.45;
+          u.y = Math.abs(TG.dm.sin(u.danceT * 7)) * 0.45;
           u.vx = TG.damp(u.vx, 0, 5, dt); u.vz = TG.damp(u.vz, 0, 5, dt);
           // 주변 안개에 작은 음표 보냄
           u.shootT = (u.shootT || 0) - dt;
           if (u.shootT <= 0) {
             u.shootT = 0.75;
             let best = null, bd = 49;
-            for (const v of list) { if (v.kind === 'tick' || v.kind === 'cocoon' || v.state !== 'live') continue; const q = (v.x - u.x) ** 2 + (v.z - u.z) ** 2; if (q < bd) { bd = q; best = v; } }
-            if (F.boss && F.boss.state === 'fight') { const q = (F.boss.x - u.x) ** 2 + (F.boss.z - u.z) ** 2; if (q < bd + 16) { best = { boss: true, x: F.boss.x, z: F.boss.z }; } }
+            for (const v of list) { if (v.kind === 'tick' || v.kind === 'cocoon' || v.state !== 'live') continue; const q = TG.dm.ipow((v.x - u.x), 2) + TG.dm.ipow((v.z - u.z), 2); if (q < bd) { bd = q; best = v; } }
+            if (F.boss && F.boss.state === 'fight') { const q = TG.dm.ipow((F.boss.x - u.x), 2) + TG.dm.ipow((F.boss.z - u.z), 2); if (q < bd + 16) { best = { boss: true, x: F.boss.x, z: F.boss.z }; } }
             if (best) F.friends.push({ x: u.x, z: u.z, y: 1.2, tgt: best, t: 0 });
           }
           if (u.danceT > 10) { u.state = 'leave'; u.dieT = 0; TG.FX.text('고마워!', u.x, 2.2, u.z, 'word'); }
@@ -601,6 +617,27 @@
         // 안개: SEFO 쪽으로 둥실둥실 (째깍 원판 안에서는 느려짐)
         let sp = u.spd * (u.spawnT < 0.5 ? 0.3 : 1) * u.slowK;
         if (!playing) sp = 0;
+        // 11-27 걸음 7종(js/looks.js walk · 규칙, 난수 0 — 시간 t·박자 bph·자리만): float = 기존 둥실 · march = 허조교 줄 행진(u.line 그대로) · hop 박마다 한 칸 · zig S 자 · dash 짧게 달렸다 멈춤 · spin 제자리 빙글 → 접근 · roll 똑바로 굴러오다 벽에 튕김. 평균 빠르기는 float 과 비슷하게(hop 2·sin² 평균 1, dash 1.5/0.36, spin 0.15/2.2)
+        const wk = u.walk; let sx = dx / d, sz = dz / d; u.spinK = 0;
+        if (wk === 'hop') { sp *= 2 * TG.dm.ipow(TG.dm.sin(Math.PI * bph), 2); }
+        else if (wk === 'zig') { const w = TG.dm.sin(t * 2.8 + u.ph) * 0.75, nx = sx - sz * w, nz = sz + sx * w, nl = TG.dm.hypot(nx, nz) || 1; sx = nx / nl; sz = nz / nl; }
+        else if (wk === 'dash') { const c = (t + u.ph) % 1.6; sp *= c < 0.9 ? 1.5 : 0.36; }
+        else if (wk === 'spin') { const c = (t + u.ph) % 2.2; if (c < 1.3) { sp *= 0.15; u.spinK = 1; } else sp *= 2.2; }
+        else if (wk === 'roll' && playing && u.spawnT >= 0.5) {
+          const want = TG.dm.atan2(dx, dz); if (u.rdir == null) u.rdir = want;
+          const ur = u.r * u.scale * 0.8;
+          if ((u.x > AR.bx - ur - 0.05 && TG.dm.sin(u.rdir) > 0) || (u.x < -AR.bx + ur + 0.05 && TG.dm.sin(u.rdir) < 0)) u.rdir = -u.rdir; // 동서 벽에 튕김
+          if ((u.z > AR.bz - ur - 0.05 && TG.dm.cos(u.rdir) > 0) || (u.z < -AR.bz + ur + 0.05 && TG.dm.cos(u.rdir) < 0)) u.rdir = Math.PI - u.rdir; // 남북 벽에 튕김
+          u.rdir += TG.clamp(TG.angDiff(u.rdir, want), -0.55 * dt, 0.55 * dt); // 천천히 주인공 쪽으로 틂(결국 도착)
+          sx = TG.dm.sin(u.rdir); sz = TG.dm.cos(u.rdir); sp *= 1.15;
+        }
+        // 11-28 주민 던전 걸음 6종(규칙, 난수 0 — 시간 t·박자 bph·자리만. 주민 던전만 씀 → 지금 6던전 영향 0): ratchet 딸깍 계단(반 박 나감·반 박 멈춤) · slide 옆으로 쭉 미끄러지다 방향 바꿈(접근 0.55 이상) · jump 두 박마다 크게 점프 + 착지 때 앞으로 쭉 · rail ㄱ자 선로(가로 먼저 → x 맞으면 세로) · orbit 나선 접근 · swing 덩굴 그네(좌우 진자 + 빠르기 출렁)
+        else if (wk === 'ratchet') { sp *= bph < 0.5 ? 2.0 : 0.0; }
+        else if (wk === 'slide') { const c = Math.floor((t + u.ph) / 1.2) % 2 ? 1 : -1, nx = sx * 0.55 - sz * 0.835 * c, nz = sz * 0.55 + sx * 0.835 * c; sx = nx; sz = nz; sp *= 1.22; }
+        else if (wk === 'jump') { const c = t % 1.0; sp *= c < 0.5 ? 0.6 : c < 0.8 ? 1.9 : 0.4; }
+        else if (wk === 'rail') { if (Math.abs(dx) > 0.9 && d > 1.4) { sx = dx > 0 ? 1 : -1; sz = 0; } else { sx = 0; sz = dz > 0 ? 1 : -1; } }
+        else if (wk === 'orbit') { const w = TG.clamp(d / 14, 0, 0.62), a = Math.max(0.6, Math.sqrt(1 - w * w)), s0 = u.id % 2 ? 1 : -1, nx = sx * a - sz * w * s0, nz = sz * a + sx * w * s0, nl = TG.dm.hypot(nx, nz) || 1; sx = nx / nl; sz = nz / nl; sp *= 1.2; } // 11-28 1층 28~36초 띠에 맞춤(처음 0.82·×1.08 은 42~46초)
+        else if (wk === 'swing') { const w = TG.dm.sin(t * 2.1 + u.ph) * 0.85, nx = sx - sz * w, nz = sz + sx * w, nl = TG.dm.hypot(nx, nz) || 1; sx = nx / nl; sz = nz / nl; sp *= 1 + 0.38 * TG.dm.sin(t * 4.2 + u.ph); }
         if (u.kind === 'clump') {
           u.dashT -= dt * u.slowK;
           if (u.dashT <= 0 && !u.dash && d < 10 && playing) { u.dash = 0.0001; u.sqT = 0.13; }
@@ -610,11 +647,15 @@
           u.ripT -= dt;
           if (u.ripT <= 0) { u.ripT = 0.55; TG.FX.emit(TG.FX.CELL.ring, u.x, u.y + 0.1, u.z, { life: 0.5, size: 0.9, size1: 2.6, color: [0.8, 1.3, 2.2], alpha: 0.7 }); }
         }
-        u.vx = TG.damp(u.vx, (dx / d) * sp, u.dash ? 8 : 2.2, dt); u.vz = TG.damp(u.vz, (dz / d) * sp, u.dash ? 8 : 2.2, dt);
+        if (u.dash) { sx = dx / d; sz = dz / d; } // 뭉치 돌진은 곧장(걸음 무관)
+        u.vx = TG.damp(u.vx, sx * sp, u.dash ? 8 : 2.2, dt); u.vz = TG.damp(u.vz, sz * sp, u.dash ? 8 : 2.2, dt);
         const base = u.kind === 'clump' ? 0.12 : 0.95;
-        if (u.line) u.y = TG.damp(u.y, base + Math.abs(Math.sin(t * Math.PI / 0.517)) * 0.42, 12, dt); // 11-24 허조교 줄 안개: 구령 박자(116 BPM = 0.517초)에 맞춰 통통 행진(그림 쪽 높이만)
-        else u.y = TG.damp(u.y, base + Math.sin(t * 2.6 + u.ph) * (u.kind === 'clump' ? 0.08 : 0.16), 6, dt);
-        u.yaw += TG.angDiff(u.yaw, Math.atan2(dx, dz)) * (1 - Math.exp(-6 * dt));
+        if (u.line) u.y = TG.damp(u.y, base + Math.abs(TG.dm.sin(t * Math.PI / 0.517)) * 0.42, 12, dt); // 11-24 허조교 줄 안개: 구령 박자(116 BPM = 0.517초)에 맞춰 통통 행진(그림 쪽 높이만)
+        else if (wk === 'hop' && playing) u.y = TG.damp(u.y, base + TG.dm.sin(Math.PI * bph) * 0.55, 14, dt); // 11-27 hop: 박자에 맞춰 뛰어오름(그림 쪽 높이만)
+        else if (wk === 'jump' && playing) { const c = t % 1.0; u.y = TG.damp(u.y, base + (c < 0.5 ? TG.dm.sin(c / 0.5 * Math.PI) * 1.1 : 0), 16, dt); } // 11-28 LOKI 「다 같이 뛰어!」 크게 점프(그림 쪽 높이만)
+        else if (wk === 'ratchet' && playing) u.y = TG.damp(u.y, base + (bph < 0.5 ? 0.12 : 0), 20, dt); // 11-28 딸깍(그림만)
+        else u.y = TG.damp(u.y, base + TG.dm.sin(t * 2.6 + u.ph) * (u.kind === 'clump' ? 0.08 : 0.16), 6, dt);
+        u.yaw += TG.angDiff(u.yaw, TG.dm.atan2(dx, dz)) * (1 - TG.dm.exp(-6 * dt));
         const hitR = u.r * u.scale + 0.5;
         if (d < hitR && u.spawnT > 0.4 && playing) { const h = P.hurt(u.x, u.z); if (h) { G.onHurt(u, h); u.vx -= (dx / d) * 7; u.vz -= (dz / d) * 7; } }
       }
@@ -647,9 +688,9 @@
       f.t += dt;
       const tg = f.tgt;
       if (!tg.boss && tg.state !== 'live') { f.t = 99; }
-      const dx = tg.x - f.x, dz = tg.z - f.z, d = Math.hypot(dx, dz) || 1;
+      const dx = tg.x - f.x, dz = tg.z - f.z, d = TG.dm.hypot(dx, dz) || 1;
       f.x += (dx / d) * 11 * dt; f.z += (dz / d) * 11 * dt;
-      TG.FX.emit(TG.FX.CELL.note, f.x, f.y + Math.sin(f.t * 20) * 0.1, f.z, { life: 0.05, size: 0.55, size1: 0.55, color: [0.6, 2.0, 1.9], rot: 0 });
+      TG.FX.emit(TG.FX.CELL.note, f.x, f.y + TG.dm.sin(f.t * 20) * 0.1, f.z, { life: 0.05, size: 0.55, size1: 0.55, color: [0.6, 2.0, 1.9], rot: 0 });
       if (TG.fr() < 0.5) TG.FX.emit(TG.FX.CELL.sparkle, f.x, f.y, f.z, { life: 0.25, size: 0.3, size1: 0, color: [1.5, 2.2, 2.0] });
       if (d < 0.6 || f.t > 2) {
         if (f.t <= 2) {
@@ -660,21 +701,22 @@
     }
 
     // 음표 방울: 튀어나온 뒤 자석처럼 빨려옴
-    const magR = (4.2 + (G.mod ? G.mod.magnet : 0)) * (G.eq && G.eq.note ? 1 + G.eq.note : 1); // 11-25 카드 1단계 🎵줍기 자석(장착 능력치, js/collect.js)
+    const petK = TG.PET ? TG.PET.magK() : 1, pullK = TG.PET ? TG.PET.pullK() : 1, petMag = petK > 1; // 11-30 쎌 펫(js/pet.js): 둘레 4.2 → 5.5(×5.5/4.2) · 끌려오는 힘 1.5배 — 기록 rec.pet 칸으로 재생 같음
+    const magR = (4.2 + (G.mod ? G.mod.magnet : 0)) * (G.eq && G.eq.note ? 1 + G.eq.note : 1) * petK; // 11-25 카드 1단계 🎵줍기 자석(장착 능력치, js/collect.js)
     for (let i = 0; i < F.notes.length; i++) {
       const n = F.notes[i];
       n.px = n.x; n.pz = n.z; n.py = n.y;
       n.t += dt;
-      const dx = P.x - n.x, dz = P.z - n.z, dy = 1.0 - n.y, d = Math.hypot(dx, dz);
+      const dx = P.x - n.x, dz = P.z - n.z, dy = 1.0 - n.y, d = TG.dm.hypot(dx, dz);
       if (!n.mag && n.t > 0.35 && (d < magR || n.t > 7)) n.mag = true;
       if (n.mag && !P.resting) {
-        const acc = 40 + n.t * 10;
+        const acc = (40 + n.t * 10) * pullK;
         n.vx += (dx / (d || 1)) * acc * dt; n.vz += (dz / (d || 1)) * acc * dt; n.vy += dy * 20 * dt;
-        n.vx *= Math.exp(-3 * dt); n.vz *= Math.exp(-3 * dt); n.vy *= Math.exp(-4 * dt);
-        if (TG.fr() < 0.6) TG.FX.emit(TG.FX.CELL.sparkle, n.x, n.y, n.z, { life: 0.28, size: 0.35, size1: 0, color: [2.4, 2.0, 0.7] });
+        n.vx *= TG.dm.exp(-3 * dt); n.vz *= TG.dm.exp(-3 * dt); n.vy *= TG.dm.exp(-4 * dt);
+        if (TG.fr() < (petMag ? 0.9 : 0.6)) TG.FX.emit(TG.FX.CELL.sparkle, n.x, n.y, n.z, { life: petMag ? 0.4 : 0.28, size: 0.35, size1: 0, color: petMag ? [1.2, 2.4, 2.0] : [2.4, 2.0, 0.7] }); // 쎌 펫: 민트 빛 줄(그림만)
         if (d < 0.75) { G.onPick(n); F.notes.splice(i, 1); i--; continue; }
       } else {
-        n.vy -= 18 * dt; n.vx *= Math.exp(-2.5 * dt); n.vz *= Math.exp(-2.5 * dt);
+        n.vy -= 18 * dt; n.vx *= TG.dm.exp(-2.5 * dt); n.vz *= TG.dm.exp(-2.5 * dt);
         if (n.y < 0.55 && n.vy < 0) { n.y = 0.55; n.vy = -n.vy * 0.45; if (Math.abs(n.vy) < 0.6) n.vy = 0; }
       }
       n.x += n.vx * dt; n.y += n.vy * dt; n.z += n.vz * dt;
@@ -697,7 +739,7 @@
     if (b.pushCd > 0 || P.resting) return;
     b.pushCd = 0.8; b.nudges = (b.nudges || 0) + 1;
     P.kx = (dx / d) * 6; P.kz = (dz / d) * 6; P.kick(-3);
-    TG.FX.text(b.variant === 'tree' ? '하품 바람 후~' : '주르륵~', P.x, 3.4, P.z, 'word');
+    TG.FX.text((b.cfg && b.cfg.words && b.cfg.words.nudge) || (b.variant === 'tree' ? '하품 바람 후~' : '주르륵~'), P.x, 3.4, P.z, 'word');
     TG.FX.ring(P.x, P.z, { r0: 0.4, r1: 2.2, dur: 0.35, color: b.variant === 'tree' ? 0xcdebb0 : 0xd9c6ff, width: 0.2 });
     TG.A.play('sfx_bonk', { gain: 0.2, rate: 1.5 });
     if (G.onNudge) G.onNudge(b);
@@ -706,16 +748,16 @@
     b.pat = null; b.drops.length = 0; b.roll = 0; b.wob = 0;
     teles.forEach((q) => { q.on = false; q.m.visible = false; });
   }
-  function bossDrop(b, x, z, delay, spawn) { F.tele('circle', x, z, { r: DROP_R, dur: delay }); b.drops.push({ x, z, t: delay, spawn }); }
+  function bossDrop(b, x, z, delay, spawn, fake) { F.tele('circle', x, z, { r: DROP_R, dur: delay }); b.drops.push({ x, z, t: delay, spawn, fake: !!fake }); } // 11-27 fake = 모쉬 「거울 분신」 가짜 큐브(내려앉는 그림만, 닿아도 안 아픔·안개 안 나옴)
   // 굴러갈 길: 벽에 닿으면 멈추거나(bounce=false) 튕겨서 남은 거리만큼 더 감
   function rollPath(x, z, dir, len, bounce) {
-    const segs = []; let sx = Math.sin(dir), sz = Math.cos(dir);
+    const segs = []; let sx = TG.dm.sin(dir), sz = TG.dm.cos(dir);
     for (let i = 0; i < 3 && len > 0.3; i++) {
       let k = len;
       if (sx > 1e-6) k = Math.min(k, (RBX - x) / sx); else if (sx < -1e-6) k = Math.min(k, (-RBX - x) / sx);
       if (sz > 1e-6) k = Math.min(k, (RBZ - z) / sz); else if (sz < -1e-6) k = Math.min(k, (-RBZ - z) / sz);
       k = Math.max(0, k);
-      segs.push({ x, z, dir: Math.atan2(sx, sz), len: k });
+      segs.push({ x, z, dir: TG.dm.atan2(sx, sz), len: k });
       x = TG.clamp(x + sx * k, -RBX, RBX); z = TG.clamp(z + sz * k, -RBZ, RBZ); len -= k;
       if (!bounce) break;
       if (Math.abs(x) > RBX - 1e-3) sx = -sx;
@@ -726,49 +768,73 @@
   function rollAim(b, P, pre) {
     const pt = b.pat, hr = b.r * b.scale + 0.6;
     b.x = TG.clamp(b.x, -RBX, RBX); b.z = TG.clamp(b.z, -RBZ, RBZ);
-    const dir = Math.atan2(P.x - b.x, P.z - b.z);
+    const dir = TG.dm.atan2(P.x - b.x, P.z - b.z);
     pt.t = 0; pt.pre = pre / b.spdK; pt.spd = 15.5 * b.spdK; pt.cur = null;
     pt.segs = rollPath(b.x, b.z, dir, pt.len, pt.bounce);
     pt.total = 0; for (const q of pt.segs) pt.total += q.len;
     pt.dir = dir; pt.sx = b.x; pt.sz = b.z; // (봇이 읽는 값)
     pt.segs.forEach((q) => F.tele('line', q.x, q.z, { dir: q.dir, len: q.len + hr * 0.9, w: hr * 2, dur: pt.pre }));
   }
+  // 11-27 보스 행동 3종 추가(규칙 — 난수 호출 수는 바탕 행동과 같게): call4 = 세포 「체조 구령 4박」(squeeze 예고 2초 = 4박) · horn3 = 허조교 「기상 나팔 3연타」(slam + 예고 원 2개 동시) · decoy = 모쉬 「거울 분신」(rain 에서 진짜 1 + 가짜 큐브). 말풍선은 던전표 rule.boss.words(그림만)
   function bossBegin(b, type, P) {
-    const sk = b.spdK, hr = b.r * b.scale + 0.6;
-    if (type === 'roll' || type === 'rolls') {
-      const chain = type === 'rolls';
-      b.pat = { type: 'roll', left: chain ? 3 : 1, len: chain ? 14 : 17, bounce: b.phase >= 2 };
+    const sk = b.spdK, hr = b.r * b.scale + 0.6, W = (b.cfg && b.cfg.words) || {}, say = (k, def) => { const w = W[k] || def; if (w) TG.FX.text(w, b.x, 5.6 * b.scale + 0.6, b.z, 'word'); };
+    if (type === 'roll' || type === 'rolls' || type === 'rush' || type === 'rush3') { // 11-28 rush/rush3 = LOKI 기관차 돌진(roll/rolls 와 같은 규칙·난수 0, 그림만 기차가 앞을 봄)
+      const chain = type === 'rolls' || type === 'rush3', rush = type === 'rush' || type === 'rush3';
+      b.pat = { type: 'roll', left: chain ? 3 : 1, len: chain ? 14 : 17, bounce: b.phase >= 2, rush };
       rollAim(b, P, 0.8);
-      if (chain) TG.FX.text('데굴데굴 세 번!', b.x, 5.6 * b.scale + 0.6, b.z, 'word');
-    } else if (type === 'rain') { // 안개 비: SEFO 자리 + 가는 길 앞(2단계부터) + 둘레
+      if (rush) say(type, chain ? '칙칙폭폭 세 번!' : '칙칙 돌진!'); else if (chain) say('rolls', '데굴데굴 세 번!'); else say('roll', null);
+    } else if (type === 'rail_rain') { // 11-28 LOKI 「말풍선 비」: 예고 원이 주인공을 지나는 가로 선로(x축) 위에 줄지어(rain 과 같은 난수 수 — 자리마다 TG.srr 2번)
       const n = 3 + Math.min(2, b.phase), pre = 0.8 / sk, spots = [[P.x, P.z]];
       if (b.phase >= 1) spots.push([P.x + P.vx * 0.7, P.z + P.vz * 0.7]);
-      if (b.rainLine) { const la = Math.atan2(P.x - b.x, P.z - b.z); while (spots.length < n) { const k = spots.length - 1; spots.push([P.x + Math.sin(la) * k * 2.6 + TG.srr(-0.4, 0.4), P.z + Math.cos(la) * k * 2.6 + TG.srr(-0.4, 0.4)]); } TG.FX.text('줄 맞춰 비!', b.x, 5.6 * b.scale + 0.6, b.z, 'word'); } // 11-24 허조교 구령 변형: 안개 비가 행진 줄처럼 한 줄로(난수 호출 수는 같음 — TG.sr 2번)
-      else while (spots.length < n) { const a = TG.sr() * 6.28, r = TG.srr(2.5, 5); spots.push([P.x + Math.cos(a) * r, P.z + Math.sin(a) * r]); }
-      if (b.cute) TG.FX.text(b.variant === 'tree' ? '잎이 우수수!' : '작은 비 주르륵!', b.x, 5.6 * b.scale + 0.6, b.z, 'word'); // 11-24 귀여운 보스: 비·잎(안개 방울이 내려앉음, 닿아도 살짝 밀기만)
-      spots.forEach(([x, z], i) => bossDrop(b, TG.clamp(x, -18, 18), TG.clamp(z, -12, 12), pre + i * 0.12, i < 3));
+      while (spots.length < n) { const k = spots.length, sd = k % 2 ? 1 : -1, j = Math.ceil(k / 2); spots.push([P.x + sd * j * 2.8 + TG.srr(-0.4, 0.4), P.z + TG.srr(-0.3, 0.3)]); }
+      say('rail_rain', '말풍선 비!');
+      spots.forEach(([x, z], i) => bossDrop(b, TG.clamp(x, -18, 18), TG.clamp(z, -12, 12), pre + i * 0.12, i < 3, false));
+      b.pat = { type: 'rain', t: 0, end: pre + n * 0.12 + 0.3, rail: true };
+      b.sq = 0.2;
+    } else if (type === 'rain' || type === 'decoy') { // 안개 비: SEFO 자리 + 가는 길 앞(2단계부터) + 둘레
+      const decoy = type === 'decoy', n = 3 + Math.min(2, b.phase), pre = 0.8 / sk, spots = [[P.x, P.z]];
+      if (b.phase >= 1) spots.push([P.x + P.vx * 0.7, P.z + P.vz * 0.7]);
+      if (b.rainLine) { const la = TG.dm.atan2(P.x - b.x, P.z - b.z); while (spots.length < n) { const k = spots.length - 1; spots.push([P.x + TG.dm.sin(la) * k * 2.6 + TG.srr(-0.4, 0.4), P.z + TG.dm.cos(la) * k * 2.6 + TG.srr(-0.4, 0.4)]); } say('rain', '줄 맞춰 비!'); } // 11-24 허조교 구령 변형: 안개 비가 행진 줄처럼 한 줄로(난수 호출 수는 같음 — TG.sr 2번)
+      else while (spots.length < n) { const a = TG.sr() * 6.28, r = TG.srr(2.5, 5); spots.push([P.x + TG.dm.cos(a) * r, P.z + TG.dm.sin(a) * r]); }
+      if (b.cute) say('rain', b.variant === 'tree' ? '잎이 우수수!' : '작은 비 주르륵!'); // 11-24 귀여운 보스: 비·잎(안개 방울이 내려앉음, 닿아도 살짝 밀기만)
+      else if (decoy) say('decoy', '거울 분신!'); else say('rain', null);
+      spots.forEach(([x, z], i) => bossDrop(b, TG.clamp(x, -18, 18), TG.clamp(z, -12, 12), pre + i * 0.12, decoy ? i === 0 : i < 3, decoy && i > 0)); // 거울 분신: 진짜(안개 나옴·아픔)는 첫 자리 하나, 나머지는 가짜 큐브
       b.pat = { type: 'rain', t: 0, end: pre + n * 0.12 + 0.3 };
       b.sq = 0.2;
-    } else if (type === 'slam') {
+    } else if (type === 'slam' || type === 'horn3' || type === 'drum4') {
       const pre = 1.0 / sk, tx = TG.clamp(P.x, -16, 16), tz = TG.clamp(P.z, -10.5, 10.5);
       b.pat = { type: 'slam', t: 0, pre, sx: b.x, sz: b.z, tx, tz, done: false };
       F.tele('circle', tx, tz, { r: hr + 0.2, dur: pre + 0.16 });
+      if (type === 'drum4') { // 11-28 KILLATON 「둥·둥·둥·둥 떼창!」: 쿵 뒤 주인공 둘레 동서남북 4곳(±3.2 고정)에 차례로 — 9단계는 대각선 4곳 더(8곳). 추가 난수 0
+        const four = [[0, -1], [1, 0], [0, 1], [-1, 0]], diag = [[0.71, -0.71], [0.71, 0.71], [-0.71, 0.71], [-0.71, -0.71]], gap = 0.26 / sk;
+        four.forEach(([ox, oz], i) => bossDrop(b, TG.clamp(P.x + ox * 3.2, -18, 18), TG.clamp(P.z + oz * 3.2, -12, 12), pre + 0.16 + i * gap, false));
+        if (b.lv >= 9) diag.forEach(([ox, oz], i) => bossDrop(b, TG.clamp(P.x + ox * 4.4, -18, 18), TG.clamp(P.z + oz * 4.4, -12, 12), pre + 0.16 + (4 + i) * gap, false));
+        say('drum4', '둥·둥·둥·둥!'); b.pat.drum4 = b.lv >= 9 ? 8 : 4;
+      } else if (type === 'horn3') { const la = TG.dm.atan2(P.x - b.x, P.z - b.z); for (let i = 1; i <= 2; i++) bossDrop(b, TG.clamp(P.x + TG.dm.sin(la) * i * 3.0, -18, 18), TG.clamp(P.z + TG.dm.cos(la) * i * 3.0, -12, 12), pre + 0.16 + i * 0.1, false); say('horn3', '나팔 3연타!'); } // 기상 나팔 3연타: 쿵 + 앞쪽으로 예고 원 2개(난수 0)
+      else say('slam', null);
       b.sq = 0.2;
-    } else { // 'squeeze' | 'combo'
-      const pa = Math.atan2(P.x - b.x, P.z - b.z), g = TG.srr(0.78, 1.02);
-      const R1 = b.r * b.scale * 0.9, R0 = TG.clamp(Math.hypot(P.x - b.x, P.z - b.z) + 3, 7.5, 12); // 늘 SEFO 조금 바깥에서 시작(화면 안에 보이게)
-      b.pat = { type: 'squeeze', t: 0, pre: 1.0 / sk, dur: (R0 - R1) / (3.8 * sk), cx: b.x, cz: b.z, R0, R1, hw: 0.36,
+    } else if (type === 'sweep') { // 11-28 POY 「볼륨 바늘 휙~」: squeeze 와 같은 난수 수(TG.srr 1번 = 시작 각). 바늘(길이 9)이 보스 둘레를 한 바퀴(3.2초/단계 배율) — 예고 0.9초 동안 바늘 자리 줄. 9단계는 반대편 바늘 하나 더
+      const pa = TG.dm.atan2(P.x - b.x, P.z - b.z), g = TG.srr(0.78, 1.02), a0 = pa + g * 2.0, two = b.lv >= 9;
+      b.pat = { type: 'sweep', t: 0, pre: 0.9 / sk, dur: 3.2 / sk, cx: b.x, cz: b.z, a0, ang: a0, pang: a0, len: 9, two };
+      F.tele('line', b.x, b.z, { dir: a0, len: 9.4, w: 1.3, dur: b.pat.pre }); if (two) F.tele('line', b.x, b.z, { dir: a0 + Math.PI, len: 9.4, w: 1.3, dur: b.pat.pre });
+      say('sweep', '볼륨 바늘 휙~!');
+      TG.A.play('sfx_steam', { gain: 0.45, rate: 1.1 });
+    } else { // 'squeeze' | 'combo' | 'call4'
+      const pa = TG.dm.atan2(P.x - b.x, P.z - b.z), g = TG.srr(0.78, 1.02), call4 = type === 'call4';
+      const R1 = b.r * b.scale * 0.9, R0 = TG.clamp(TG.dm.hypot(P.x - b.x, P.z - b.z) + 3, 7.5, 12); // 늘 SEFO 조금 바깥에서 시작(화면 안에 보이게)
+      b.pat = { type: 'squeeze', t: 0, pre: (call4 ? 2.0 : 1.0) / sk, dur: (R0 - R1) / (3.8 * sk), cx: b.x, cz: b.z, R0, R1, hw: 0.36,
         gaps: [pa + g, pa - g, pa + Math.PI], rain: type === 'combo' ? [1.0 / sk + 0.1, 1.0 / sk + 1.2] : null };
       b.pat.r = b.pat.pr = b.pat.R1;
-      TG.FX.text(type === 'combo' ? '고리에 안개 비까지!' : '고리가 조여 와요!', b.x, 5.6 * b.scale + 0.6, b.z, 'word');
+      say(type, type === 'combo' ? '고리에 안개 비까지!' : call4 ? '하나, 둘, 셋, 넷! 고리!' : '고리가 조여 와요!');
       TG.A.play('sfx_steam', { gain: 0.5, rate: 0.8 });
     }
   }
 
+  F.bossNext = function () { const b = F.boss; if (!b) return null; const ord = (b.order || BOSS_ORDER)[Math.min(2, b.phase)]; return ord[b.seq % ord.length]; }; // 11-30 쎌 펫 위험 알림용(읽기만 — 다음 행동 이름)
   function updateBoss(dt, t, P, G) {
     const b = F.boss; if (!b) return;
     b.px = b.x; b.pz = b.z; b.py = b.y;
-    if (b.friend) { b.friendT += dt; b.y = 0.3 + Math.abs(Math.sin(b.friendT * 5.2)) * 0.55; b.wob = Math.sin(b.friendT * 5.2) * 0.1; b.scale = b.tscale; return; } // 11-24 귀여운 보스 친구 상태: 제자리에서 깡총 춤(그림 높이·기울기만, 판정 없음)
+    if (b.friend) { b.friendT += dt; b.y = 0.3 + Math.abs(TG.dm.sin(b.friendT * 5.2)) * 0.55; b.wob = TG.dm.sin(b.friendT * 5.2) * 0.1; b.scale = b.tscale; return; } // 11-24 귀여운 보스 친구 상태: 제자리에서 깡총 춤(그림 높이·기울기만, 판정 없음)
     b.t += dt; b.flash = Math.max(0, b.flash - dt * 7); b.sq = Math.max(0, b.sq - dt); if (b.sq <= 0) b.sqD = 0; b.inv = Math.max(0, b.inv - dt);
     const K = b.spdK * b.slowK; // 첫 판 70% · 째깍 원판 안에서 느려짐
     if (b.state === 'gather') {
@@ -776,26 +842,26 @@
       const k = Math.min(1, b.t / 1.6);
       b.scale = 0.03 + 0.97 * (k * k * (3 - 2 * k));
       b.y = 0.3 + (1 - k) * 0.8;
-      if (TG.fr() < 0.9) { const a = TG.fr() * 6.283, r = TG.fra(5, 10) * (1 - k * 0.5); TG.FX.emit(TG.FX.CELL.puff, b.x + Math.cos(a) * r, TG.fra(0.5, 3), b.z + Math.sin(a) * r, { vx: -Math.cos(a) * r * 2.2, vz: -Math.sin(a) * r * 2.2, vy: 0.5, life: 0.42, size: TG.fra(1.0, 1.8), size1: 0.5, color: [0.78, 0.75, 1.0], alpha: 0.75, drag: 0.5 }); }
+      if (TG.fr() < 0.9) { const a = TG.fr() * 6.283, r = TG.fra(5, 10) * (1 - k * 0.5); TG.FX.emit(TG.FX.CELL.puff, b.x + TG.dm.cos(a) * r, TG.fra(0.5, 3), b.z + TG.dm.sin(a) * r, { vx: -TG.dm.cos(a) * r * 2.2, vz: -TG.dm.sin(a) * r * 2.2, vy: 0.5, life: 0.42, size: TG.fra(1.0, 1.8), size1: 0.5, color: [0.78, 0.75, 1.0], alpha: 0.75, drag: 0.5 }); }
       if (k >= 1) { b.state = 'land'; b.t = 0; b.scale = 1; G.onBossLand(); }
     } else if (b.state === 'land') {
       b.scale = TG.damp(b.scale, b.tscale, 6, dt);
       if (b.t > 1.4) { b.state = 'fight'; b.t = 0; }
     } else if (b.state === 'fight') {
       b.scale = TG.damp(b.scale, b.tscale, 6, dt);
-      const dx = P.x - b.x, dz = P.z - b.z, d = Math.hypot(dx, dz) || 1;
+      const dx = P.x - b.x, dz = P.z - b.z, d = TG.dm.hypot(dx, dz) || 1;
       const hold = G.phase !== 'boss'; // 폭 덮임·카드 고르는 동안은 기다림
       const hr = b.r * b.scale + 0.6;  // 몸에 닿는 반지름
       if (b.stun > 0) { // 단계 전환 멈칫: 제자리에서 어질어질 (행동·뿜기 없음)
         b.stun -= dt;
-        b.wob = Math.sin(b.t * 30) * 0.07 * Math.min(1, b.stun * 2); b.y = TG.damp(b.y, 0.3, 8, dt);
-        if (TG.fr() < 0.35) { const a = TG.fr() * 6.283; TG.FX.emit(TG.FX.CELL.star, b.x + Math.cos(a) * 1.6, 5.2 * b.scale + 0.4, b.z + Math.sin(a) * 1.6, { vx: Math.cos(a) * 1.5, vy: 1.2, vz: Math.sin(a) * 1.5, life: 0.45, size: 0.5, size1: 0.1, color: [2.4, 2.1, 0.8], pop: true }); }
+        b.wob = TG.dm.sin(b.t * 30) * 0.07 * Math.min(1, b.stun * 2); b.y = TG.damp(b.y, 0.3, 8, dt);
+        if (TG.fr() < 0.35) { const a = TG.fr() * 6.283; TG.FX.emit(TG.FX.CELL.star, b.x + TG.dm.cos(a) * 1.6, 5.2 * b.scale + 0.4, b.z + TG.dm.sin(a) * 1.6, { vx: TG.dm.cos(a) * 1.5, vy: 1.2, vz: TG.dm.sin(a) * 1.5, life: 0.45, size: 0.5, size1: 0.1, color: [2.4, 2.1, 0.8], pop: true }); }
         if (b.stun <= 0) { b.stun = 0; b.wob = 0; b.sq = 0.2; }
       } else if (!b.pat) {
         const tx = TG.clamp(P.x * 0.55, -8, 8), tz = TG.clamp(P.z * 0.55, -6, 7) + 0.5;
         if (!hold) { b.x = TG.damp(b.x, tx, 0.35 * K, dt); b.z = TG.damp(b.z, tz, 0.35 * K, dt); }
         const p = { x: b.x, z: b.z }; TG.AR.push(p, 1.2); b.x = p.x; b.z = p.z;
-        b.y = TG.damp(b.y, 0.3 + Math.sin(t * 1.6) * 0.25, 6, dt);
+        b.y = TG.damp(b.y, 0.3 + TG.dm.sin(t * 1.6) * 0.25, 6, dt);
         if (!hold) b.patT -= dt * K;
         if (b.patT <= 0) {
           const ord = (b.order || BOSS_ORDER)[Math.min(2, b.phase)], type = ord[b.seq % ord.length];
@@ -805,15 +871,15 @@
         }
       } else if (b.pat.type === 'roll') { // 굴러오기: 예고 선 → 선 따라 굴러 지나감 (3단계는 벽에 튕기고, 「연속」이면 다시 겨눠 또 굴러옴)
         const pt = b.pat; pt.t += dt;
-        if (pt.t < pt.pre) { b.sq = 0.12 * (Math.sin(pt.t * 30) > 0 ? 1 : 0.4); b.wob = Math.sin(pt.t * 40) * 0.05; b.y = TG.damp(b.y, 0.3, 8, dt); }
+        if (pt.t < pt.pre) { b.sq = 0.12 * (TG.dm.sin(pt.t * 30) > 0 ? 1 : 0.4); b.wob = TG.dm.sin(pt.t * 40) * 0.05; b.y = TG.damp(b.y, 0.3, 8, dt); }
         else {
           let dist = (pt.t - pt.pre) * pt.spd, done = dist >= pt.total, seg = pt.segs[pt.segs.length - 1];
           if (done) dist = pt.total;
           for (const q of pt.segs) { if (dist <= q.len) { seg = q; break; } dist -= q.len; }
           if (seg !== pt.cur) { if (pt.cur) { TG.FX.shake(0.12); TG.FX.dust(seg.x, seg.z, 6, 1.4); } pt.cur = seg; pt.dir = seg.dir; pt.sx = seg.x; pt.sz = seg.z; } // 벽에 통 튕김
           dist = Math.min(dist, seg.len);
-          b.x = seg.x + Math.sin(seg.dir) * dist; b.z = seg.z + Math.cos(seg.dir) * dist;
-          b.wob = 0; b.roll = (b.roll || 0) + dt * 9; b.y = 0.3 + Math.abs(Math.sin(b.roll)) * 0.4;
+          b.x = seg.x + TG.dm.sin(seg.dir) * dist; b.z = seg.z + TG.dm.cos(seg.dir) * dist;
+          b.wob = 0; b.roll = (b.roll || 0) + dt * 9; b.y = 0.3 + Math.abs(TG.dm.sin(b.roll)) * 0.4;
           if (TG.fr() < 0.5) TG.FX.dust(b.x, b.z, 3, 1.4);
           if (done) {
             b.roll = 0; TG.FX.shake(0.15);
@@ -829,7 +895,7 @@
         if (pt.t < pt.pre) {
           const k = pt.t / pt.pre, e = 1 - (1 - k) * (1 - k), m = TG.smooth(0.1, 0.9, k);
           b.y = 0.3 + 5.4 * e; b.x = TG.lerp(pt.sx, pt.tx, m); b.z = TG.lerp(pt.sz, pt.tz, m);
-          b.wob = Math.sin(pt.t * 24) * 0.04;
+          b.wob = TG.dm.sin(pt.t * 24) * 0.04;
         } else if (!pt.done) {
           const k = Math.min(1, (pt.t - pt.pre) / 0.16);
           b.x = pt.tx; b.z = pt.tz; b.y = 0.3 + 5.4 * (1 - k * k); b.wob = 0;
@@ -837,26 +903,36 @@
             pt.done = true; b.sq = 0.24;
             TG.FX.shake(0.4); TG.FX.dust(b.x, b.z, 16, 2.2); TG.FX.ring(b.x, b.z, { r0: hr * 0.6, r1: hr + 2.2, dur: 0.4, color: 0xe6eaf4, width: 0.25 });
             TG.A.play('sfx_bonk', { gain: 0.6, rate: 0.7 });
-            if (!hold && Math.hypot(P.x - b.x, P.z - b.z) < hr) { if (b.cute) bossNudge(b, P, G, P.x - b.x, P.z - b.z, Math.hypot(P.x - b.x, P.z - b.z) || 1); else { const h = P.hurt(b.x, b.z); if (h) G.onHurt(b, h); } }
+            if (!hold && TG.dm.hypot(P.x - b.x, P.z - b.z) < hr) { if (b.cute) bossNudge(b, P, G, P.x - b.x, P.z - b.z, TG.dm.hypot(P.x - b.x, P.z - b.z) || 1); else { const h = P.hurt(b.x, b.z); if (h) G.onHurt(b, h); } }
             const a0 = TG.sr() * 6.283;
             for (let i = 0; i < 3; i++) { // 작은 안개 부르기
-              const a = a0 + i * 2.094, u = F.spawn('bubble', b.x + Math.cos(a) * (hr + 0.4), b.z + Math.sin(a) * (hr + 0.4), { vx: Math.cos(a) * 5, vz: Math.sin(a) * 5, small: true });
+              const a = a0 + i * 2.094, u = F.spawn('bubble', b.x + TG.dm.cos(a) * (hr + 0.4), b.z + TG.dm.sin(a) * (hr + 0.4), { vx: TG.dm.cos(a) * 5, vz: TG.dm.sin(a) * 5, small: true });
               if (u) { u.spawnT = 0.3; u.y = 1.2; u.scale = 1; }
             }
           }
         } else { b.y = 0.3; if (pt.t > pt.pre + 0.16 + 0.55) b.pat = null; }
+      } else if (b.pat.type === 'sweep') { // 11-28 POY 바늘 쓸기: 예고 → 한 바퀴. 바늘(보스 가운데에서 길이 9, 폭 약 1.1)에 닿으면 1칸 — 바늘 반대편으로 걸어 피함
+        const pt = b.pat; pt.t += dt; pt.pang = pt.ang;
+        b.y = TG.damp(b.y, 0.3, 8, dt); b.x = pt.cx; b.z = pt.cz;
+        if (pt.t < pt.pre) b.sq = 0.1 * (TG.dm.sin(pt.t * 26) > 0 ? 1 : 0.4);
+        else {
+          const k = Math.min(1, (pt.t - pt.pre) / pt.dur); pt.ang = pt.a0 + k * 6.2832;
+          const px = P.x - pt.cx, pz = P.z - pt.cz, pd = TG.dm.hypot(px, pz);
+          if (!hold && pd > 0.8 && pd < pt.len + 0.4) { const pa = TG.dm.atan2(px, pz), w = TG.dm.atan2(0.75, pd); if (Math.abs(TG.angDiff(pt.ang, pa)) < w || (pt.two && Math.abs(TG.angDiff(pt.ang + Math.PI, pa)) < w)) { const h = P.hurt(pt.cx + px * 0.6, pt.cz + pz * 0.6); if (h) G.onHurt(b, h); } }
+          if (k >= 1) { b.pat = null; b.sq = 0.2; TG.FX.popBurst(b.x, 1.2, b.z, 1.0); }
+        }
       } else if (b.pat.type === 'squeeze') { // 고리 조이기: 구슬 고리가 머리 위로 퍼졌다(예고) → 바닥에 내려와 조여 옴. 틈 3곳으로 빠져나감
         const pt = b.pat; pt.t += dt; pt.pr = pt.r;
-        b.y = TG.damp(b.y, 0.3 + Math.sin(t * 1.6) * 0.15, 6, dt);
+        b.y = TG.damp(b.y, 0.3 + TG.dm.sin(t * 1.6) * 0.15, 6, dt);
         if (pt.t < pt.pre) {
-          const k = pt.t / pt.pre; pt.r = pt.R1 + (pt.R0 - pt.R1) * (1 - Math.pow(1 - Math.min(1, k * 1.35), 3));
-          b.sq = 0.1 * (Math.sin(pt.t * 26) > 0 ? 1 : 0.4);
+          const k = pt.t / pt.pre; pt.r = pt.R1 + (pt.R0 - pt.R1) * (1 - TG.dm.ipow(1 - Math.min(1, k * 1.35), 3));
+          b.sq = 0.1 * (TG.dm.sin(pt.t * 26) > 0 ? 1 : 0.4);
         } else {
           const k = Math.min(1, (pt.t - pt.pre) / pt.dur);
           pt.r = pt.R0 + (pt.R1 - pt.R0) * k;
-          const px = P.x - pt.cx, pz = P.z - pt.cz, pd = Math.hypot(px, pz);
+          const px = P.x - pt.cx, pz = P.z - pt.cz, pd = TG.dm.hypot(px, pz);
           if (!hold && Math.abs(pd - pt.r) < 0.8 && pd > 0.5) {
-            const pa = Math.atan2(px, pz);
+            const pa = TG.dm.atan2(px, pz);
             let open = false; for (const g of pt.gaps) if (Math.abs(TG.angDiff(g, pa)) < pt.hw) open = true;
             if (!open && !b.cute) { const h = P.hurt(pt.cx + px * 0.5, pt.cz + pz * 0.5); if (h) G.onHurt(b, h); }
           }
@@ -869,9 +945,9 @@
         const q = b.drops[i]; q.t -= dt;
         if (q.t > 0) continue;
         if (q.spawn) { const u = F.spawn('bubble', q.x, q.z, { small: true }); if (u) { u.spawnT = 0.3; u.y = 7; u.scale = 1; } }
-        TG.FX.ring(q.x, q.z, { r0: 0.5, r1: 2.6, dur: 0.4, color: 0xe6eaf4, width: 0.22 });
-        TG.FX.popBurst(q.x, 1.0, q.z, 1.2);
-        if (Math.hypot(P.x - q.x, P.z - q.z) < DROP_R) { if (b.cute) bossNudge(b, P, G, P.x - q.x, P.z - q.z, Math.hypot(P.x - q.x, P.z - q.z) || 1); else { const h = P.hurt(q.x, q.z); if (h) G.onHurt(b, h); } } // 귀여운 보스의 비·잎은 살짝 밀기만(안개 방울은 그대로 나옴 — 바닥 안개만 아프게, v8 11쪽)
+        TG.FX.ring(q.x, q.z, { r0: 0.5, r1: 2.6, dur: 0.4, color: q.fake ? 0x9ff4ff : 0xe6eaf4, width: 0.22 });
+        TG.FX.popBurst(q.x, 1.0, q.z, 1.2, q.fake ? [0.7, 1.4, 1.6] : null);
+        if (!q.fake && TG.dm.hypot(P.x - q.x, P.z - q.z) < DROP_R) { if (b.cute) bossNudge(b, P, G, P.x - q.x, P.z - q.z, TG.dm.hypot(P.x - q.x, P.z - q.z) || 1); else { const h = P.hurt(q.x, q.z); if (h) G.onHurt(b, h); } } // 귀여운 보스의 비·잎은 살짝 밀기만(안개 방울은 그대로 나옴 — 바닥 안개만 아프게, v8 11쪽)
         TG.FX.shake(0.08); TG.A.play('sfx_pop', { rate: 0.7, gain: 0.6 });
         b.drops.splice(i, 1); i--;
       }
@@ -884,7 +960,7 @@
         const k = 4 + b.phase;
         for (let i = 0; i < k; i++) {
           const a = (i / k) * 6.283 + t;
-          const u = F.spawn('bubble', b.x + Math.cos(a) * 2.2 * b.scale, b.z + Math.sin(a) * 2.2 * b.scale, { vx: Math.cos(a) * 6, vz: Math.sin(a) * 6, small: true });
+          const u = F.spawn('bubble', b.x + TG.dm.cos(a) * 2.2 * b.scale, b.z + TG.dm.sin(a) * 2.2 * b.scale, { vx: TG.dm.cos(a) * 6, vz: TG.dm.sin(a) * 6, small: true });
           if (u) { u.spawnT = 0.3; u.y = 1.5; u.scale = 1; }
         }
         b.sq = 0.2; TG.FX.popBurst(b.x, 2.4 * b.scale, b.z, 1.2);
@@ -895,18 +971,18 @@
     } else if (b.state === 'dying' && b.cute) { // 11-24 귀여운 보스: 마지막 「꾸미기」 → 0.75초 기지개·흔들흔들 → 친구가 됨(사라지지 않고 웃는 얼굴로 남아 같이 춤, G.onBossPop 이 끝 연출)
       b.deadT += dt;
       const k = Math.min(1, b.deadT / 0.75);
-      b.scale = b.tscale * (1 + 0.18 * Math.sin(k * Math.PI));
-      b.wob = Math.sin(b.deadT * 18) * 0.08 * (1 - k);
+      b.scale = b.tscale * (1 + 0.18 * TG.dm.sin(k * Math.PI));
+      b.wob = TG.dm.sin(b.deadT * 18) * 0.08 * (1 - k);
       b.flash = 0.25 * (1 - k);
-      b.y = 0.3 + Math.sin(k * Math.PI) * 0.6;
+      b.y = 0.3 + TG.dm.sin(k * Math.PI) * 0.6;
       if (k >= 1 && !b.popped) { b.popped = true; b.friend = true; b.friendT = 0; F.bossTint(b.cfg && b.cfg.friendTint ? b.cfg.friendTint : 0xf2e8ff); G.onBossPop(b); }
     } else if (b.state === 'dying') {
       // 마지막 명중 → (0.4초 멈춤은 히트 스톱) → 크게 부풂 → 큰 퐁
       b.deadT += dt;
       const k = Math.min(1, b.deadT / 0.75);
       b.scale = b.tscale * (1 + 0.75 * k * k) ;
-      b.wob = Math.sin(b.deadT * 46) * 0.05 * (0.3 + k);
-      b.flash = 0.35 + 0.65 * k * (Math.sin(b.deadT * 34) > 0 ? 1 : 0.5);
+      b.wob = TG.dm.sin(b.deadT * 46) * 0.05 * (0.3 + k);
+      b.flash = 0.35 + 0.65 * k * (TG.dm.sin(b.deadT * 34) > 0 ? 1 : 0.5);
       b.y = 0.3 + k * 0.5;
       if (k >= 1 && !b.popped) { b.popped = true; G.onBossPop(b); }
     }
@@ -915,7 +991,7 @@
   function updateZone(dt, t, P, G) {
     const z = F.zone;
     // 고리 밖(회색 구역)에 있으면 느려지고, 2.5초 넘게 머물면 「소리 크기」 1칸
-    const inZone = z.on && Math.hypot(P.x, P.z) > z.R;
+    const inZone = z.on && TG.dm.hypot(P.x, P.z) > z.R;
     P.slow = inZone ? 0.6 : 1;
     P.inZone = inZone;
     if (inZone && !P.resting && G.phase === 'boss') {
@@ -938,28 +1014,40 @@
     const b = F.boss, o = F.bossObj;
     if (b) {
       if (b.popped && !b.friend) o.group.visible = false;
-      const br = 1 + Math.sin(t * 1.3) * 0.035;
-      const sq = b.sq > 0 ? (b.sqD > 0 ? F.bounceQ(1 - b.sq / b.sqD) * 0.12 : Math.sin((b.sq / 0.12) * Math.PI) * 0.12) : 0; // 11-25 타격감: 맞힘은 고무공 곡선(패턴 쪽 b.sq 는 옛 사인 그대로)
+      const br = 1 + TG.dm.sin(t * 1.3) * 0.035;
+      const sq = b.sq > 0 ? (b.sqD > 0 ? F.bounceQ(1 - b.sq / b.sqD) * 0.12 : TG.dm.sin((b.sq / 0.12) * Math.PI) * 0.12) : 0; // 11-25 타격감: 맞힘은 고무공 곡선(패턴 쪽 b.sq 는 옛 사인 그대로)
       o.group.position.set(L(b.px, b.x, al), L(b.py, b.y, al) + (b.floatY || 0) * Math.min(1, b.scale), L(b.pz, b.z, al)); // 11-24 먹구름은 미러볼 위에 둥둥(floatY, 그림만)
       o.group.scale.set(b.scale * (br + sq) * (b.sqY && b.sqY < 1 ? 1.06 : 1), b.scale * (br - sq * 1.2) * (b.sqY || 1), b.scale * (br + sq) * (b.sqY && b.sqY < 1 ? 1.06 : 1)); // 11-24 허조교 변형: 찌그러진 헬멧처럼 납작(그림만)
-      o.group.rotation.y = TG.damp(o.group.rotation.y, Math.atan2(P.rx - b.x, P.rz - b.z) * 0.6, 3, dt);
-      o.group.rotation.x = b.roll ? Math.sin(b.roll) * 0.25 : TG.damp(o.group.rotation.x, 0, 6, dt);
+      o.group.rotation.y = TG.damp(o.group.rotation.y, TG.dm.atan2(P.rx - b.x, P.rz - b.z) * 0.6, 3, dt);
+      o.group.rotation.x = b.roll ? TG.dm.sin(b.roll) * 0.25 : TG.damp(o.group.rotation.x, 0, 6, dt);
       o.group.rotation.z = b.wob ? b.wob : TG.damp(o.group.rotation.z, 0, 8, dt);
-      const fl = Math.max(Math.max(0, b.flash - 0.3) * 0.5, b.state === 'fight' && b.inv > 0 ? 0.22 + 0.16 * Math.sin(t * 22) : 0); // 맞을 때는 0.1초·밝기만 살짝 / // 단계 전환 멈칫 동안은 깜빡깜빡(안 맞는 때)
+      { // 11-27 보스 재작업: 보스별 몸짓(그림만 — 규칙 값은 읽기만). 뜀틀 = 접혔다 펴짐(세로 숨쉬기) · 북 수레 = 행진 들썩 · 스피커 = 비트 쿵쿵(베이스 펄스)+등장 때 위에서 내려옴 · 먹구름 = 옆으로 스르르 · 나무 = 바람에 살랑
+        const v = b.variant, gk = b.state === 'gather' ? 1 - Math.min(1, b.t / 1.6) : 0, S = o.group.scale;
+        if (v === 'gym') { const q = TG.dm.sin(t * 2.4) * 0.07; S.y *= 1 + q; S.x *= 1 - q * 0.6; S.z *= 1 - q * 0.6; }
+        else if (v === 'drill') { const m = Math.abs(TG.dm.sin(t * 3.6)); o.group.position.y += m * 0.22; o.group.rotation.z += TG.dm.sin(t * 7.2) * 0.04; }
+        else if (v === 'dark') { const q = TG.dm.ipow(Math.max(0, TG.dm.sin(t * 8.4)), 3) * 0.06; S.x *= 1 + q; S.z *= 1 + q; o.group.position.y += gk * gk * 7; o.group.rotation.y += gk * 6; }
+        else if (v === 'cloud') { o.group.rotation.z += TG.dm.sin(t * 1.3) * 0.07; o.group.position.y += TG.dm.sin(t * 1.3) * 0.12; } // 11-27 미러볼: 줄에 매달려 좌우로 흔들
+        else if (v === 'tree') { o.group.rotation.z += TG.dm.sin(t * 0.9) * 0.035; o.group.rotation.x += TG.dm.sin(t * 0.6) * 0.02; }
+      }
+      if (b.pat && b.pat.type === 'roll' && b.pat.rush) { o.group.rotation.y = TG.damp(o.group.rotation.y, b.pat.dir, 12, dt); o.group.rotation.x = 0; } // 11-28 LOKI 기관차: 돌진 땐 달리는 쪽을 봄(굴러 기우뚱 X)
+      const fl = Math.max(Math.max(0, b.flash - 0.3) * 0.5, b.state === 'fight' && b.inv > 0 ? 0.22 + 0.16 * TG.dm.sin(t * 22) : 0); // 맞을 때는 0.1초·밝기만 살짝 / // 단계 전환 멈칫 동안은 깜빡깜빡(안 맞는 때)
       o.mat.userData.flash.value = fl; // 밝은 보라로 약하게 (SEFO를 덮지 않게)
       // 단계 겉모습 (규칙 값 b.phase 를 읽기만 함): 표정 · 고리 조임 빠르기 · 남은 음표 방울 수
       const ph = b.state === 'dying' || b.friend ? 2 : Math.min(2, b.phase); // 귀여운 보스: 친구가 되면 웃는 얼굴(2)
       o.mood.value = ph;
       o.partsMat.userData.flash.value = fl;
       o.spin += dt * (0.6 + ph * 0.45);
-      const tight = 1 - 0.08 * (0.5 + 0.5 * Math.sin(t * (1.5 + ph * 0.9)));
+      const tight = 1 - 0.08 * (0.5 + 0.5 * TG.dm.sin(t * (1.5 + ph * 0.9)));
       o.pgr.rotation.y = o.partsSpin === false ? 0 : o.spin; o.pgr.scale.set(tight, 1, tight); // 11-24 베리 나무 줄기·열매는 돌지 않음(looks.js spin:false)
+      if (o.bossDraw) o.bossDraw(o, b, t, dt, ph); // 11-28 주민 던전 보스 몸짓(js/looks_res.js — 딸깍 다이얼·기관차 피스톤·북 꽃잎, 그림만)
+      { const sw = b.state === 'fight' && b.pat && b.pat.type === 'sweep' ? b.pat : null; o.needle.visible = !!sw; // 11-28 POY 바늘(규칙 값 b.pat.ang 을 읽기만)
+        if (sw) { const pre = sw.t < sw.pre, a = pre ? sw.a0 : L(sw.pang, sw.ang, al); o.needle.position.set(sw.cx, 0, sw.cz); o.needle.children[0].rotation.y = a; o.needle.children[1].rotation.y = a + Math.PI; o.needle.children[1].visible = !!sw.two; const s = pre ? 0.55 + 0.45 * Math.min(1, sw.t / sw.pre) : 1; o.needle.scale.set(1, pre ? 0.6 + 0.4 * (TG.dm.sin(t * 24) > 0 ? 1 : 0) : 1, s); } }
       o.group.updateMatrixWorld(true);
       const remain = b.state === 'dying' ? 0 : 3 - ph;
       for (let i = 0; i < 3; i++) {
         const on = i < remain, a = -t * 0.45 + i * 2.094;
-        tmpP.set(Math.cos(a) * 2.9, 4.25 + Math.sin(t * 2.1 + i * 2) * 0.18, Math.sin(a) * 2.9);
-        const k = Math.max(0.001, o.bubS[i]) * (1 + Math.sin(t * 3.3 + i) * 0.04);
+        tmpP.set(TG.dm.cos(a) * 2.9, 4.25 + TG.dm.sin(t * 2.1 + i * 2) * 0.18, TG.dm.sin(a) * 2.9);
+        const k = Math.max(0.001, o.bubS[i]) * (1 + TG.dm.sin(t * 3.3 + i) * 0.04);
         tmpM.compose(tmpP, tmpQ.identity(), tmpS.set(k, k, k)); o.shells.setMatrixAt(i, tmpM);
         o.cap[i].copy(tmpP).applyMatrix4(o.group.matrixWorld);
         if (o.bubOn[i] && !on && o.group.visible) { // 퐁 — 갇혀 있던 음표가 풀려남
@@ -981,15 +1069,15 @@
     o.beads.visible = o.beads.userData.outline.visible = o.band.visible = !!sq;
     if (sq) {
       const r = L(sq.pr, sq.r, al), pre = sq.t < sq.pre, k = pre ? sq.t / sq.pre : 1;
-      const by = pre ? 0.85 + 3.6 * Math.sin(Math.min(1, k) * Math.PI) * (1 - k * 0.3) : 0.85; // 예고 동안은 머리 위로 떠서 퍼짐(닿지 않음) → 바닥으로
+      const by = pre ? 0.85 + 3.6 * TG.dm.sin(Math.min(1, k) * Math.PI) * (1 - k * 0.3) : 0.85; // 예고 동안은 머리 위로 떠서 퍼짐(닿지 않음) → 바닥으로
       const bs = pre ? 0.45 + 0.55 * k : 1;
       let n = 0;
       for (let i = 0; i < SQ_N; i++) {
         const a = sq.gaps[0] + (i + 0.5) / SQ_N * 6.283;
         let open = false; for (const g of sq.gaps) if (Math.abs(TG.angDiff(g, a)) < sq.hw) open = true;
         if (open) continue;
-        const x = sq.cx + Math.sin(a) * r, z2 = sq.cz + Math.cos(a) * r, s = bs * (i % 2 ? 0.82 : 1) * Math.min(1, 0.4 + r * 0.085);
-        tmpM.compose(tmpP.set(x, by + Math.sin(t * 5 + i) * 0.06, z2), tmpQ.identity(), tmpS.set(s, s, s)); o.beads.setMatrixAt(n++, tmpM);
+        const x = sq.cx + TG.dm.sin(a) * r, z2 = sq.cz + TG.dm.cos(a) * r, s = bs * (i % 2 ? 0.82 : 1) * Math.min(1, 0.4 + r * 0.085);
+        tmpM.compose(tmpP.set(x, by + TG.dm.sin(t * 5 + i) * 0.06, z2), tmpQ.identity(), tmpS.set(s, s, s)); o.beads.setMatrixAt(n++, tmpM);
         if (!pre) pushShadow(x, z2, 1.5 * s);
       }
       o.beads.count = o.beads.userData.outline.count = n; o.beads.instanceMatrix.needsUpdate = true;
@@ -1012,9 +1100,9 @@
       let sx = 1, sy = 1;
       if (u.sqT > 0) {
         if (u.sqD > 0) { const q = F.bounceQ(1 - u.sqT / u.sqD) * (u.sqA || 1); sx = 1 + q * 0.5; sy = Math.max(0.3, 1 - q * 0.46); } // 11-25 타격감: 맞은 순간 바로 납작(히트 스톱 동안 그대로 멈춤) → 고무공처럼 위로 튕겨 늘어남(약 −26%) → 제자리
-        else { const q = Math.sin((u.sqT / 0.13) * Math.PI); sx = 1 + q * 0.5; sy = 1 - q * 0.46; } // 11-18 타격감: 찌그러짐 0.4/0.38 → 0.5/0.46 (뜀·돌진 등 맞힘 아닌 찌그러짐은 그대로)
+        else { const q = TG.dm.sin((u.sqT / 0.13) * Math.PI); sx = 1 + q * 0.5; sy = 1 - q * 0.46; } // 11-18 타격감: 찌그러짐 0.4/0.38 → 0.5/0.46 (뜀·돌진 등 맞힘 아닌 찌그러짐은 그대로)
       }
-      if (u.kind !== 'tick') { const w = Math.sin(t * 3.1 + u.ph) * 0.04; sx += w; sy -= w; }
+      if (u.kind !== 'tick') { const w = TG.dm.sin(t * 3.1 + u.ph) * 0.04; sx += w; sy -= w; }
       if (u.state === 'dying') { // 눌렸다 → 부풀며 터짐
         const q = u.dieT / 0.12;
         if (q < 0.5) { sx *= 1 + 0.16 * (q / 0.5); sy *= 1 - 0.3 * (q / 0.5); } else { const e = (q - 0.5) / 0.5; sx *= 1.16 + 0.06 * e; sy *= 0.7 + 0.45 * e; } // 작게 부풂(최대 약 1.2배)
@@ -1022,7 +1110,7 @@
       if (u.kind === 'tick' && u.state === 'leave') s *= Math.max(0.01, 1 - u.dieT / 0.6);
       const fl = u.state === 'dying' ? (u.dieT < 0.05 ? 0.6 : 0.35) : u.flash > 0.5 ? 0.95 : u.flash * 0.9; // 11-18 타격감: 맞은 직후 0.055초는 거의 흰색(0.95), 그 뒤 0.055초에 사라짐(flash 1 → 0, 9/s)
       if (u.kind === 'tick') {
-        tmpE.set(0, u.yaw, u.state === 'live' ? Math.sin(F.tickBeat / 0.5 * Math.PI) * 0.12 : 0, 'YXZ');
+        tmpE.set(0, u.yaw, u.state === 'live' ? TG.dm.sin(F.tickBeat / 0.5 * Math.PI) * 0.12 : 0, 'YXZ');
         tmpQ.setFromEuler(tmpE);
         tmpM.compose(tmpP.set(ux, uy, uz), tmpQ, tmpS.set(s * sx, s * sy, s * sx));
         F.tickMesh.setMatrixAt(nt, tmpM); F.tickFlash.array[nt] = fl;
@@ -1035,13 +1123,13 @@
         continue;
       }
       // 안개: 얼굴이 늘 화면 쪽을 보게(몸은 조금만 돌고 살짝 젖힘), 동공만 SEFO 쪽을 봄 → 위에서 내려다봐도 눈이 읽힘
-      const rel = TG.angDiff(0, u.yaw), dy = Math.sin(rel) * 0.8, la = rel - dy;
-      tmpE.set(-0.34, dy, 0, 'YXZ');
+      const rel = TG.angDiff(0, u.yaw), dy = TG.dm.sin(rel) * 0.8, la = rel - dy;
+      tmpE.set(-0.34, dy + (u.spinK ? t * 7 : 0), u.walk === 'roll' ? TG.dm.sin(t * 9 + u.ph) * 0.14 : 0, 'YXZ'); // 11-27 spin 걸음은 제자리에서 빙글, roll 은 좌우로 기우뚱(그림만)
       tmpQ.setFromEuler(tmpE);
       tmpM.compose(tmpP.set(ux, uy, uz), tmpQ, tmpS.set(s * sx, s * sy, s * sx));
-      const lkx = TG.clamp(Math.sin(la) * 1.5, -1, 1), lky = TG.clamp(-Math.cos(la), -0.25, 1) * 0.8 - 0.1, ph = (u.id * 0.371) % 1;
+      const lkx = TG.clamp(TG.dm.sin(la) * 1.5, -1, 1), lky = TG.clamp(-TG.dm.cos(la), -0.25, 1) * 0.8 - 0.1, ph = (u.id * 0.371) % 1;
       const put = (mesh, flash, look, i, w) => { mesh.setMatrixAt(i, tmpM); flash.array[i] = fl; const a = look.array; a[i * 4] = lkx; a[i * 4 + 1] = lky; a[i * 4 + 2] = ph; a[i * 4 + 3] = w; };
-      const vary = (attr, i) => { const fv = hsh(u.id, 3); attr.array[i * 2] = u.paint > 0 || u.mistT > 0 ? 3 : u.mirror ? 4 : u.dark ? 5 : u.slow ? 6 : u.seed ? 7 : Math.floor(hsh(u.id, 2) * 3); attr.array[i * 2 + 1] = u.dark ? 1 : fv < 0.5 ? 0 : fv < 0.8 ? 1 : 2; }; // 색조 3단(+물든 보라 3) · 표정 3종 (id 해시)
+      const vary = (attr, i) => { const fv = hsh(u.id, 3); attr.array[i * 2] = u.paint > 0 || u.mistT > 0 ? 3 : u.mirror || u.bub ? 4 : u.dark ? 5 : u.slow ? 6 : u.seed ? 7 : Math.floor(hsh(u.id, 2) * 3); attr.array[i * 2 + 1] = u.dark ? 1 : fv < 0.5 ? 0 : fv < 0.8 ? 1 : 2; }; // 색조 3단(+물든 보라 3) · 표정 3종 (id 해시)
       if (u.kind === 'bubble') { vary(F.bubbleVar, nb); put(F.bubbleMesh, F.bubbleFlash, F.bubbleLook, nb, 0); nb++; pushShadow(ux, uz, 1.6 * s); }
       else if (u.kind === 'echo') { put(F.echoMesh, F.echoFlash, F.echoLook, ne, u.shield ? 1 : 0); ne++; pushShadow(ux, uz, 1.8 * s); }
       else { vary(F.clumpVar, nc); put(F.clumpMesh, F.clumpFlash, F.clumpLook, nc, 0); nc++; pushShadow(ux, uz, 3.0 * s); }
@@ -1057,18 +1145,18 @@
     // 음표
     let nn = 0;
     for (const n of F.notes) {
-      const blink = n.t > 10 && Math.sin(n.t * 25) > 0;
+      const blink = n.t > 10 && TG.dm.sin(n.t * 25) > 0;
       const s = blink ? 0.001 : Math.min(1, n.t * 6) * 1.15;
       const nx = L(n.px, n.x, al), nz = L(n.pz, n.z, al);
-      tmpQ.setFromEuler(tmpE.set(0, t * 3 + n.ph, Math.sin(t * 4 + n.ph) * 0.25, 'YXZ'));
-      tmpM.compose(tmpP.set(nx, L(n.py, n.y, al) + Math.sin(t * 5 + n.ph) * 0.08, nz), tmpQ, tmpS.set(s, s, s));
+      tmpQ.setFromEuler(tmpE.set(0, t * 3 + n.ph, TG.dm.sin(t * 4 + n.ph) * 0.25, 'YXZ'));
+      tmpM.compose(tmpP.set(nx, L(n.py, n.y, al) + TG.dm.sin(t * 5 + n.ph) * 0.08, nz), tmpQ, tmpS.set(s, s, s));
       F.noteMesh.setMatrixAt(nn++, tmpM);
       pushShadow(nx, nz, 0.45);
     }
     if (b && o.group.visible) for (let i = 0; i < 3; i++) { // 보스 방울 속 음표
       if (o.bubS[i] < 0.05 || nn >= CAP.note) continue;
       const s = 1.35 * b.scale * o.bubS[i];
-      tmpQ.setFromEuler(tmpE.set(0, t * 1.6 + i * 2, Math.sin(t * 3 + i) * 0.2, 'YXZ'));
+      tmpQ.setFromEuler(tmpE.set(0, t * 1.6 + i * 2, TG.dm.sin(t * 3 + i) * 0.2, 'YXZ'));
       tmpM.compose(o.cap[i], tmpQ, tmpS.set(s, s, s));
       F.noteMesh.setMatrixAt(nn++, tmpM);
     }
@@ -1085,15 +1173,15 @@
     c.g.position.set(u.x, 0, u.z);
     const pr = Math.min(1, u.prog / 2);
     if (u.state === 'live') {
-      const s = TG.easeOutElastic(k) * (1 + Math.sin(t * 2.2 + u.ph) * 0.03);
-      const shake = pr > 0 ? Math.sin(t * 30) * 0.05 * pr : 0;
+      const s = TG.easeOutElastic(k) * (1 + TG.dm.sin(t * 2.2 + u.ph) * 0.03);
+      const shake = pr > 0 ? TG.dm.sin(t * 30) * 0.05 * pr : 0;
       cocoonLook(c, true);
       c.shell.visible = true;
       c.shell.scale.set(s * (1.12 + shake), s * (1.12 - pr * 0.18), s * (1.12 - shake));
-      c.shell.rotation.y = Math.sin(t * 0.7 + u.ph) * 0.25;
+      c.shell.rotation.y = TG.dm.sin(t * 0.7 + u.ph) * 0.25;
       c.shell.material.opacity = 0.34 - pr * 0.14; // 풀릴수록 껍질이 옅어짐
       // 속의 주민: 살짝 웅크려 둥실, 가끔 깜빡 (곁에 서면 폴짝거림)
-      c.res.position.y = 0.2 + pr * 0.2 + Math.sin(t * (2.4 + pr * 6) + u.ph) * (0.05 + pr * 0.08); c.res.rotation.y = Math.sin(t * 1.6 + u.ph) * 0.3; c.res.scale.setScalar(s * 1.02);
+      c.res.position.y = 0.2 + pr * 0.2 + TG.dm.sin(t * (2.4 + pr * 6) + u.ph) * (0.05 + pr * 0.08); c.res.rotation.y = TG.dm.sin(t * 1.6 + u.ph) * 0.3; c.res.scale.setScalar(s * 1.02);
       const bl = (t * 0.31 + u.ph) % 1 > 0.95 ? 0.15 : 1;
       c.eyes.forEach((e) => { e.scale.set(1.25, 1.25 * bl, 1.25); });
       c.ring.visible = true; c.ring.material.opacity = 0.35 + pr * 0.6; c.ring.scale.setScalar(0.55 + 0.45 * pr);
@@ -1101,7 +1189,7 @@
       const q = u.dieT;
       cocoonLook(c, false);
       c.shell.visible = false; c.ring.visible = false;
-      c.res.position.y = Math.abs(Math.sin(q * 9)) * 0.9; c.res.rotation.y += dt * 8;
+      c.res.position.y = Math.abs(TG.dm.sin(q * 9)) * 0.9; c.res.rotation.y += dt * 8;
       c.res.scale.setScalar(q > 1.5 ? Math.max(0.01, 1 - (q - 1.5) / 0.4) : 1.15);
     }
   }

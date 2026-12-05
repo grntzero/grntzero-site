@@ -12,7 +12,8 @@
       'dunRow', 'dunBtn', 'dunPick', 'dunList', 'lvRow', 'lvInfo', 'dunGo', 'cuSkipBtn', 'rStamp',
       'walRow', 'walBtn', 'walPick', 'walList', 'walClose', 'walLvN', 'walDay', 'walNote', 'rGear', 'walLvBox', 'walNeed', 'walUp', 'walAb', 'walJump', 'walJumpN', 'sselJump', 'sselJumpTxt', // 11-25 톱니 레벨(올리기·4능력·도약 연출)
       'colRow', 'colBtn', 'colPick', 'colTotal', 'colEq', 'colTabs', 'colSet', 'colGrid', 'colNote', 'colClose', 'cardView', 'cvArt', 'cvName', 'cvInfo', 'cvSlots', 'cvBtns', 'cvMsg', 'cvClose', 'rCard',
-      'btnStar', 'starArc', 'starLbl'].forEach((k) => (H[k] = $(k))); // 11-24 던전 고르기·확대 건너뛰기·단계 도장 · 톱니 지갑 · 11-25 카드 도감 · 11-25 유니크 ★ 버튼
+      'btnStar', 'starArc', 'starLbl',
+      'rankRow', 'rankBtn', 'rankPick', 'rankLogin', 'rankLoginBtn', 'rankGsi', 'rankMig', 'rankMigGo', 'rankMigNo', 'rankNick', 'rankNickIn', 'rankNickBtn', 'rankToday', 'rankTabs', 'rankList', 'rankMine', 'rankClose', 'rankSsel', 'rankSselTxt', 'rankNote', 'rNet'].forEach((k) => (H[k] = $(k))); // 11-27 카드 2단계 순위판(js/net.js) // 11-24 던전 고르기·확대 건너뛰기·단계 도장 · 톱니 지갑 · 11-25 카드 도감 · 11-25 유니크 ★ 버튼
     H.dunBtn.addEventListener('click', (e) => { e.stopPropagation(); TG.A.unlock(); TG.A.ui(1.1); H.dunOpen(); });
     H.dunGo.addEventListener('click', (e) => { e.stopPropagation(); TG.A.ui(1.1); H.dunClose(); });
     H.dunPick.addEventListener('click', (e) => { if (e.target === H.dunPick) H.dunClose(); });
@@ -21,6 +22,16 @@
     H.walPick.addEventListener('click', (e) => { if (e.target === H.walPick) H.walClose_(); });
     if (H.walUp) H.walUp.addEventListener('click', (e) => { e.stopPropagation(); TG.A.unlock(); H.walUp_(); }); // 11-25 톱니 레벨 올리기
     if (H.walJump) H.walJump.addEventListener('click', (e) => { e.stopPropagation(); H.walJumpHide(); });
+    if (H.rankBtn) { // 11-27 순위판(서버 모드)
+      H.rankBtn.addEventListener('click', (e) => { e.stopPropagation(); TG.A.unlock(); TG.A.ui(1.1); H.rankOpen(); });
+      H.rankClose.addEventListener('click', (e) => { e.stopPropagation(); TG.A.ui(1.1); H.rankClose_(); });
+      H.rankPick.addEventListener('click', (e) => { if (e.target === H.rankPick) H.rankClose_(); });
+      H.rankTabs.querySelectorAll('button').forEach((b) => b.addEventListener('click', (e) => { e.stopPropagation(); TG.A.ui(1.0); rankPeriod = b.dataset.p; H.rankRender(); }));
+      H.rankLoginBtn.addEventListener('click', (e) => { e.stopPropagation(); TG.A.ui(1.0); H.rankLogin_(); });
+      H.rankNickBtn.addEventListener('click', (e) => { e.stopPropagation(); TG.A.ui(1.0); H.rankNick_(); });
+      H.rankMigGo.addEventListener('click', (e) => { e.stopPropagation(); TG.A.ui(1.0); TG.net.migrate().then(() => { H.rankSay('옮겼어! 카드·톱니 그대로야~', 'cheer'); H.rankRender(); }).catch(() => { H.rankSay('지금은 못 옮겼어. 나중에 다시 해 보자!', 'bow'); H.rankRender(); }); });
+      H.rankMigNo.addEventListener('click', (e) => { e.stopPropagation(); TG.A.ui(1.0); TG.net.skipMigrate(); TG.net.refresh(); H.rankRender(); });
+    }
     if (H.colBtn) { // 11-25 카드 도감
       H.colBtn.addEventListener('click', (e) => { e.stopPropagation(); TG.A.unlock(); TG.A.ui(1.1); H.colOpen(); });
       H.colClose.addEventListener('click', (e) => { e.stopPropagation(); TG.A.ui(1.1); H.colClose_(); });
@@ -74,15 +85,27 @@
   // 11-19 타이틀 = 톱니골 광장(모두의 출발지). tut = 튜토리얼(방송 파이프 굴) 끝냈나, back = 던전에서 막 돌아옴
   let hubTut = false, hubBack = false, hubNext = '';
   // 11-24 광장: 연습이 끝나면 「던전」 줄(지금 고른 던전·단계)과 던전 고르기 창. 연습 전엔 첫 던전 고정(줄 숨김)
+  H.petOpen = function (src) { return !!(TG.PET && TG.PET.openFrom && TG.PET.openFrom(src)); }; // 12-01 펫 화면 여는 길(지갑 「펫」 단추와 같은 함수 — 나중에 광장 쎌 톡 등에서 부름)
+  H.hubState = function () { return { tut: hubTut, back: hubBack }; }; // 12-01 지금 광장 상태(연습 끝냈나) — 다른 창이 닫힐 때 같은 값으로 다시 그리게
   H.hubRefresh = function (tut, back) {
     hubTut = !!tut; hubBack = !!back;
     const DN = TG.DN, d = DN.get(DN.sel.dun), L = TG.LEVELS[DN.sel.lv];
     hubNext = DN.hasLevels(d.id) ? d.name + ' · ' + DN.levelName(DN.sel.lv, d.id) : d.name;
     const t = $('hubTag'); if (t) t.textContent = tut ? '톱니골 광장 · 다음 던전: ' + hubNext : '톱니골 광장 · 첫 던전 「방송 파이프 굴」에서 연습해요!';
     if (H.dunRow) { H.show(H.dunRow, tut); H.dunBtn.querySelector('span').textContent = hubNext; H.dunBtn.style.setProperty('--dc', d.color || '#e5352b'); }
-    if (H.walRow && TG.W) { H.show(H.walRow, tut); H.walBtn.querySelector('span').textContent = '지갑 · 레벨 ' + TG.W.data.lvl + ' · 톱니 ' + TG.W.total(); } // 11-24 톱니 지갑 줄(연습 뒤에만)
+    if (H.walRow && TG.W) { H.show(H.walRow, tut); H.walBtn.querySelector('span').textContent = '지갑 · 레벨 ' + TG.W.data.lvl + ' · 톱니 ' + TG.W.total() + (TG.W.starsLeft() > 0 ? ' · ★' + TG.W.starsLeft() : ''); H.walBtn.classList.toggle('starNew', TG.W.starsLeft() > 0); } // 11-30 남은 능력 별이 있으면 ★개수 // 11-24 톱니 지갑 줄(연습 뒤에만)
     if (H.colRow && TG.K) { H.show(H.colRow, tut); H.colBtn.querySelector('span').textContent = '카드 ' + TG.K.total() + ' / ' + TG.K.TOTAL.toLocaleString('en-US'); } // 11-25 카드 도감 단추(연습 뒤에만)
+    if (H.rankRow) { const n = TG.net; H.show(H.rankRow, tut && !!(n && n.on)); if (n && n.on) H.rankBtn.querySelector('span').textContent = n.active() ? '순위판' + (n.me && n.me.nick ? ' · ' + n.me.nick : '') : '순위판 · 로그인'; } // 11-27 순위판 단추(서버 주소 있을 때만 — 없으면 1단계 그대로)
     void L;
+  };
+  // 11-28 주민 던전 주인 초상 + 말풍선(그림만 — 규칙·기록과 무관). id = poy|loki|killaton, cheer = 끝 환호(통통 뜀)
+  H.resSay = function (id, name, text, cheer, sec, col) {
+    const el = document.getElementById('resPop'); if (!el) return;
+    if (!id) { el.classList.add('hide'); H.resSayT = 0; return; }
+    el.querySelector('img').src = 'assets/img/resident/' + id + '.webp'; el.querySelector('b').textContent = name; el.querySelector('span').textContent = text;
+    el.style.setProperty('--rc', '#fff'); el.style.setProperty('--rc2', col || '#e5352b');
+    el.classList.remove('hide', 'in'); void el.offsetWidth; el.classList.add('in'); el.classList.toggle('cheer', !!cheer);
+    clearTimeout(H.resSayTo); H.resSayT = 1; H.resSayTo = setTimeout(() => { el.classList.add('hide'); H.resSayT = 0; }, (sec || 3.5) * 1000);
   };
   H.dunOpen = function () {
     if (!H.title || H.title.classList.contains('hide')) return false;
@@ -97,7 +120,7 @@
       const done = d.tut ? 0 : DN.cleared(id);
       b.innerHTML = '<i></i><span class="tx"><b></b><small></small></span>'; // 이름 한 줄 · 설명 아래 줄(낱말 중간 끊김 X — 검수 지적)
       b.querySelector('b').textContent = d.name; b.querySelector('small').textContent = !d.open ? d.ownerName + ' · 곧 열려요' : d.tut ? '연습 던전 · 모두' : d.ownerName + ' 던전 · 도장 ' + done + '/' + TG.LEVEL_MAX;
-      if (d.open) b.addEventListener('click', (e) => { e.stopPropagation(); TG.A.ui(1.0); DN.select(id, DN.sel.dun === id ? DN.sel.lv : DN.maxPick(id)); H.dunRender(); });
+      if (d.open) b.addEventListener('click', (e) => { e.stopPropagation(); TG.A.ui(1.0); DN.select(id, DN.sel.dun === id ? DN.sel.lv : Math.min(DN.cleared(id) + 1, DN.maxPick(id))); H.dunRender(); }); // 11-26 대표: 베타도 던전 고르면 도전할 단계(처음이면 1)로 — 전엔 maxPick 이라 베타에선 10(???)으로 바로 감
       H.dunList.appendChild(b);
     });
     // 단계 10칸(연습 던전은 단계 없음): 깬 칸 = 도장, 다음 칸 = 도전, 그 위는 잠김, 10단계는 깨기 전 「???」
@@ -134,8 +157,10 @@
       H.walNeed.innerHTML = '<span class="wnK">레벨 ' + (lvl + 1) + '까지</span><span class="gw">' + W.icon(nd.g, 24) + '<b>×' + nd.n + '</b></span><small class="wnH' + (can ? ' ok' : '') + '">' + (newG ? '새 등급! ' : '') + W.GRADES[nd.g].name + ' ' + have + '개 있어요</small>';
       H.show(H.walUp, true); H.walUp.disabled = !can; H.walUp.classList.toggle('off', !can);
     }
-    const a0 = W.abilityPct(lvl), a1 = max ? null : W.abilityPct(lvl + 1);
-    H.walAb.innerHTML = W.ABIL.map((ab) => '<span class="wab"><b>' + ab.name + '</b><span class="wv">' + pct(a0[ab.id]) + (a1 ? '<i>→</i>' + pct(a1[ab.id]) : '') + '</span></span>').join('');
+    const a0 = W.starPct(W.data.st); // 11-30 능력 = 넣은 별(레벨이 오르면 별 1개 → 「★ 능력 별」에서 골라 넣기)
+    H.walAb.innerHTML = W.ABIL.map((ab) => '<span class="wab"><b>' + ab.name + '</b><span class="wv">' + pct(a0[ab.id]) + '<i class="wst">★' + (W.data.st[ab.id] | 0) + '</i></span></span>').join('');
+    starBtnRender();
+    if (TG.PET && TG.PET.walBtn) TG.PET.walBtn(); // 11-30 「펫」 단추(js/pet.js)
   };
   H.walUp_ = function () {
     const W = TG.W; if (!W) return null;
@@ -145,6 +170,7 @@
     H.walRender(); H.hubRefresh(hubTut, hubBack);
     if (H.walLvN) { H.walLvN.classList.remove('pop'); void H.walLvN.getBoundingClientRect(); H.walLvN.classList.add('pop'); }
     if (r.jump) H.walJumpShow(r.to);
+    else if (r.firstStar && !(W.data.sIntro | 0)) H.starOpen('first'); // 11-30 레벨 2 = 첫 능력 별 → 별 화면 자동으로 + 쎌 안내
     return r;
   };
   H.walJumpShow = function (lv) {
@@ -176,11 +202,212 @@
         row.appendChild(b); }
       H.walList.appendChild(row);
     }
-    H.walNote.textContent = '같은 톱니 5개 → 윗등급 1개 · 보호자께: 하루 ' + W.DAY_FULL + '판까지 톱니 100%, 그 뒤엔 30% — 쎌이 쉬는 시간을 안내해요';
+    H.walNote.textContent = ((W.data.gift | 0) ? '베타 선물 톱니 ' + W.data.gift + '개 받았어요 · ' : '') + '같은 톱니 5개 → 윗등급 1개 · 보호자께: 하루 ' + W.DAY_FULL + '판까지 톱니 100%, 그 뒤엔 30% — 쎌이 쉬는 시간을 안내해요';
+  };
+  // ── 11-30 능력 별 화면(능력별_20261130 기획 1장 · 회의록 「아이가 보는 화면 1장」): 남은 별 · 큰 칸 4개(확성기·방패·신발·박자 바늘) · 동그라미 25개(10 큰·10 중간·5 작은) · −1 · 골고루 · 다 꺼내기(공짜) · 좋아! · 쎌 한 줄(게임 안 쎌 반말)
+  //   그림은 코드 도형(SVG) + 기존 쎌 표정 — 크레딧 0. 판 안에서는 안 열림(광장 지갑 화면에서만)
+  const ST_ICO = {
+    power: '<svg viewBox="0 0 48 48"><path d="M8 19 h7 l15 -9 v28 l-15 -9 h-7 z" fill="#ff8a5b" stroke="#1b1424" stroke-width="3" stroke-linejoin="round"/><path d="M35 17 q5 7 0 14 M39 12 q9 12 0 24" fill="none" stroke="#1b1424" stroke-width="3" stroke-linecap="round"/></svg>',
+    guard: '<svg viewBox="0 0 48 48"><path d="M24 5 l16 6 v11 c0 11 -7 18 -16 21 c-9 -3 -16 -10 -16 -21 v-11 z" fill="#5fc6ff" stroke="#1b1424" stroke-width="3" stroke-linejoin="round"/><path d="M24 12 v25 M15 20 h18" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity="0.85"/></svg>',
+    move: '<svg viewBox="0 0 48 48"><path d="M10 33 l3 -16 h10 l2 8 c6 1 13 3 15 8 v4 h-30 z" fill="#7bd96b" stroke="#1b1424" stroke-width="3" stroke-linejoin="round"/><path d="M10 37 h30" stroke="#1b1424" stroke-width="3" stroke-linecap="round"/><path d="M3 18 h6 M1 24 h7 M3 30 h5" stroke="#1b1424" stroke-width="2.6" stroke-linecap="round"/></svg>',
+    rate: '<svg viewBox="0 0 48 48"><path d="M14 42 l7 -36 h6 l7 36 z" fill="#c39bff" stroke="#1b1424" stroke-width="3" stroke-linejoin="round"/><path d="M24 34 l9 -20" stroke="#1b1424" stroke-width="3" stroke-linecap="round"/><circle cx="31" cy="18" r="3.6" fill="#ffd23f" stroke="#1b1424" stroke-width="2.4"/><path d="M12 42 h24" stroke="#1b1424" stroke-width="3" stroke-linecap="round"/></svg>',
+  };
+  const ST_STAR = '<svg viewBox="0 0 48 48"><path d="M24 3 l6.2 13.4 14.6 1.6 -10.9 9.9 3.1 14.4 -13 -7.4 -13 7.4 3.1 -14.4 -10.9 -9.9 14.6 -1.6 z" fill="#ffd23f" stroke="#1b1424" stroke-width="3" stroke-linejoin="round"/><path d="M17 17 q3 -3 6 -3" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/></svg>';
+  const ST_CROWN = '<svg viewBox="0 0 40 30"><path d="M4 26 l-1 -18 9 8 8 -13 8 13 9 -8 -1 18 z" fill="#ffd23f" stroke="#1b1424" stroke-width="2.6" stroke-linejoin="round"/><circle cx="20" cy="17" r="2.6" fill="#ff5d5d"/></svg>';
+  const ST_HAND = '<svg viewBox="0 0 40 48"><path d="M16 4 c3 0 4 2 4 5 v13 l9 2 c4 1 6 4 5 8 l-3 10 c-1 3 -3 4 -6 4 h-9 c-3 0 -5 -1 -7 -4 l-6 -9 c-1 -2 0 -4 2 -5 c2 -1 4 0 5 2 l2 2 v-23 c0 -3 1 -5 4 -5 z" fill="#fff" stroke="#1b1424" stroke-width="3" stroke-linejoin="round"/></svg>';
+  let stEl = null, stMode = null;
+  function stBuild() {
+    if (stEl) return stEl;
+    stEl = document.createElement('div'); stEl.id = 'starPick'; stEl.className = 'screen dim hide';
+    stEl.innerHTML = '<div class="panel starPanel"><div class="ptitle ol">능력 별</div>' +
+      '<div class="stSide"><div id="stTop"><span class="stBigStar">' + ST_STAR + '</span><b id="stLeft" class="ol"></b></div>' +
+      '<div id="stSsel" class="ssel"><img class="sselImg" alt="" draggable="false" src="assets/img/assistant/ssel/smile.webp"><div class="gtxt"><b>쎌</b><span id="stSselTxt"></span></div></div></div>' +
+      '<div id="stGrid">' + TG.W.ABIL.map((ab) => '<div class="stCell" role="button" tabindex="0" data-id="' + ab.id + '"><span class="stIco">' + ST_ICO[ab.id] + '</span><span class="stTx"><b>' + ab.name + '</b><i class="stPct"></i></span><button type="button" class="stMinus" aria-label="' + ab.name + ' 별 1개 빼기">−</button><span class="stCrown">' + ST_CROWN + '</span><span class="stDots"></span><span class="stFly ol"></span><span class="stHand hide">' + ST_HAND + '</span></div>').join('') + '</div>' +
+      '<div class="btns stBtns"><button id="stEven" class="bub sky" type="button"><span class="ol">골고루 넣기</span></button><button id="stClear" class="bub" type="button"><span class="ol">별 다 꺼내기(공짜)</span></button><button id="stOk" class="bub yel" type="button"><span class="ol">좋아!</span></button></div></div>';
+    (H.walPick && H.walPick.parentNode ? H.walPick.parentNode : document.body).appendChild(stEl);
+    stEl.addEventListener('click', (e) => { if (e.target === stEl) H.starClose(); });
+    stEl.querySelectorAll('.stCell').forEach((c) => {
+      c.addEventListener('click', (e) => { e.stopPropagation(); if (e.target.closest('.stMinus')) return; TG.A.unlock(); stPut(c.dataset.id); });
+      c.querySelector('.stMinus').addEventListener('click', (e) => { e.stopPropagation(); if (TG.W.starTake(c.dataset.id)) { TG.A.ui(0.9); stSay('basic', '별 하나 뺐어! 다른 데 넣어 봐~'); H.starRender(); } });
+    });
+    $('stEven').addEventListener('click', (e) => { e.stopPropagation(); const n = TG.W.starEven(); TG.A.ui(n ? 1.3 : 0.8); stSay(n ? 'cheer' : 'think', n ? '골고루 넣었어! 고르게 세졌다~' : TG.W.starsUsed() ? '남은 별이 없어! 레벨을 올리면 또 생겨~' : '아직 별이 없어. 레벨을 올리면 생겨!'); H.starRender(n ? 'all' : null); });
+    $('stClear').addEventListener('click', (e) => { e.stopPropagation(); const n = TG.W.starClear(); TG.A.ui(1.0); stSay('wink', n ? '별을 다 꺼냈어! 공짜야. 다시 골라 봐~' : '꺼낼 별이 없어~'); H.starRender(); });
+    $('stOk').addEventListener('click', (e) => { e.stopPropagation(); TG.A.ui(1.2); H.starClose(); });
+    return stEl;
+  }
+  function stSay(face, t) { const tx = $('stSselTxt'), box = $('stSsel'); if (!tx) return; tx.textContent = t; H.sselFace(box, face, true); H.sselVoice(t); const g = box.querySelector('.gtxt'); if (g) { g.style.animation = 'none'; void g.offsetWidth; g.style.animation = ''; } }
+  function stPut(id) {
+    const W = TG.W, r = W.starPut(id), ab = W.ABIL.find((a) => a.id === id);
+    if (!r.ok) { TG.A.ui(0.7); if (r.why === 'full') stSay('ok', '여긴 꽉 찼어! 다른 칸에 넣어 봐~'); else stSay('think', W.starsUsed() ? '남은 별이 없어! 레벨을 올리면 또 생겨~' : '아직 별이 없어. 레벨을 올리면 생겨!'); const c = stEl.querySelector('.stCell[data-id="' + id + '"]'); if (c) { c.classList.remove('no'); void c.offsetWidth; c.classList.add('no'); } return r; }
+    TG.A.ui(1.25 + Math.min(0.5, r.n * 0.02)); TG.A.play('sfx_pick', { rate: 1.5, gain: 0.45 });
+    if (!(W.data.sIntro | 0)) { W.starIntroDone(); stSay('cheer', '언제든 공짜로 다시 나눌 수 있어. 마음껏 해 봐!'); }
+    else stSay(r.full ? 'cheer' : 'smile', r.full ? ab.name + ' 꽉 찼다! 왕관이야~' : ab.name + '! ' + W.STAR_NOTE[id]);
+    H.starRender(id, r.gain);
+    return r;
+  }
+  H.starShown = function () { return !!(stEl && !stEl.classList.contains('hide')); };
+  H.starOpen = function (mode) {
+    if (!TG.W || !H.title || H.title.classList.contains('hide')) return false; // 판 안에서는 안 열림
+    stBuild(); stMode = mode || null; H.starRender(); H.show(stEl, true);
+    const W = TG.W, left = W.starsLeft();
+    if (mode === 'first') { stSay('cheer', '와, 첫 능력 별이야! 네가 고른 곳이 세져~'); }
+    else if (W.data.sMig | 0) { stSay('cheer', W.migMsg(W.data.sMig)); W.data.sMig = 0; W.save(); }
+    else if (!(W.data.sIntro | 0) && left > 0) stSay('smile', '능력 별이 생겼어! 칸을 눌러서 넣어 봐~');
+    else stSay(left > 0 ? 'smile' : 'ok', left > 0 ? '남은 별이 ' + left + '개 있어! 칸을 눌러 넣어 봐~' : W.starsAll() ? '별을 다 넣었어! 바꾸고 싶으면 「−」나 「별 다 꺼내기」~' : '아직 별이 없어. 레벨을 올리면 생겨!');
+    return true;
+  };
+  H.starClose = function () { if (!stEl) return; H.show(stEl, false); if (H.walPick && !H.walPick.classList.contains('hide')) H.walRender(); H.hubRefresh(hubTut, hubBack); };
+  H.starRender = function (hit, gain) {
+    if (!stEl || !TG.W) return; const W = TG.W, left = W.starsLeft(), pc = W.starPct(W.data.st), hand = !(W.data.sIntro | 0) && left > 0;
+    $('stLeft').textContent = left > 0 ? '남은 별 ★ ' + left : W.starsAll() ? '별을 다 넣었어!' : '레벨을 올리면 별이 생겨요';
+    stEl.querySelector('#stTop').classList.toggle('has', left > 0);
+    stEl.querySelectorAll('.stCell').forEach((c, ci) => {
+      const id = c.dataset.id, n = W.data.st[id] | 0, full = n >= W.STAR.cap;
+      c.querySelector('.stPct').textContent = '+' + pc[id] + '%';
+      let d = ''; for (let i = 1; i <= W.STAR.cap; i++) d += '<i class="' + (i <= 10 ? 'b' : i <= 20 ? 'm' : 's') + (i <= n ? ' on' : '') + (hit === id && i === n ? ' new' : '') + '"></i>';
+      c.querySelector('.stDots').innerHTML = d;
+      c.classList.toggle('full', full); c.classList.toggle('off', left <= 0 && !full);
+      c.querySelector('.stMinus').disabled = n <= 0; c.querySelector('.stMinus').classList.toggle('off', n <= 0);
+      c.querySelector('.stHand').classList.toggle('hide', !(hand && ci === 0));
+      if (hit === id || hit === 'all') { c.classList.remove('hit'); void c.offsetWidth; c.classList.add('hit'); }
+      const fl = c.querySelector('.stFly'); if (hit === id && gain != null) { fl.textContent = '+' + gain + '%'; fl.classList.remove('go'); void fl.offsetWidth; fl.classList.add('go'); }
+    });
+    if (hand) { const h = stEl.querySelector('.stCell .stHand:not(.hide)'); if (h) h.dataset.say = '여기 눌러 봐!'; }
+  };
+  // 지갑 화면 레벨 숫자 옆 「★ 능력 별」 단추(남은 별 있으면 통통 튐)
+  function starBtnRender() {
+    const W = TG.W, top = $('walTop'); if (!W || !top) return;
+    let b = $('walStarBtn');
+    if (!b) { b = document.createElement('button'); b.id = 'walStarBtn'; b.type = 'button'; b.className = 'bub yel'; b.innerHTML = '<span class="ol"></span>'; b.addEventListener('click', (e) => { e.stopPropagation(); TG.A.unlock(); TG.A.ui(1.1); H.starOpen(); }); const lv = top.querySelector('.walLv'); if (lv && lv.nextSibling) top.insertBefore(b, lv.nextSibling); else top.appendChild(b); }
+    const left = W.starsLeft(); b.querySelector('span').textContent = '★ 능력 별' + (left > 0 ? ' ' + left : ''); b.classList.toggle('bounce', left > 0);
+  }
+  // ── 11-30 보스 톱니 줍기 칸(js/loot.js · game.js loot 단계): 위 가운데 「톱니 12 / 56」 + 「다 모으기」 단추 ──
+  let lootEl = null;
+  H.lootShow = function (on, got, total, done, pet) { // 11-30 pet = { got, total, name, col } → 아래 줄 「쎌이 챙겨 온 +N」(펫 색)
+    if (!on) { if (lootEl) H.show(lootEl, false); return; }
+    if (!lootEl) {
+      lootEl = document.createElement('div'); lootEl.id = 'lootBar'; lootEl.className = 'hide';
+      lootEl.innerHTML = '<div class="lbBox"><span class="lbIco"></span><b class="lbN ol"></b></div><button id="lootAll" class="bub yel" type="button"><span class="ol">다 모으기</span></button>';
+      (H.hud && H.hud.parentNode ? H.hud.parentNode : document.body).appendChild(lootEl);
+      lootEl.querySelector('#lootAll').addEventListener('click', (e) => { e.stopPropagation(); TG.A.ui(1.2); if (TG.G && TG.G.lootTap) TG.G.lootTap(); });
+      if (TG.W) lootEl.querySelector('.lbIco').innerHTML = TG.W.icon(1, 30);
+    }
+    lootEl.querySelector('.lbN').textContent = done ? '다 모았다! 톱니 ×' + total : '톱니 ' + (got | 0) + ' / ' + (total | 0);
+    { let pe = lootEl.querySelector('.lbPet'); if (!pe) { pe = document.createElement('div'); pe.className = 'lbPet ol'; lootEl.insertBefore(pe, lootEl.querySelector('#lootAll')); }
+      const pv = pet ? (done ? pet.total : (pet.got | 0)) : 0; // 11-30 손질: 펫 몫이 0이면 숨김(「+0」 안 보임) — 1개 이상 주웠을 때 나타남
+      if (pet && pet.total > 0 && pv >= 1) { pe.textContent = pet.name + '이 챙겨 온 +' + (done ? pet.total : (pet.got | 0)); pe.style.setProperty('--pc', pet.col || '#5ff2c8'); H.show(pe, true); } else H.show(pe, false); }
+    lootEl.classList.toggle('done', !!done); H.show(lootEl.querySelector('#lootAll'), !done);
+    H.show(lootEl, true);
   };
   // ── 11-25 카드 1단계(js/collect.js): 도감 80칸 · 장착 · 세트 · 상세(장착·올리기·바꾸기) ──
   let colArtist = 'sefo', cvId = null;
   const pctTx = (v) => '+' + (Math.round(v * 10) / 10) + '%';
+  // ── 11-27 카드 2단계 순위판(js/net.js): 일·주·월 탭 · 오늘의 3던전·남은 횟수·「끝까지 모드 가기」 · 로그인·닉네임(보호자 계정 안내) · 기기 저장 옮기기 ──
+  let rankPeriod = 'day', rankBusy = false;
+  H.rankSay = function (t, face) { if (H.rankSselTxt) H.rankSselTxt.textContent = t; if (H.rankSsel) H.sselFace(H.rankSsel, face || 'basic', true); };
+  H.rankOpen = function () {
+    if (!H.title || H.title.classList.contains('hide') || !TG.net || !TG.net.on) return false;
+    H.rankRender(); H.show(H.rankPick, true); return true;
+  };
+  H.rankClose_ = function () { H.show(H.rankPick, false); H.hubRefresh(hubTut, hubBack); };
+  // 11-28 로그인 칸: 구글 클라이언트 ID(js/net_config.js googleClientId)가 들어오면 구글 버튼을 바로 그림(누르면 구글 창 → ID 토큰 → 서버 로그인).
+  //   비어 있으면 구글 버튼 숨김 + 안내. 「로그인」 단추는 시험 서버(--dev-login)일 때만 「시험 로그인」으로. 실제 구글 연결은 배포 때 설정값만 넣으면 됨
+  const loginOk = (n) => () => { H.rankSay(n.canMigrate ? '이 기기 카드·톱니를 계정으로 옮길까?' : '로그인 끝! 닉네임을 정해 줘~', 'smile'); H.rankRender(); };
+  const loginNo = (e) => H.rankSay((e && e.info && e.info.message) || '로그인이 안 됐어. 다시 해 볼까?', 'bow');
+  H.rankLoginRender = function () {
+    const n = TG.net, dev = !!(n.info && n.info.dev), g = !!(n.googleReady && n.googleReady());
+    H.show(H.rankLoginBtn, dev); { const sp = H.rankLoginBtn.querySelector('span'); if (sp) sp.textContent = g ? '시험 로그인' : '로그인'; }
+    H.show(H.rankGsi, g);
+    if (g && (!H.rankGsi.dataset.on || H.rankGsi.dataset.gsi === 'fail')) { H.rankGsi.dataset.on = '1'; delete H.rankGsi.dataset.gsi; n.showGoogleButton(H.rankGsi, (tok) => n.login({ idToken: tok, ageAck: true }).then(loginOk(n)).catch(loginNo)); }
+    const no = $('rankLoginNo'); if (no) H.show(no, !g && !dev);
+    return g ? 'google' : dev ? 'dev' : 'none';
+  };
+  H.rankLogin_ = function () {
+    const n = TG.net;
+    if (n.info && n.info.dev) { const name = W_prompt('시험용 이름(영문·숫자 2~24자)'); if (!name) return; n.login(name).then(() => { H.rankSay(n.canMigrate ? '이 기기 카드·톱니를 계정으로 옮길까?' : '로그인 끝! 닉네임을 정해 줘~', 'smile'); H.rankRender(); }).catch((e) => H.rankSay((e.info && e.info.message) || '로그인이 안 됐어. 다시 해 볼까?', 'bow')); return; }
+    if (!n.showGoogleButton(H.rankGsi, (tok) => n.login({ idToken: tok, ageAck: true }).then(() => { H.rankSay(n.canMigrate ? '이 기기 카드·톱니를 계정으로 옮길까?' : '로그인 끝! 닉네임을 정해 줘~', 'smile'); H.rankRender(); }).catch((e) => H.rankSay((e.info && e.info.message) || '로그인이 안 됐어. 다시 해 볼까?', 'bow')))) H.rankSay('로그인은 아직 준비 중이야. 이 기기 저장으로 놀 수 있어!', 'ok');
+  };
+  const W_prompt = (t) => { try { return window.prompt(t) || ''; } catch (e) { return ''; } };
+  H.rankNick_ = function () {
+    const v = (H.rankNickIn.value || '').trim(); if (!v) return;
+    TG.net.setNick(v).then((j) => { H.rankSay('「' + j.nick + '」 좋은 이름이야!', 'cheer'); H.rankRender(); }).catch((e) => H.rankSay((e.info && e.info.message) || '다른 닉네임을 써 줘!', 'bow'));
+  };
+  H.rankGo = function (dun) {
+    if (rankBusy) return; rankBusy = true;
+    if (TG.net.heroBusy && TG.net.heroBusy()) { rankBusy = false; H.rankSay('주인공 준비 중이야. 잠깐 뒤에 다시!', 'ok'); return; } // 11-28 검토수정 6: 모델 받는 중엔 서버 판을 안 엶(횟수 안 씀)
+    TG.net.startRun('rank', dun).then((j) => { H.show(H.rankPick, false); return TG.net.launch({ id: j.runId }, 'startBtn').then((ok) => { rankBusy = false; if (!ok) { H.show(H.rankPick, true); H.rankSay('지금은 못 가. 잠깐 뒤에 다시!', 'bow'); H.rankRender(); } }); }).catch((e) => { rankBusy = false; H.rankSay((e.info && e.info.message) || '지금은 못 가. 잠깐 뒤에 다시!', 'bow'); H.rankRender(); });
+  };
+  H.rankRender = function () {
+    const n = TG.net; if (!n || !n.on || !H.rankPick) return;
+    const logged = n.active(), me = n.me;
+    H.show(H.rankLogin, !logged); H.show(H.rankMig, logged && !!n.canMigrate); H.show(H.rankNick, logged && !n.canMigrate && !!(me && me.needNick));
+    if (!logged && H.rankLoginRender) H.rankLoginRender();
+    if (!logged) H.rankSay(n.googleReady && n.googleReady() || (n.info && n.info.dev) ? '순위판에 오르려면 로그인이 필요해! 14세 미만은 보호자 계정으로 해 줘~' : '로그인은 아직 준비 중이야. 지금은 이 기기 저장으로 놀 수 있어!', 'basic');
+    else if (n.canMigrate) H.rankSay('이 기기 카드·톱니를 계정으로 옮길까? 한 번만 할 수 있어!', 'smile');
+    else if (me && me.needNick) H.rankSay('닉네임을 정해 줘! 실제 이름·전화번호는 쓰지 마~', 'smile');
+    // 오늘의 3던전 + 남은 횟수 + 가기
+    const rk = (me && me.rank) || (n.info && n.info.rank) || null;
+    if (rk && H.rankToday) {
+      let h = '<div class="rkHead"><b>오늘의 3던전</b><small>' + rk.date + ' · ' + TG.LEVELS[rk.lv].name + ' 단계 · 던전마다 하루 ' + ((n.info && n.info.rank && n.info.rank.triesPerDun) || 5) + '번</small></div><div class="rkDuns">';
+      rk.duns.forEach((id, i) => { const d = TG.DUNGEONS[id]; const left = rk.tries ? rk.tries[id] : null; h += '<button type="button" class="dunB rkD' + (logged && left === 0 ? ' lock' : '') + '" data-dun="' + id + '" style="--dc:' + d.color + '"><i></i><span class="tx"><b>' + (i + 1) + '. ' + d.name + '</b><small>' + d.ownerName + ' 던전' + (left == null ? '' : ' · 남은 ' + left + '번') + '</small></span></button>'; });
+      H.rankToday.innerHTML = h + '</div>';
+      { const RL = TG.relay, left = RL && RL.left ? RL.left() : null, box = $('rankRelay'); // 11-28 3던전 이어 달리기(js/relay.js) — 한 번에 던전마다 1번씩 씀 · 기간 탭 줄 오른쪽
+        if (box) box.innerHTML = RL && RL.start ? '<div class="rkRelay"><button type="button" id="rkRelayBtn" class="bub yel' + (logged && left === 0 ? ' off' : '') + '"><span class="ol">3던전 이어 달리기 · 약 10분</span></button><small>' + (!logged ? '로그인하면 할 수 있어' : left == null ? '' : left > 0 ? '오늘 ' + left + '번 더 · 던전 사이 5초 쉼' : '오늘은 다 했어 · 내일 06시에 새 3던전') + '</small></div>' : ''; }
+      { const rb = $('rkRelayBtn'); if (rb) rb.addEventListener('click', (e) => { e.stopPropagation(); TG.A.ui(1.1); if (!logged) { H.rankSay('먼저 로그인해 줘!', 'ok'); return; } if (me && me.needNick) { H.rankSay('닉네임 먼저!', 'ok'); return; } if (rb.classList.contains('off')) { H.rankSay('오늘 이어 달리기는 다 했어! 내일 06시에 또 하자~', 'ok'); return; } if (!TG.relay.start()) H.rankSay('지금은 못 가. 잠깐 뒤에 다시!', 'bow'); }); }
+      H.rankToday.querySelectorAll('.rkD').forEach((b) => b.addEventListener('click', (e) => { e.stopPropagation(); TG.A.ui(1.0); if (!logged) { H.rankSay('먼저 로그인해 줘!', 'ok'); return; } if (me && me.needNick) { H.rankSay('닉네임 먼저!', 'ok'); return; } if (b.classList.contains('lock')) { H.rankSay('이 던전은 오늘 다 했어! 내일 06시에 또 하자~', 'ok'); return; } H.rankGo(b.dataset.dun); }));
+    }
+    H.rankTabs.querySelectorAll('button').forEach((b) => b.classList.toggle('on', b.dataset.p === rankPeriod));
+    H.rankList.innerHTML = '<div class="rkEmpty">불러오는 중…</div>'; H.rankMine.textContent = '';
+    n.board(rankPeriod).then((j) => {
+      if (!j.rows.length) { H.rankList.innerHTML = '<div class="rkEmpty">' + (rankPeriod === 'day' ? '아직 오늘 기록이 없어. 첫 번째가 돼 볼까?' : '아직 기록이 없어.') + '</div>'; }
+      else H.rankList.innerHTML = j.rows.map((r) => '<div class="rkRow' + (r.me ? ' me' : '') + '"><span class="rkN">' + r.rank + '</span><span class="rkNick">' + esc(r.nick) + '<i class="rkLv">Lv.' + r.lvl + '</i>' + (r.title ? '<i class="rkT">' + esc(r.title) + '</i>' : '') + '</span><span class="rkS">' + r.score.toLocaleString('en-US') + '</span><span class="rkF">' + (r.finished ? '완주' : r.legs + '/3') + '</span></div>').join('');
+      H.rankMine.textContent = j.me ? '내 순위 ' + j.me.rank + '위 · ' + j.me.score.toLocaleString('en-US') + '점' + (j.me.finished ? ' · 완주!' : '') : (logged ? (j.pending ? j.note : '아직 내 기록이 없어') : '');
+      if (H.rankNote) H.rankNote.textContent = (rankPeriod === 'day' ? '오늘 = 3던전 각각 최고 점수의 합' : rankPeriod === 'week' ? '이번 주 = 월~일 7일 중 잘한 5일의 합' : '이번 달 = 매일 점수를 모두 더함') + ' · 모두 표준 수치 + 카드 능력치(합계 상한) · 레벨 효과 없음 · 보상은 ' + (rankPeriod === 'day' ? '다음 날' : rankPeriod === 'week' ? '월요일' : '1일') + ' 06시';
+    }).catch(() => { H.rankList.innerHTML = '<div class="rkEmpty">순위판을 못 불러왔어. 잠깐 뒤에 다시!</div>'; });
+  };
+  const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  // 06시 보상 선물함(서버 inbox) — 광장 쎌 말풍선 한 번
+  H.rankGift = function (inbox) {
+    const g = inbox[inbox.length - 1]; if (!g) return;
+    const t = (g.title ? '칭호 「' + g.title + '」! ' : '') + (g.cards && g.cards.length ? '카드 ' + g.cards.length + '장! ' : '') + (g.gear ? '톱니도! ' : '');
+    const tx = $('sselTitleTxt'), box = $('sselTitle'); if (tx) { tx.textContent = '선물 도착! ' + t + '순위판을 확인해 봐~'; if (box) H.sselFace(box, 'cheer', true); }
+  };
+  // 결과 화면: 서버 판은 「확인 중」 → 검산 뒤 받은 것(톱니·카드·점수)으로 갱신
+  H.netPending = function (run, msg) { if (!H.rNet) return; H.show(H.rNet, true); H.rNet.textContent = msg || '기록 확인 중이야, 곧 올라갈 거야~'; };
+  H.netResult = function (r) {
+    if (!H.rNet || !H.lastRes) return;
+    const R = H.lastRes;
+    if (!R.net || (r.id && R.net.runId && r.id !== R.net.runId)) return; // 11-28 지금 결과 화면의 판이 아니면(이어 달리기 앞 다리·지난 판) 덮지 않음
+    R.net.status = r.status;
+    if (r.status === 'offline') { H.show(H.rNet, true); H.rNet.textContent = '보내지 못함 · 연결되면 기록을 보낼게~'; return; } // 11-28 검토수정 7: 제출 실패 = 「보내지 못함」(연결되면 net.js 가 다시 보냄)
+    if (r.status === 'pending') { H.show(H.rNet, true); H.rNet.textContent = '기록 확인 중이야, 곧 올라갈 거야~'; return; } // 다시 보내기 성공 → 확인 중
+    if (r.status === 'verified') {
+      const rw = r.reward || {};
+      if (R.net && R.net.mode === 'rank') { // 11-28 끝까지 모드: 점수 세어 올라감 + 다리 톱니 톡
+        const W = TG.W, g = rw.gear && W ? '<span class="rnGear">' + W.html(rw.gear, 20) + '</span>' : '';
+        H.rNet.innerHTML = r.score ? '확인 끝! <b class="rnScore" data-to="' + (r.score | 0) + '">0</b>점 — 순위판에 올라갔어! ' + g : '쓰러졌지만 톱니는 챙겼어! ' + g;
+        H.rewardAnim(H.rNet);
+      } else { H.rNet.textContent = '확인 끝! 받은 것이 들어왔어~'; R.gear = rw.gear || null; R.card = rw.card || null; R.fall = rw.fall || null; if (rw.stamp) R.stamp = Object.assign(R.stamp || {}, rw.stamp, { nextName: rw.stamp.next ? TG.LEVELS[rw.stamp.next].name : null }); H.renderReward(R); H.rewardAnim(); }
+    } else H.rNet.textContent = '이 기록은 올릴 수 없었어. 다음 판에 또 해 보자!';
+  };
+  // 11-28 서버 보상 받는 애니(결과 화면): 줄마다 차례로 톡 튀어 들어옴(0.22초 간격) · 톱니 ×N·점수는 0부터 세어 올라감 · 카드는 그 차례에 뒤집힘 · 줄마다 「톡」 소리.
+  //   그림·소리만(받은 값은 서버가 준 그대로). el 을 주면 그 안만(끝까지 모드 rNet). 돌려줌 = 움직인 줄 수
+  H.rewardAnim = function (el) {
+    const rows = el ? [el] : [].concat(Array.from(H.rGear ? H.rGear.querySelectorAll('.gl') : []), Array.from(H.rCard && !H.rCard.classList.contains('hide') ? H.rCard.querySelectorAll('.rcOne, .capped') : []));
+    rows.forEach((row, i) => {
+      const d = 0.12 + i * 0.22; row.classList.remove('netIn'); void row.offsetWidth; row.style.setProperty('--nd', d.toFixed(2) + 's'); row.classList.add('netIn');
+      setTimeout(() => { try { TG.A.play('sfx_pick', { rate: 1 + Math.min(i, 6) * 0.12, gain: 0.7 }); } catch (e) { /* 무시 */ } }, d * 1000);
+      row.querySelectorAll('.gw b, .rnScore').forEach((b) => { const to = b.dataset.to != null ? +b.dataset.to : +(String(b.textContent).replace(/[^0-9]/g, '') || 0), pre = b.classList.contains('rnScore') ? '' : '×'; b.dataset.to = to; countUp(b, to, pre, d * 1000, b.classList.contains('rnScore') ? 900 : 600); });
+    });
+    if (H.result) { const p = H.result.querySelector('.panel'); if (p) { p.classList.remove('netGot'); void p.offsetWidth; p.classList.add('netGot'); } }
+    return rows.length;
+  };
+  function countUp(b, to, pre, delay, dur) {
+    b.textContent = pre + '0'; const t0 = performance.now() + delay;
+    const step = (now) => { const k = Math.max(0, Math.min(1, (now - t0) / dur)), e = 1 - Math.pow(1 - k, 3); b.textContent = pre + Math.round(to * e).toLocaleString('en-US'); if (k < 1 && b.isConnected) requestAnimationFrame(step); else b.textContent = pre + to.toLocaleString('en-US'); };
+    requestAnimationFrame(step);
+  }
+
   H.colOpen = function (artist) {
     if (!H.title || H.title.classList.contains('hide') || !TG.K) return false;
     if (artist && TG.K.byId[artist]) colArtist = artist;
@@ -282,13 +509,16 @@
     const tick = () => {
       if (H.title && !H.title.classList.contains('hide')) {
         const auto = document.body.classList.contains('atkAuto'), touch = document.body.classList.contains('touch');
-        const lines = [
+        let lines = [
           hubBack ? ['cheer', '어서 와! 여기는 톱니골 광장이야!'] : ['front', '안녕! 난 쎌이야. 내가 안내할게!'],
           hubTut ? ['ok', '다음은 「' + hubNext + '」! 「던전」을 누르면 바꿀 수 있어~'] : ['wink', '여긴 톱니골 광장! 첫 던전 「방송 파이프 굴」에서 연습하자!'],
           ['smile', touch ? '왼쪽 엄지로 슝슝 움직여 봐!' : 'WASD로 슝슝 움직여 봐!'],
           auto ? ['ok', '소리 방울은 저절로! 넌 음표만 주워~'] : ['wink', touch ? '「소리」 꾹! 끌면 그쪽으로 나가지!' : '마우스 꾹! 가리키는 쪽으로 나가지!'],
           ['cheer', '준비됐지? 「시작」 눌러 봐!'],
         ];
+        try { if (TG.PZ2 && TG.PZ2.active() && TG.PZ2.sselLines) lines = TG.PZ2.sselLines({ back: hubBack, tut: hubTut, next: hubNext }); } catch (e) { /* 지금 줄 그대로 */ } // 11-30 광장 새 설계(js/plaza.js): 짧은 안내 줄
+        if (titleI === 0 && TG.K && TG.K.giftNew) { lines[0] = ['cheer', TG.K.betaMsg()]; TG.K.giftNew = null; } // 11-27 베타 카드 15장 받은 첫 광장: 첫 줄 한 번만
+        else if (titleI === 0 && TG.W && (TG.W.data.sMig | 0) > 0) { lines[0] = ['cheer', TG.W.migMsg(TG.W.data.sMig)]; TG.W.data.sMig = 0; TG.W.save(); } // 11-30 능력 별로 옮겨 온 아이: 첫 광장 첫 줄 한 번만
         const [f, s] = lines[titleI % lines.length];
         txt.textContent = s; H.sselFace(box, f, true);
         if (!titleSaid[s] && H.sselVoice(s)) titleSaid[s] = 1;   // 11-14 목소리: 타이틀이 보이는 동안 줄마다 한 번만 (소리 켜지기 전 줄은 다음 바퀴에)
@@ -297,8 +527,11 @@
       } else titleSaid = {};   // 타이틀을 떠나면 다음에 다시 들려줌
       titleTO = setTimeout(tick, 3200);
     };
+    H._titleTick = tick;
     tick();
   };
+  // 12-01 광장 아이콘 등이 쎌에게 한 줄 말하게 한 뒤: 다음 안내 줄로 넘어가기 전 ms 동안 그 말을 그대로 둠(바로 덮이지 않게)
+  H.sselTitleHold = function (ms) { if (!H._titleTick) return; clearTimeout(titleTO); titleTO = setTimeout(H._titleTick, ms || 3200); };
 
   H.resize = function () {
     const vp = TG.vp ? TG.vp() : { w: innerWidth, h: innerHeight };
@@ -543,7 +776,7 @@
     c.setTransform(H.map.width / W, 0, 0, H.map.height / Hh, 0, 0);
     const AR = TG.AR, sx = W / (AR.W + 2), sz = Hh / (AR.D + 2);
     const X = (x) => W / 2 + x * sx, Z = (z) => Hh / 2 + z * sz;
-    { const id = (AR.mapId && MAPBG[AR.mapId]) ? AR.mapId : 'pipe'; H.mapStyle = id; MAPBG[id](c, X, Z, sx, sz, W, Hh); } // 11-24 던전별 미니맵 바탕(그림만)
+    { if (TG.MAPBG_RES) { Object.assign(MAPBG, TG.MAPBG_RES); TG.MAPBG_RES = null; } const id = (AR.mapId && MAPBG[AR.mapId]) ? AR.mapId : 'pipe'; H.mapStyle = id; MAPBG[id](c, X, Z, sx, sz, W, Hh); } // 11-24 던전별 미니맵 바탕(그림만) · 11-28 주민 던전 바탕은 js/maps_res.js 가 TG.MAPBG_RES 에 넣음
     // 회색 고리
     const zn = TG.F.zone;
     if (zn.on) {
@@ -606,14 +839,27 @@
   H.showResult = function (r) {
     H.resTitle.textContent = r.clear ? '노래를 되찾았어요!' : '다음에 다시!\n모은 건 그대로예요'; // 긴 제목은 두 줄 (패널 밖으로 안 나가게)
     if (H.rStamp) { // 11-24 단계 도장: 던전 · 단계 깸 → 다음 단계 열림 · 첫 클리어 상자(글)
-      const st = r.stamp; H.show(H.rStamp, !!(r.clear && r.lv && !r.tut && (r.dungeon !== 'pipe' || !!st))); // 베타 깃발이면 연습 던전 도장도
+      const st = r.stamp; H.show(H.rStamp, !!(r.clear && r.lv && !r.tut && !r.rank && (r.dungeon !== 'pipe' || !!st))); // 11-28 대표: 끝까지 모드는 도장 줄 없음 // 베타 깃발이면 연습 던전 도장도
       if (r.clear && st) H.rStamp.textContent = r.dungeonName + ' · ' + r.lvName + ' 도장!' + (st.first && st.nextName ? ' 다음 「' + st.nextName + '」 열림' : st.first ? ' 금 도장!' : '') + (st.box && !r.gear ? '\n첫 클리어 상자: ' + st.box : ''); // 11-24 지갑 지급이 있으면 상자 내용은 아래 「받은 톱니」 줄에(아이콘) — 두 번 안 적음
       else if (r.clear) H.rStamp.textContent = r.dungeonName + ' · ' + r.lvName + ' 도장!';
     }
+    H.lastRes = r; H.renderReward(r);
+    if (H.rNet) { H.rNet.classList.remove('netIn'); const pn = H.result.querySelector('.panel'); if (pn) pn.classList.remove('netGot'); } // 11-28 지난 판 받는 애니 표시 지움
+    if (H.rNet) { H.show(H.rNet, !!r.net); if (r.net) H.rNet.textContent = (TG.net && TG.net.say && TG.net.say.pending) || '기록 확인 중이야, 곧 올라갈 거야~'; } // 11-27 서버 판: 톱니·카드·점수는 검산 뒤(js/net.js) — 그동안 「확인 중」
+    H.rTime.textContent = TG.fmtTime(r.time);
+    H.rFog.textContent = r.fogs;
+    H.rCombo.textContent = r.combo;
+    H.rNote.textContent = r.notes;
+    { const m = document.getElementById('rMode'); if (m) { m.textContent = r.atk === 'mixed' ? '자동 (일부)' : '자동'; H.show(m, r.atk === 'auto' || r.atk === 'mixed'); } } // 소리 방울 자동으로 한 판이면 표시
+    H.showResult2(r);
+  };
+  // 받은 톱니·카드 줄(결과 화면) — 11-27 서버 판은 검산 뒤 H.netResult 가 다시 부름
+  H.renderReward = function (r) {
     if (H.rGear) { // 11-24 받은 톱니(js/wallet.js payout): 판 톱니(+덤) · 첫 클리어 상자 · 오늘 판 수(8판 뒤 30%)
       const pg = r.clear ? r.gear : r.fall; H.show(H.rGear, !!pg); document.body.classList.toggle('hasGear', !!pg); // 11-25 쓰러져도 챙긴 톱니(r.fall)도 같은 줄
-      if (pg && pg.fall) { const W = TG.W; H.rGear.innerHTML = '<div class="gl"><span class="gk">챙긴 톱니</span>' + W.html(pg.run) + '<span class="gtag tagFall">' + pg.reached + ' / ' + pg.of + '층 · ' + pg.pct + '%</span>' + (pg.over ? '<span class="gtag">30%</span>' : '') + '</div>'; }
+      if (pg && pg.fall) { const W = TG.W; H.rGear.innerHTML = '<div class="gl"><span class="gk">챙긴 톱니</span>' + W.html(pg.run) + '<span class="gtag tagFall">' + pg.reached + ' / ' + pg.of + '층 · ' + pg.pct + '%</span>' + (pg.over ? '<span class="gtag">30%</span>' : '') + '</div>' + (pg.pet === 'kkoma' && TG.PET ? '<div class="gl petGl" style="--pc:' + TG.PET.INFO.kkoma.col + '"><span class="gk">꼬마 쎌이 위로 톱니를 더 챙겼어!</span><span class="gtag tagPet">최대 ' + Math.round(W.PET_FALL * 100) + '%</span></div>' : ''); } // 11-30 꼬마 쎌 펫 위로 톱니
       else if (pg) { const W = TG.W; let h = '<div class="gl"><span class="gk">받은 톱니</span>' + W.html(pg.run) + (pg.crumb ? '<span class="gw crumb">+ 덤 ' + W.icon(1, 18) + '<b>×' + pg.crumb + '</b></span>' : '') + (pg.over ? '<span class="gtag">30%</span>' : '') + '<span class="gday' + (pg.over ? ' over' : '') + '">' + (pg.over ? '오늘 ' + pg.runs + '판째' : '오늘 ' + pg.runs + ' / ' + pg.full + '판') + '</span></div>';
+        if (pg.pet && pg.petN > 0 && TG.PET) { const pi = TG.PET.INFO[pg.petId] || TG.PET.INFO.ssel; h += '<div class="gl petGl" style="--pc:' + pi.col + '"><span class="gk">' + pi.name + '이 +' + pg.petN + '개 더 챙겨 왔어!</span>' + W.html(pg.pet) + '<span class="gtag tagPet">펫 +' + Math.round(TG.W.PET_END * 100) + '%</span></div>'; } // 11-30 펫 +25%(소수 몫 모으기라 0개인 판은 줄 없음)
         if (pg.first) h += '<div class="gl"><span class="gk">오늘의 첫 던전</span>' + W.html(pg.first) + '<span class="gtag tagFirst">+' + TG.W.FIRST_BONUS + '판 몫</span></div>'; // 11-25 하루 첫 깸 보너스
         if (pg.box) h += '<div class="gl"><span class="gk">첫 클리어 상자</span>' + W.html(pg.box) + (pg.card ? '<span class="gtag tagCard">카드 1 · 곧</span>' : '') + (pg.gold ? '<span class="gtag tagGold">금 도장</span>' : '') + '</div>';
         H.rGear.innerHTML = h; }
@@ -621,16 +867,14 @@
     if (H.rCard) { // 11-25 카드 1단계(js/collect.js award): 받은 카드(던전 주인 카드 · 상자 카드) 뒤집히며 등장 · 오늘 N/6장 · 상한이면 안내
       const pc = r.clear && r.card; H.show(H.rCard, !!pc); document.body.classList.toggle('hasCard', !!pc);
       if (pc) { const K = TG.K; let h = '<span class="gk">받은 카드</span>';
-        pc.cards.forEach((cd) => { h += '<span class="rcOne' + (cd.isNew ? ' isNew' : '') + '"><span class="rcFlip">' + K.art(cd.id, cd.g, 22) + '</span><span class="rcTx"><b>' + K.name(cd.id) + '</b><small>' + (cd.unique ? '★ 유니크!' : cd.isNew ? '새 카드! · ' + K.GRADES[cd.g].name : cd.up ? '같은 카드 · 틀 색 ' + K.GRADES[cd.g].name + '으로!' : '같은 카드 ×' + cd.n + (cd.n >= K.SWAP_N ? ' · 바꾸기 가능' : '')) + (cd.box ? ' · 상자' : '') + '</small></span></span>'; });
+        pc.cards.forEach((cd) => { h += '<span class="rcOne' + (cd.isNew ? ' isNew' : '') + '"><span class="rcFlip">' + K.art(cd.id, cd.g, 22) + '</span><span class="rcTx"><b>' + K.name(cd.id) + '</b><small>' + (cd.unique ? '★ 유니크!' : cd.isNew ? '새 카드! · ' + K.GRADES[cd.g].name : cd.dupGear ? '같은 카드 → 톱니로' : cd.up ? '같은 카드 · 틀 색 ' + K.GRADES[cd.g].name + '으로!' : '같은 카드 ×' + cd.n + (cd.n >= K.SWAP_N ? ' · 바꾸기 가능' : '')) + (cd.box ? ' · 상자' : '') + '</small></span></span>'; });
+        if (pc.dupGear > 0 && TG.W) h += '<span class="rcTx rcDup"><b>꼬마 쎌: 도감 80칸 다 모아서 같은 카드 → ' + TG.W.icon(1, 14) + ' 1등급 톱니 ×' + pc.dupGear + '!</b></span>'; // 11-30 꼬마 쎌 펫(80칸 다 채운 뒤 같은 카드 → 1등급 톱니 2개) 한 줄
         if (pc.capped) h += '<span class="rcTx capped"><b>오늘 카드 ' + pc.dayMax + '장 다 받았어요</b><small>내일 또 받아요 · 상자 카드는 따로</small></span>';
         h += '<span class="gday">' + ((r.atk === 'auto' || r.atk === 'mixed') ? '<i class="rcMode">' + (r.atk === 'mixed' ? '자동 (일부)' : '자동') + '</i> · ' : '') + '오늘 ' + pc.dayN + ' / ' + pc.dayMax + '장</span>'; // 카드 줄이 있으면 「자동」 꼬리표(#rMode)는 CSS 로 숨기고 여기 한 줄에
         H.rCard.innerHTML = h; }
     }
-    H.rTime.textContent = TG.fmtTime(r.time);
-    H.rFog.textContent = r.fogs;
-    H.rCombo.textContent = r.combo;
-    H.rNote.textContent = r.notes;
-    { const m = document.getElementById('rMode'); if (m) { m.textContent = r.atk === 'mixed' ? '자동 (일부)' : '자동'; H.show(m, r.atk === 'auto' || r.atk === 'mixed'); } } // 소리 방울 자동으로 한 판이면 표시
+  };
+  H.showResult2 = function (r) {
     const st = Array.from(H.stars.children);
     st.forEach((e) => { e.className = 'st'; });
     H.show(H.result, true);

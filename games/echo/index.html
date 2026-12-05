@@ -19,7 +19,7 @@
 <meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" type="image/png" sizes="32x32" href="assets/img/logo/icon32.png"><link rel="apple-touch-icon" href="assets/img/logo/icon180.png">
-<link rel="stylesheet" href="css/game.css">
+<script>document.write('<link rel="stylesheet" href="css/game.css?v='+((Date.parse(document.lastModified)||Date.now()).toString(36))+'">');</script><noscript><link rel="stylesheet" href="css/game.css"></noscript><!-- 11-30 캐시 꼬리표(아래 코드 파일과 같은 버전) -->
 <!-- 폰 브라우저 확대 막기: 두 번 누름·두 손가락 벌리기 (iOS 사파리는 viewport 설정만으로는 안 막힘) -->
 <style>*, *::before, *::after { touch-action: none; -webkit-tap-highlight-color: transparent; }</style>
 <script>
@@ -65,6 +65,9 @@
       <button id="pauseBtn" class="bub sky" aria-label="멈춤"><svg viewBox="0 0 40 40"><rect x="9" y="7" width="8" height="26" rx="3" fill="#fff" stroke="#1b1424" stroke-width="3"/><rect x="23" y="7" width="8" height="26" rx="3" fill="#fff" stroke="#1b1424" stroke-width="3"/></svg></button>
       <div id="mapBox"><canvas id="map" width="440" height="308"></canvas></div>
     </div>
+    <!-- 12-01 대표: 판 안 소리 방울 자동/수동 단추(js/game.js) — 두 번 톡해야 바뀜(실수 막기). 자리는 화면 크기 따라 JS 가 고름(진행 막대·멈춤·지도·보스 줄과 안 겹치게) -->
+    <div id="atkQuick" class="hide" role="group" aria-label="소리 방울 자동 또는 수동"><span class="aqL ol">쏘기</span><span class="aqSeg"><button class="aqB" type="button" data-aq="auto"><span class="ol">자동</span></button><button class="aqB" type="button" data-aq="manual"><span class="ol">수동</span></button></span></div><!-- 12-01 대표 2번: 두 칸 다 보임 · 안 고른 칸을 두 번 톡해야 바뀜 -->
+    <div id="relayChip" class="hide"></div><!-- 11-28 끝까지 모드 3던전 이어 달리기 진행(js/relay.js, 서버 모드만) -->
 
     <div id="bossBar" class="hide">
       <div class="bname ol">큰 침묵 안개</div>
@@ -105,6 +108,8 @@
       <div class="gtxt"><b>쎌</b><span id="gruntTxt"></span></div>
     </div>
     <div id="shelter" class="hide"></div>
+    <!-- 11-28 주민 던전 주인(포이·로키·킬라톤): 입구에서 반김 · 끝 환호 — 초상(시안4) + 말풍선 (그림만) -->
+    <div id="resPop" class="hide"><div class="rpImg"><img alt="" draggable="false" src=""></div><div class="rpTxt"><b></b><span></span></div></div>
   </div>
 
   <div id="banner" class="hide"><div class="inner ol"></div><div class="sub ol"></div></div>
@@ -119,9 +124,10 @@
     <!-- 주인공·함께 가는 친구 고르기 (11-16 순서 세포·허조교·모쉬·쎄니·베리 — 11-16 밤 쎄니 3D 들어와 다섯 다 고를 수 있음). 주인공 모델은 고를 때 따로 받음(버튼 흐려짐 = 받는 중) -->
     <div id="charPick">
       <div class="atkSeg" role="group" aria-label="주인공 고르기"><span class="atkL ol">주인공</span><button class="atkB" data-hero="sefo"><span class="ol">세포</span></button><button class="atkB gunner" data-hero="gunner"><span class="ol">허조교</span></button><button class="atkB moshee" data-hero="moshee"><span class="ol">모쉬</span></button><button class="atkB sseni" data-hero="sseni"><span class="ol">쎄니</span></button><button class="atkB berri" data-hero="berri"><span class="ol">베리</span></button></div>
+      <div class="atkSeg heroRow2" role="group" aria-label="주인공 고르기 2"><span class="atkL ol"></span><button class="atkB poy" data-hero="poy"><span class="ol">포이</span></button><button class="atkB loki" data-hero="loki"><span class="ol">로키</span></button><button class="atkB killaton" data-hero="killaton"><span class="ol">킬라톤</span></button></div><!-- 12-01 3인주인공 -->
       <div class="atkSeg" role="group" aria-label="함께 가는 친구 고르기"><span class="atkL ol">함께</span><button class="atkB" data-assist="none"><span class="ol">없음</span></button><button class="atkB sseni" data-assist="sseni"><span class="ol">쎄니</span></button><button class="atkB berri" data-assist="berri"><span class="ol">베리</span></button><span id="colRow" class="hide"><button id="colBtn" class="atkB" type="button" aria-label="카드 도감"><span class="ol">카드 0 / 1,040</span></button></span></div><!-- 11-25 카드 1단계: 도감 단추(연습 뒤에만 — 함께 줄 오른쪽, 줄을 더 늘리면 쎌 말풍선과 겹침) -->
       <!-- 11-24 던전 고르기(연습 뒤에만 보임): 지금 고른 던전·단계 → 누르면 창 -->
-      <div id="dunRow" class="atkSeg hide" role="group" aria-label="던전 고르기"><span class="atkL ol">던전</span><button id="dunBtn" class="atkB on" type="button"><span class="ol">방송 파이프 굴</span></button><span id="walRow" class="hide"><button id="walBtn" class="atkB" type="button" aria-label="톱니 지갑"><span class="ol">지갑 · 레벨 1 · 톱니 0</span></button></span></div><!-- 11-24 톱니 지갑 단추(같은 줄 — 줄을 더 늘리면 쎌 말풍선과 겹침) -->
+      <div id="dunRow" class="atkSeg hide" role="group" aria-label="던전 고르기"><span class="atkL ol">던전</span><button id="dunBtn" class="atkB on" type="button"><span class="ol">방송 파이프 굴</span></button><span id="walRow" class="hide"><button id="walBtn" class="atkB" type="button" aria-label="톱니 지갑"><span class="ol">지갑 · 레벨 1 · 톱니 0</span></button></span><span id="rankRow" class="hide"><button id="rankBtn" class="atkB rankB" type="button" aria-label="순위판"><span class="ol">순위판</span></button></span></div><!-- 11-27 카드 2단계 순위판 단추(js/net.js 서버 주소 있을 때만 보임) --><!-- 11-24 톱니 지갑 단추(같은 줄 — 줄을 더 늘리면 쎌 말풍선과 겹침) -->
     </div>
     <div id="atkPick" class="atkSeg" role="group" aria-label="소리 방울 자동 또는 수동">
       <span class="atkL ol">소리 방울</span>
@@ -142,6 +148,67 @@
       <div class="hrow autoOnly"><b>자동</b> 가까운 안개에 소리 방울이 저절로</div>
       <div class="hrow autoOnly"><b>비키며 음표 줍기</b>에 집중!</div>
       <div class="hrow"><b>「큰 소리」</b> 다 차면 꾹! <span class="pcOnly">(E)</span></div>
+    </div>
+    <!-- 11-30 광장 새 설계(js/plaza.js — 켜졌을 때만 보임): ☰ 메뉴(주인공·함께·던전·지갑·카드·소리 방울·전체화면 — 지금 단추를 그대로 옮겨 씀) · 「친구를 눌러 봐!」 · 확대 칸(자기소개·시작·함께·던전·뒤로) -->
+    <button id="pzMenuBtn" class="hide" type="button" aria-label="메뉴" aria-expanded="false"><i></i><i></i><i></i></button>
+    <div id="pzMenu" class="hide" role="dialog" aria-label="메뉴">
+      <button id="pzFs" class="atkB" type="button" data-gz-fsrow>⛶ 전체화면</button>
+      <button id="pzMenuClose" class="bub sky" type="button"><span class="ol">닫기</span></button>
+    </div>
+    <!-- 12-01 대표: ☰ 아래 오른쪽 세로 줄 아이콘(js/plaza.js) — 카드·지갑은 연습 뒤에만, 소리 방울은 톡 = 자동↔수동. 같은 함수(카드 도감·지갑·setAtk) -->
+    <div id="pzIcons" class="hide" role="group" aria-label="바로 가기">
+      <button id="pzIcCard" class="pzIc icCard" type="button" aria-label="카드 도감"><span class="pzIcG"><svg viewBox="0 0 40 40"><rect x="5" y="9" width="17" height="24" rx="3" transform="rotate(-10 13 21)" fill="#fff" stroke="#1b1424" stroke-width="2.6"/><rect x="16" y="6" width="17" height="24" rx="3" transform="rotate(8 24 18)" fill="#ffd23f" stroke="#1b1424" stroke-width="2.6"/><path d="M24.6 11.5 l2 4.2 4.6.6 -3.4 3.2 .9 4.5 -4.1-2.3 -4.1 2.2 .9-4.5 -3.4-3.2 4.6-.6z" fill="#e5352b" stroke="#1b1424" stroke-width="1.4" stroke-linejoin="round"/></svg></span><b class="pzIcN hide"></b><span class="pzIcL ol">카드</span></button>
+      <button id="pzIcWal" class="pzIc icWal" type="button" aria-label="톱니 지갑"><span class="pzIcG"><svg viewBox="-50 -50 100 100"><path d="M-8,-46 L8,-46 L10,-34 L22,-29 L32,-37 L43,-26 L35,-16 L40,-4 L46,-2 L46,8 L34,10 L29,22 L37,32 L26,43 L16,35 L4,40 L2,46 L-8,46 L-10,34 L-22,29 L-32,37 L-43,26 L-35,16 L-40,4 L-46,2 L-46,-8 L-34,-10 L-29,-22 L-37,-32 L-26,-43 L-16,-35 L-4,-40 Z" fill="#ffd23f" stroke="#1b1424" stroke-width="7" stroke-linejoin="round"/><circle r="13" fill="#e5352b" stroke="#1b1424" stroke-width="6"/></svg></span><b class="pzIcN hide"></b><span class="pzIcL ol">지갑</span></button>
+      <div class="pzAtkWrap"><!-- 12-01 대표 2번: 소리 방울 그림(코드 SVG) + 왼쪽에 「자동|수동」 두 칸(지금 고른 쪽 밝게) — 광장은 한 번 톡에 바뀜 -->
+        <div id="pzAtkSeg" class="aSeg" role="group" aria-label="소리 방울 자동 또는 수동"><button class="aSB" type="button" data-aseg="auto"><span class="ol">자동</span></button><button class="aSB" type="button" data-aseg="manual"><span class="ol">수동</span></button></div>
+        <button id="pzIcAtk" class="pzIc icAtk" type="button" aria-label="소리 방울 자동 또는 수동 바꾸기"><span class="pzIcG"><svg viewBox="0 0 60 60" class="bubIco"><circle cx="31" cy="31" r="24" fill="#8fe3ff" fill-opacity="0.55" stroke="#1b1424" stroke-width="3"/><path d="M17 20 a17 17 0 0 1 13 -7" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round"/><path d="M16 27 h6 l9 -8 v24 l-9 -8 h-6 z" fill="#fff" stroke="#1b1424" stroke-width="2.6" stroke-linejoin="round"/><path d="M36 25 q4 6 0 12 M41 21 q7 10 0 20" fill="none" stroke="#1b1424" stroke-width="2.6" stroke-linecap="round"/><circle cx="51" cy="10" r="5" fill="#8fe3ff" fill-opacity="0.7" stroke="#1b1424" stroke-width="2"/><circle cx="8" cy="52" r="3.5" fill="#8fe3ff" fill-opacity="0.7" stroke="#1b1424" stroke-width="1.8"/></svg></span><span class="pzIcL ol">소리 방울</span></button>
+      </div>
+    </div>
+    <!-- 12-01 대표: 광장 왼쪽 「펫」 아이콘(쎌 안내 캐릭터 바로 위) — 누르면 펫 화면(TG.H.petOpen, 지갑 안 「펫」 단추와 같은 함수). 그림 = 고른 펫 얼굴(없으면 쎌·꼬마 쎌 둘) · 배지 = 체험 남은 판 -->
+    <div id="pzIconsL" class="hide" role="group" aria-label="펫">
+      <button id="pzIcPet" class="pzIc icPet" type="button" aria-label="같이 갈 펫 고르기"><span class="pzIcG"><img class="petF petA" alt="" draggable="false" src="assets/img/assistant/ssel/smile.webp"><img class="petF petB" alt="" draggable="false" src="assets/img/assistant/kkoma/smile.webp"></span><b class="pzIcN hide"></b><span class="pzIcL ol">펫</span></button>
+    </div>
+    <div id="pzHint" class="hide ol">친구를 눌러 봐!</div>
+    <div id="pzPanel" class="hide">
+      <div class="pzName ol"></div>
+      <div class="pzBub"><span></span></div>
+      <div class="pzChips"></div>
+      <div class="pzSoon hide ol">곧 같이 놀 수 있어요!</div>
+      <button id="pzGo" class="bub yel" type="button"><span class="ol">이 캐릭터로 시작</span></button>
+      <div class="pzAssist atkSeg" role="group" aria-label="함께 가는 친구"></div>
+      <div class="pzRow2"><button id="pzDun" class="pzDun" type="button"></button><button id="pzBack" class="bub sky" type="button"><span class="ol">← 다른 친구</span></button></div>
+    </div>
+  </div>
+
+  <!-- 11-27 카드 2단계 순위판(js/net.js 서버 모드): 일·주·월 탭 · 오늘의 3던전 · 로그인(보호자 계정 안내)·닉네임 · 기기 저장 옮기기 -->
+  <div id="rankPick" class="screen dim hide">
+    <div class="panel rankPanel">
+      <div class="ptitle ol">순위판</div>
+      <div id="rankLogin" class="rkBox hide"><button id="rankLoginBtn" class="bub yel" type="button"><span class="ol">로그인</span></button><div id="rankGsi" class="hide"></div><span id="rankLoginNo" class="hide">로그인은 아직 준비 중이에요 · 지금은 이 기기 저장으로 놀 수 있어요</span><small>14세 미만은 보호자 계정으로 · 저장하는 것: 계정 고유번호를 알아볼 수 없게 바꾼 값 · 닉네임 · 게임 기록 · 카드·톱니. 이름·이메일·사진·전화번호는 저장하지 않아요.</small></div>
+      <div id="rankMig" class="rkBox hide"><button id="rankMigGo" class="bub yel" type="button"><span class="ol">옮기기</span></button><button id="rankMigNo" class="bub sky" type="button"><span class="ol">새로 시작</span></button><small>이 기기의 카드·톱니·도장을 계정으로 한 번만 옮길 수 있어요.</small></div>
+      <div id="rankNick" class="rkBox hide"><input id="rankNickIn" type="text" maxlength="10" autocomplete="off" placeholder="닉네임 2~10자"><button id="rankNickBtn" class="bub yel" type="button"><span class="ol">정하기</span></button><small>한글·영문·숫자만 · 실제 이름·전화번호는 쓰지 않아요 · 7일에 한 번 바꿀 수 있어요</small></div>
+      <div id="rankToday"></div>
+      <div class="rkTabRow"><div id="rankTabs" class="atkSeg" role="group" aria-label="순위 기간"><button class="atkB on" type="button" data-p="day"><span class="ol">오늘</span></button><button class="atkB" type="button" data-p="week"><span class="ol">이번 주</span></button><button class="atkB" type="button" data-p="month"><span class="ol">이번 달</span></button></div><div id="rankRelay"></div></div><!-- 11-28 오른쪽 = 3던전 이어 달리기 단추(js/relay.js, hud.js rankRender) -->
+      <div id="rankList"></div>
+      <div id="rankMine" class="ol"></div>
+      <div id="rankNote"></div>
+      <div class="btns"><button id="rankClose" class="bub sky" type="button"><span class="ol">닫기</span></button></div>
+      <div id="rankSsel" class="ssel"><div class="gtxt"><b>쎌</b><span id="rankSselTxt">순위판이야!</span></div><img class="sselImg" alt="" draggable="false" src="assets/img/assistant/ssel/basic.webp"></div>
+    </div>
+  </div>
+
+  <!-- 11-28 이어 달리기 끝 화면(js/relay.js): 3던전 완주 환호 · 다리별 점수(검산 뒤) · 오늘 내 순위 -->
+  <div id="relayEnd" class="screen dim hide">
+    <div id="rlConf" aria-hidden="true"></div>
+    <div class="panel rlPanel">
+      <div id="rlTitle" class="ptitle ol">3던전 완주!</div>
+      <div id="rlSub" class="ol"></div>
+      <div id="rlList"></div>
+      <div id="rlSum"></div>
+      <div id="rlMine" class="ol"></div>
+      <div id="rlLeft"></div>
+      <div class="btns"><button id="rlBoard" class="bub yel" type="button"><span class="ol">순위판 보기</span></button><button id="rlHome" class="bub sky" type="button"><span class="ol">광장으로</span></button></div>
+      <div id="rlSsel" class="ssel"><div class="gtxt"><b>쎌</b><span id="rlSselTxt"></span></div><img class="sselImg" alt="" draggable="false" src="assets/img/assistant/ssel/cheer.webp"></div>
     </div>
   </div>
 
@@ -174,11 +241,13 @@
   <div id="colPick" class="screen dim hide">
     <div class="panel colPanel">
       <div class="ptitle ol">카드 도감 <small id="colTotal">0 / 1,040</small></div>
+      <div class="colScroll"><!-- 11-29 카드 화면: 목록이 많으면 이 칸만 스크롤(제목·닫기는 늘 보임) -->
       <div id="colEq"></div>
       <div id="colTabs"></div>
       <div id="colSet"></div>
       <div id="colGrid"></div>
       <div id="colNote" class="colNote"></div>
+      </div>
       <div class="btns"><button id="colClose" class="bub sky" type="button"><span class="ol">닫기</span></button></div>
     </div>
   </div>
@@ -187,11 +256,13 @@
     <div class="panel cvPanel">
       <div id="cvArt"></div>
       <div id="cvBody">
+        <div class="cvScroll"><!-- 11-29 카드 화면: 낮은 폰 화면이면 이 칸만 스크롤(닫기는 늘 보임) -->
         <div id="cvName" class="ol"></div>
         <div id="cvInfo"></div>
         <div id="cvSlots"></div>
         <div id="cvBtns"></div>
         <div id="cvMsg"></div>
+        </div>
         <div class="btns"><button id="cvClose" class="bub sky" type="button"><span class="ol">닫기</span></button></div>
       </div>
     </div>
@@ -224,6 +295,8 @@
       <div id="rStamp" class="ol hide"></div>
       <div id="rGear" class="hide"></div><!-- 11-24 받은 톱니(판·덤·첫 클리어 상자)·오늘 판 수 -->
       <div id="rCard" class="hide"></div><!-- 11-25 받은 카드(던전 주인 카드 1장 · 상자 카드)·오늘 카드 수 -->
+      <div id="rNet" class="ol hide"></div><!-- 11-27 서버 판: 「확인 중」 → 검산 뒤 결과(js/net.js) -->
+      <div id="rRelay" class="hide"></div><!-- 11-28 이어 달리기 진행 줄·다음 던전(js/relay.js) -->
       <div id="stars"><i class="st"></i><i class="st"></i><i class="st"></i></div>
       <div class="stats">
         <div class="srow"><span>걸린 시간</span><b id="rTime">0:00</b></div>
@@ -263,29 +336,9 @@
 <script src="lib/three.bundle.js"></script>
 <script src="js/pack_models.js"></script>
 <script src="js/pack_audio.js"></script>
-<script src="js/gzview.js"></script>
-<script src="js/util.js"></script>
-<script src="js/heroes.js"></script>
-<script src="js/dungeons.js"></script>
-<script src="js/wallet.js"></script>
-<script src="js/collect.js"></script>
-<script src="js/render.js"></script>
-<script src="js/looks.js"></script>
-<script src="js/audio.js"></script>
-<script src="js/assets.js"></script>
-<script src="js/haptics.js"></script>
-<script src="js/fx.js"></script>
-<script src="js/flowers.js"></script>
-<script src="js/arena.js"></script>
-<script src="js/maps.js"></script>
-<script src="js/player.js"></script>
-<script src="js/assist.js"></script>
-<script src="js/fogs.js"></script>
-<script src="js/wave.js"></script>
-<script src="js/cards.js"></script>
-<script src="js/unique.js"></script>
-<script src="js/hud.js"></script>
-<script src="js/game.js"></script>
+<!-- 11-30 캐시: 코드 파일(js·css) 주소에 ?v=버전 — 버전 = 이 index.html 이 바뀐 시각(document.lastModified, 발행할 때마다 저절로 바뀜). 새 index.html 은 새 코드만, 옛 index.html(캐시)은 옛 코드만 받음 → 섞이지 않음.
+     큰 묶음(three·pack_models·pack_audio·pack_hero_*)은 꼬리표 없이 그대로(잘 안 바뀜, 다시 받으면 무거움). 순서·동기 실행은 예전 <script> 줄과 같음 -->
+<script>(function(){var v=(Date.parse(document.lastModified)||Date.now()).toString(36);window.GZ_VER=v;var L=['js/gzview.js','js/net_config.js','js/dmath.js','js/util.js','js/heroes.js','js/dungeons.js','js/dungeons_res.js','js/wallet.js','js/collect.js','js/render.js','js/looks.js','js/looks_res.js','js/audio.js','js/assets.js','js/haptics.js','js/fx.js','js/flowers.js','js/arena.js','js/maps.js','js/maps_res.js','js/player.js','js/assist.js','js/resident.js','js/fogs.js','js/loot.js','js/pet.js','js/wave.js','js/cards.js','js/unique.js','js/hud.js','js/net.js','js/relay.js','js/plaza.js','js/game.js'];for(var i=0;i<L.length;i++)document.write('<script src="'+L[i]+'?v='+v+'"><\/script>');})();</script>
 <div id="gzBeta" style="position:fixed;top:max(10px,env(safe-area-inset-top));z-index:99999;right:max(64px,calc(env(safe-area-inset-right) + 64px));max-width:min(44vw,420px);width:max-content;box-sizing:border-box;word-break:keep-all;background:rgba(13,10,6,.72);color:#fff;border-radius:12px;padding:4px 12px 5px;font:500 11.5px/1.45 -apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo',sans-serif;text-align:center;pointer-events:none;transition:opacity .3s;opacity:0;visibility:hidden"><div>🧪 <b>시험용(베타)</b> · 등급분류 전 시험 버전</div><button id="gzBetaMore" type="button" aria-expanded="false" style="pointer-events:auto;cursor:pointer;margin-top:1px;padding:0 9px;border:1px solid rgba(255,255,255,.55);border-radius:99px;background:rgba(255,255,255,.12);color:#fff;font:500 11.5px/1.45 -apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo',sans-serif;font-size:10.5px;line-height:1.6">ⓘ 자세히</button><div id="gzBetaBox" style="display:none;position:absolute;right:0;top:calc(100% + 6px);width:max-content;max-width:min(80vw,440px);box-sizing:border-box;text-align:left;pointer-events:auto;background:rgba(13,10,6,.92);border:1px solid rgba(255,255,255,.3);border-radius:12px;padding:8px 12px 9px;font:500 11.5px/1.45 -apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo',sans-serif;"><div>🧪 <b>시험용(베타 테스트)</b> — 등급분류 전 시험 버전입니다</div><div style="opacity:.9;margin-top:3px">설치·로그인 없이 브라우저에서 바로 · 기록은 이 기기에만 저장 · 시험 참가 최대 20,000명</div><div style="opacity:.9;margin-top:3px">⚠ 시험 기간(최대 60일)의 점수·기록·카드는 정식 오픈 때 모두 초기화됩니다 · 오류 제보 grnt@grntzero.com</div><button id="gzBetaClose" type="button" style="pointer-events:auto;cursor:pointer;display:block;margin:7px auto 0;padding:1px 14px;border:1px solid rgba(255,255,255,.55);border-radius:99px;background:rgba(255,255,255,.14);color:#fff;font:500 11.5px/1.45 -apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo',sans-serif;">닫기</button></div></div>
 <script>/*시험용 표시 11-16*/(function(){var e=document.getElementById("gzBeta"),m=document.getElementById("gzBetaMore"),x=document.getElementById("gzBetaBox"),c=document.getElementById("gzBetaClose");function ph(){try{return window.__tg&&__tg.state&&__tg.state().phase}catch(_){return null}}function tog(on){x.style.display=on?"block":"none";m.setAttribute("aria-expanded",on?"true":"false")}m.addEventListener("click",function(ev){ev.stopPropagation();tog(x.style.display==="none")});c.addEventListener("click",function(ev){ev.stopPropagation();tog(false)});setInterval(function(){var p=ph();var on=(p==="title");e.style.opacity=on?"1":"0";e.style.visibility=on?"visible":"hidden";if(!on)tog(false)},400)})();</script>
 </body>

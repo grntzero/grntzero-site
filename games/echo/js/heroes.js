@@ -55,6 +55,37 @@
       big: 'paint', bigSay: '퍼플팡팡!', ult: 'ult_sseni', // 목소리 녹음 없음 — assets/audio/ult_sseni.mp3 넣고 pack_assets.py 돌리면 재생
       guide: { auto: '가까운 안개에 퍼플팝 보라 별이 저절로 퍼져요', man: '「퍼플팝」 버튼을 꾹! 보라 작은 별들이 퍼져요' },
     },
+    // ── 12-01 대표 지시(3인주인공_20261201): 포이·로키·킬라톤도 주인공으로 고를 수 있게. 모델 = 던전 주인 3D 그대로(js/pack_hero_<id>.js — 주인공과 같은 24뼈 + 동작 9개, 새 그림·크레딧 0)
+    //   키·머리 = js/resident.js 와 같은 값(어른 2.4등신 — 포이·로키 2.75 · 킬라톤 2.62 + 머리 1.15배). 손 소품은 3D 에 없어 코드 도형(codeProp → resident.js RS.makeProp, 주인 때와 같은 것)
+    //   능력 = 기존 틀 재사용(규칙 새로 X): 기본 소리는 파형(wave)·고함(shout, style.shout) 그대로, 큰 소리는 beam·push·drum(옛 둥근 파동 틀) — 색·이름·효과 글(bigFx)만 각자 던전 테마
+    //   · 포이(다이얼 기관실): 「다이얼 파동」 + 큰 소리 「볼륨 바늘 휙!」 = 모쉬 픽셀 빔 틀(4방향 바늘이 두 바퀴 돌며 훑음) — 머리 대신 몸이 한 바퀴(bigFx.spin 'body')
+    //   · 로키(말풍선 객차): 「말풍선 퐁!」 = 허조교 고함 틀(처음 맞은 안개 멈춤) + 마이크를 입에 대는 동작(shotPose 'mega') · 큰 소리 「다 같이 뛰어!」 = 허조교 밀착 틀(둘레 안개 바깥으로 튕겨 퐁)
+    //   · 킬라톤(정글 온실): 「둥둥 파동」 + 큰 소리 「둥! 떼창!」 = 옛 둥근 파동 틀(둘레 안개 차례로 퐁 + 보스 피해) — 북 링 세 겹
+    //   전용 리믹스 카드는 없음(공통 카드만 나옴 — cards.js fits). 유니크 ★·30장 응원은 아직 없음(카드 도감 칸은 그대로)
+    poy: {
+      id: 'poy', name: '포이', model: 'poy', height: 2.75, kid: false,
+      color: 0x5fd38a, colorCss: '#5fd38a', xray: 0x6fe39a, aim: 0x8ff0b0, charge: [0xb8f5cf, 0x5fd38a, 0xfff0a8],
+      prop: 'dial', codeProp: 'poy', badge: null, headScale: 1.0, faceCam: [2.7, 4.3, 2.4],
+      shot: 'wave', shotName: '다이얼 파동', style: { in: 0xc8f7d8, out: 0x5fd38a, edge: [0.1, 0.42, 0.2], cell: 'note', spark: [1.0, 2.5, 1.4] },
+      big: 'beam', bigSay: '볼륨 바늘 휙!', ult: 'ult_poy', bigFx: { c: 0x5fd38a, c2: 0x9ff5c0, core: 0xeffff4, spark: [0.9, 2.5, 1.3], word: '딸깍!', spin: 'body' },
+      guide: { auto: '가까운 안개에 다이얼 파동이 저절로 퍼져요', man: '「다이얼 파동」 버튼을 꾹! 초록 파동이 퍼져요' },
+    },
+    loki: {
+      id: 'loki', name: '로키', model: 'loki', height: 2.75, kid: false,
+      color: 0xffc21c, colorCss: '#ffc21c', xray: 0xffcf4a, aim: 0xffe07a, charge: [0xfff0a8, 0xffc21c, 0xff8a5b],
+      prop: 'mic', codeProp: 'loki', shotPose: 'mega', badge: null, headScale: 1.0, faceCam: [2.7, 4.3, 2.4],
+      shot: 'shout', shotName: '말풍선 퐁!', style: { in: 0xfff3c4, out: 0xffc21c, edge: [0.45, 0.32, 0.04], cell: 'note', spark: [2.5, 2.1, 0.8], shout: true },
+      big: 'push', bigSay: '다 같이 뛰어!', ult: 'ult_loki', bigFx: { c: 0xffc21c, c2: 0xfff3c4, c3: 0xffe07a, spark: [2.5, 2.2, 0.9], word: '점프!' },
+      guide: { auto: '가까운 안개에 말풍선 고함이 저절로 나가요 — 맞은 안개는 깜짝 멈춰요', man: '「말풍선 퐁!」 버튼을 꾹! 마이크 고함에 맞은 안개가 깜짝 멈춰요' },
+    },
+    killaton: {
+      id: 'killaton', name: '킬라톤', model: 'killaton', height: 2.62, kid: false,
+      color: 0x8999e8, colorCss: '#8999e8', xray: 0x99a8f0, aim: 0xb4bfff, charge: [0xd6dcff, 0x8999e8, 0x9ff5c0],
+      prop: 'lp', codeProp: 'killaton', badge: null, headScale: 1.15, faceCam: [2.65, 4.3, 2.35],
+      shot: 'wave', shotName: '둥둥 파동', style: { in: 0xd6dcff, out: 0x8999e8, edge: [0.18, 0.2, 0.48], cell: 'note', spark: [1.4, 1.6, 2.6] },
+      big: 'drum', bigSay: '둥! 떼창!', ult: 'ult_killaton', bigFx: { c: 0x8999e8, c2: 0x9ff5c0, c3: 0xd6dcff, word: '둥!' },
+      guide: { auto: '가까운 안개에 둥둥 파동이 저절로 퍼져요', man: '「둥둥 파동」 버튼을 꾹! 북소리 파동이 퍼져요' },
+    },
   };
   TG.ASSISTS = {
     none: { id: 'none', name: '없음' },

@@ -135,12 +135,12 @@
   // 11-26 세포키즈 보너스(규칙): n 명이 세포 둘레 r 을 각속도 w 로 돌고(자리 = 지난 시간으로만 계산 → 재생 같음), every 초마다 각자 reach 안 가장 가까운 안개 하나를 퐁(99 = 큰 소리와 같은 길 hitUnit)
   U.kidsBonus = function (b, dt) {
     const g = G(), p = P(), q = g.uq, el = q.bonusDur - q.bonusT, pos = [];
-    for (let i = 0; i < b.n; i++) { const ang = el * b.w + i * (6.2832 / b.n); pos.push({ x: p.x + Math.sin(ang) * b.r, z: p.z + Math.cos(ang) * b.r, ang }); }
+    for (let i = 0; i < b.n; i++) { const ang = el * b.w + i * (6.2832 / b.n); pos.push({ x: p.x + TG.dm.sin(ang) * b.r, z: p.z + TG.dm.cos(ang) * b.r, ang }); }
     q.kidPos = pos; q.kidT += dt;
     if (q.kidT >= b.every) {
       q.kidT -= b.every;
       const live = F().list.filter((u) => u.state === 'live' && u.kind !== 'cocoon'), hits = [];
-      for (const k of pos) { let best = null, bd = b.reach * b.reach; for (const u of live) { if (hits.indexOf(u) >= 0) continue; const d = (u.x - k.x) ** 2 + (u.z - k.z) ** 2; if (d < bd) { bd = d; best = u; } } if (best) { hits.push(best); k.hit = true; } }
+      for (const k of pos) { let best = null, bd = b.reach * b.reach; for (const u of live) { if (hits.indexOf(u) >= 0) continue; const d = TG.dm.ipow((u.x - k.x), 2) + TG.dm.ipow((u.z - k.z), 2); if (d < bd) { bd = d; best = u; } } if (best) { hits.push(best); k.hit = true; } }
       for (const u of hits) { if (u.state === 'live') { q.kidPops++; g.hitUnit(u, 99, p.x, p.z, true, 3); } }
     }
   };
@@ -156,7 +156,7 @@
     for (const u of F().list) { // 층 전체(연출 중 새로 나온 안개도)
       if (u.state !== 'live' || u.kind === 'cocoon') continue;
       u.dance = 0; u.stun = 0; u.uq = false; u.byBig = true;
-      const d = Math.hypot(u.x - x, u.z - z);
+      const d = TG.dm.hypot(u.x - x, u.z - z);
       g.after(1 + Math.round(d * 0.9), () => { if (u.state === 'live') { g.uq.pops++; g.hitUnit(u, 99, x, z, true, 3); } });
     }
     const b = F().boss;
@@ -378,33 +378,33 @@
         p.glow = 0.8; pose('cheerup', 9); FX().text('세포키즈 출동!', p.x, 4.8, p.z, 'cheer'); TG.R.bloomPulse = 0.25;
         FX().ring(p.x, p.z, { r0: 0.6, r1: 5, dur: 0.5, color: 0x7a4fe6, width: 0.16, hdr: 1.3 }); FX().ring(p.x, p.z, { r0: 0.4, r1: 4, dur: 0.5, color: 0x2fd9c0, width: 0.1, delay: 0.08, hdr: 1.2, alpha: 0.8 });
         const rx = Math.min(AR.bx * 0.78, 9.5), rz = Math.min(AR.bz * 0.78, 6.5);
-        a.kd = KIDS.kids.map((kd, i) => { const ang = i * (6.2832 / KIDS.N) + fra(-0.25, 0.25), d = fra(3.4, 5.6); const [tx, tz] = kidsArena(p.x + Math.sin(ang) * d, p.z + Math.cos(ang) * d, 0.8);
+        a.kd = KIDS.kids.map((kd, i) => { const ang = i * (6.2832 / KIDS.N) + fra(-0.25, 0.25), d = fra(3.4, 5.6); const [tx, tz] = kidsArena(p.x + TG.dm.sin(ang) * d, p.z + TG.dm.cos(ang) * d, 0.8);
           kd.vis = true; kd.fade = 1; kd.sq = 1; kd.x = p.x; kd.z = p.z; kd.y = 0; kd.yaw = ang; kd.armUp = 1; kd.swing = 0; kd.lean = 0;
           return { kd, d0: i * 0.045 * k, d1: (0.42 + i * 0.045) * k, tx, tz, ang, ph0: ang + 1.6, dir: i % 2 ? 1 : -1, rx, rz, gx: 0, gz: 0, sx: 0, sz: 0, gathered: false }; });
         KIDS.mode = 'burst'; KIDS.draw(); },
       tick(a, dt) { const p = P(), k = a.k, t = a.t, AR = TG.AR, cx = Math.abs(p.x) < AR.bx * 0.5 ? p.x * 0.5 : 0, cz = Math.abs(p.z) < AR.bz * 0.5 ? p.z * 0.5 : 0; // 타원 가운데 = 경기장 가운데(세포 쪽으로 조금)
         if (a.step === 0 && t >= a.tb) { a.step = 1; KIDS.mode = 'sweep'; pose('dj', 9); A().play('sfx_pick', { rate: 1.4, gain: 0.4 }); }
-        if (a.step === 1 && t >= a.tg) { a.step = 2; KIDS.mode = 'gather'; a.kd.forEach((q, i) => { q.sx = q.kd.x; q.sz = q.kd.z; const ang = i * (6.2832 / KIDS.N); const [gx, gz] = kidsArena(p.x + Math.sin(ang) * 2.0, p.z + Math.cos(ang) * 2.0, 0.5); q.gx = gx; q.gz = gz; }); FX().text('모여라!', p.x + 2.4, 3.4, p.z, 'word'); } // 글은 옆·낮게(0.8초 뒤 「쿵!」과 안 겹치게)
+        if (a.step === 1 && t >= a.tg) { a.step = 2; KIDS.mode = 'gather'; a.kd.forEach((q, i) => { q.sx = q.kd.x; q.sz = q.kd.z; const ang = i * (6.2832 / KIDS.N); const [gx, gz] = kidsArena(p.x + TG.dm.sin(ang) * 2.0, p.z + TG.dm.cos(ang) * 2.0, 0.5); q.gx = gx; q.gz = gz; }); FX().text('모여라!', p.x + 2.4, 3.4, p.z, 'word'); } // 글은 옆·낮게(0.8초 뒤 「쿵!」과 안 겹치게)
         if (a.step === 2 && t >= a.tj) { a.step = 3; KIDS.mode = 'jump'; pose('thumb', 9); A().play('sfx_pick', { rate: 0.8, gain: 0.5 }); }
         if (a.step >= 1 && a.step <= 2) every(a, 'beat', 0.5, () => { a.beat++; FX().ring(p.x, p.z, { r0: 0.6, r1: 3.2, dur: 0.45, color: a.beat % 2 ? 0x7a4fe6 : 0x2fd9c0, width: 0.14, alpha: 0.8 }); A().play('sfx_wave', { rate: 1.3 + (a.beat % 2) * 0.2, gain: 0.3 }); }); // 박자 링 초당 2회(깜빡임 3회 이하)
         a.trailT += dt;
         a.kd.forEach((q, i) => { const kd = q.kd; let moving = false;
           if (t < a.tb) { // 쏟아짐: 세포 자리에서 포물선으로 튀어 흩어짐(한 명씩 0.045초 차이)
             const s = TG.clamp((t - q.d0) / Math.max(0.01, q.d1 - q.d0), 0, 1), e = 1 - (1 - s) * (1 - s);
-            kd.x = p.x + (q.tx - p.x) * e; kd.z = p.z + (q.tz - p.z) * e; kd.y = Math.sin(Math.PI * s) * 2.6; kd.yaw = q.ang + s * 6.2832 * 1.5; kd.armUp = 1; kd.armWave = Math.sin(t * 14 + i); kd.swing = 0; kd.sq = s < 1 ? 1 : 1;
+            kd.x = p.x + (q.tx - p.x) * e; kd.z = p.z + (q.tz - p.z) * e; kd.y = TG.dm.sin(Math.PI * s) * 2.6; kd.yaw = q.ang + s * 6.2832 * 1.5; kd.armUp = 1; kd.armWave = TG.dm.sin(t * 14 + i); kd.swing = 0; kd.sq = s < 1 ? 1 : 1;
             if (s >= 1 && !q.landed) { q.landed = true; for (let j = 0; j < 5; j++) FX().emit(FX().CELL.puff, kd.x + fra(-0.4, 0.4), 0.2, kd.z + fra(-0.4, 0.4), { vy: fra(0.8, 1.6), life: 0.35, size: 0.5, size1: 0.1, color: [2.2, 2.2, 2.4], alpha: 0.7 }); }
           } else if (t < a.tg) { // 휘젓기 춤: 타원 궤도(8명 자리 나눔, 반 바퀴 남짓) + 지그재그, 팔 위로 흔들며 통통
-            const u = t - a.tb, blend = smooth(u / (0.3 * k)), ph = q.ph0 + q.dir * u * (0.55 * 6.2832 / (1.45 * k)), wob = 1 + 0.12 * Math.sin(u * 9 + i);
-            const [ex, ez] = kidsArena(cx + Math.sin(ph) * q.rx * wob, cz + Math.cos(ph) * q.rz * wob, 0.6);
-            const nx = q.tx + (ex - q.tx) * blend, nz = q.tz + (ez - q.tz) * blend; const dx = nx - kd.x, dz = nz - kd.z; if (dx * dx + dz * dz > 1e-6) kd.yaw = Math.atan2(dx, dz); kd.x = nx; kd.z = nz; moving = true;
-            kd.y = Math.abs(Math.sin(u * 12.6 + i * 0.7)) * 0.32; kd.armUp = 1; kd.armWave = Math.sin(u * 12.6 + i); kd.swing = Math.sin(u * 12.6 + i * 0.7) * 0.9; kd.lean = 0.12; kd.headTilt = Math.sin(u * 6.3 + i) * 0.18;
+            const u = t - a.tb, blend = smooth(u / (0.3 * k)), ph = q.ph0 + q.dir * u * (0.55 * 6.2832 / (1.45 * k)), wob = 1 + 0.12 * TG.dm.sin(u * 9 + i);
+            const [ex, ez] = kidsArena(cx + TG.dm.sin(ph) * q.rx * wob, cz + TG.dm.cos(ph) * q.rz * wob, 0.6);
+            const nx = q.tx + (ex - q.tx) * blend, nz = q.tz + (ez - q.tz) * blend; const dx = nx - kd.x, dz = nz - kd.z; if (dx * dx + dz * dz > 1e-6) kd.yaw = TG.dm.atan2(dx, dz); kd.x = nx; kd.z = nz; moving = true;
+            kd.y = Math.abs(TG.dm.sin(u * 12.6 + i * 0.7)) * 0.32; kd.armUp = 1; kd.armWave = TG.dm.sin(u * 12.6 + i); kd.swing = TG.dm.sin(u * 12.6 + i * 0.7) * 0.9; kd.lean = 0.12; kd.headTilt = TG.dm.sin(u * 6.3 + i) * 0.18;
           } else if (t < a.tj) { // 가운데 모이기: 세포 둘레 2.0 링으로
-            const s = smooth((t - a.tg) / Math.max(0.01, a.tj - a.tg)); kd.x = q.sx + (q.gx - q.sx) * s; kd.z = q.sz + (q.gz - q.sz) * s; kd.y = Math.abs(Math.sin(s * 9.4)) * 0.25 * (1 - s);
-            kd.yaw = Math.atan2(p.x - kd.x, p.z - kd.z); kd.armUp = 1 - s * 0.5; kd.swing = Math.sin(t * 12) * 0.8 * (1 - s); kd.lean = 0.1 * (1 - s); kd.headTilt = 0; kd.armWave = 0;
+            const s = smooth((t - a.tg) / Math.max(0.01, a.tj - a.tg)); kd.x = q.sx + (q.gx - q.sx) * s; kd.z = q.sz + (q.gz - q.sz) * s; kd.y = Math.abs(TG.dm.sin(s * 9.4)) * 0.25 * (1 - s);
+            kd.yaw = TG.dm.atan2(p.x - kd.x, p.z - kd.z); kd.armUp = 1 - s * 0.5; kd.swing = TG.dm.sin(t * 12) * 0.8 * (1 - s); kd.lean = 0.1 * (1 - s); kd.headTilt = 0; kd.armWave = 0;
           } else { // 다 같이 쿵!: 웅크렸다 점프 → 착지(= a.dur, fire 에서 「쿵!」)
             const s = TG.clamp((t - a.tj) / Math.max(0.01, a.dur - a.tj), 0, 1); kd.armUp = s < 0.4 ? 0.2 : 1; kd.armWave = 0; kd.swing = 0; kd.lean = 0;
-            if (s < 0.4) { kd.sq = 1 - 0.18 * (s / 0.4); kd.y = 0; } else { const j = (s - 0.4) / 0.6; kd.sq = 1 + 0.1 * Math.sin(Math.PI * j); kd.y = Math.sin(Math.PI * j) * 1.9; }
-            kd.yaw = Math.atan2(p.x - kd.x, p.z - kd.z);
+            if (s < 0.4) { kd.sq = 1 - 0.18 * (s / 0.4); kd.y = 0; } else { const j = (s - 0.4) / 0.6; kd.sq = 1 + 0.1 * TG.dm.sin(Math.PI * j); kd.y = TG.dm.sin(Math.PI * j) * 1.9; }
+            kd.yaw = TG.dm.atan2(p.x - kd.x, p.z - kd.z);
           }
           if (moving && a.trailT >= 0.1) FX().emit(i % 2 ? FX().CELL.note : FX().CELL.star, kd.x + fra(-0.3, 0.3), 0.4, kd.z + fra(-0.3, 0.3), { vy: fra(1.2, 2.4), life: 0.45, size: 0.4, size1: 0.1, color: i % 2 ? [1.2, 2.5, 2.3] : [1.9, 1.3, 2.7], rot: 0, vrot: 4, pop: true });
         });
@@ -418,9 +418,9 @@
         a.kd.forEach((q, i) => { const kd = q.kd; kd.sq = 1; kd.y = 0; if (i >= 3) { kd.bye = 0.5; } }); KIDS.mode = 'bonus'; },
       bonusTick(q, dt) { const b = q.bonus, p = P(); if (!b || !q.kidPos) return;
         KIDS.kids.forEach((kd, i) => { if (!kd.vis) return;
-          if (i < b.n) { const kp = q.kidPos[i]; const dx = kp.x - kd.x, dz = kp.z - kd.z; kd.yaw = dx * dx + dz * dz > 1e-6 ? Math.atan2(dx, dz) : kd.yaw; kd.x = kp.x; kd.z = kp.z; kd.y = Math.abs(Math.sin((b.dur - q.bonusT) * 12 + i * 2)) * 0.28; kd.armUp = 1; kd.armWave = Math.sin((b.dur - q.bonusT) * 10 + i); kd.swing = Math.sin((b.dur - q.bonusT) * 12 + i) * 0.8; kd.lean = 0.12;
+          if (i < b.n) { const kp = q.kidPos[i]; const dx = kp.x - kd.x, dz = kp.z - kd.z; kd.yaw = dx * dx + dz * dz > 1e-6 ? TG.dm.atan2(dx, dz) : kd.yaw; kd.x = kp.x; kd.z = kp.z; kd.y = Math.abs(TG.dm.sin((b.dur - q.bonusT) * 12 + i * 2)) * 0.28; kd.armUp = 1; kd.armWave = TG.dm.sin((b.dur - q.bonusT) * 10 + i); kd.swing = TG.dm.sin((b.dur - q.bonusT) * 12 + i) * 0.8; kd.lean = 0.12;
             if (kp.hit) { kp.hit = false; FX().ring(kd.x, kd.z, { r0: 0.3, r1: 2.2, dur: 0.3, color: 0x2fd9c0, width: 0.12, alpha: 0.8 }); A().play('sfx_pick', { rate: 1.6, gain: 0.3 }); } }
-          else { kd.bye -= dt; kd.armUp = 1; kd.armWave = Math.sin(kd.bye * 24) * 1.2; kd.fade = TG.clamp(kd.bye / 0.25, 0, 1); if (kd.bye <= 0) { kd.vis = false; for (let j = 0; j < 6; j++) FX().emit(FX().CELL.sparkle, kd.x + fra(-0.4, 0.4), 0.8 + fra(0, 1.6), kd.z + fra(-0.4, 0.4), { vy: fra(1, 3), life: 0.4, size: 0.45, size1: 0, color: [2.4, 2.0, 2.6] }); } } });
+          else { kd.bye -= dt; kd.armUp = 1; kd.armWave = TG.dm.sin(kd.bye * 24) * 1.2; kd.fade = TG.clamp(kd.bye / 0.25, 0, 1); if (kd.bye <= 0) { kd.vis = false; for (let j = 0; j < 6; j++) FX().emit(FX().CELL.sparkle, kd.x + fra(-0.4, 0.4), 0.8 + fra(0, 1.6), kd.z + fra(-0.4, 0.4), { vy: fra(1, 3), life: 0.4, size: 0.45, size1: 0, color: [2.4, 2.0, 2.6] }); } } });
         KIDS.draw(); },
       bonusEnd(quiet) { if (!KIDS.built) return; KIDS.kids.forEach((kd) => { if (!kd.vis) return; kd.vis = false; if (!quiet) for (let j = 0; j < 8; j++) FX().emit(FX().CELL.sparkle, kd.x + fra(-0.4, 0.4), 0.8 + fra(0, 1.6), kd.z + fra(-0.4, 0.4), { vy: fra(1, 3), life: 0.4, size: 0.45, size1: 0, color: [2.4, 2.0, 2.6] }); });
         if (!quiet) A().play('sfx_pick', { rate: 0.9, gain: 0.5 }); KIDS.hideAll(); KIDS.draw(); },
@@ -441,13 +441,13 @@
     gunner: {
       start(a) { buildProxies(); a.step = 0; A().play('sfx_whistle_gunner', { gain: 0.9 }); pose('whistle', a.dur * 0.3); const p = P();
         const k = a.dur / 2.8, AR = TG.AR, corners = [[-AR.bx * 0.85, -AR.bz * 0.85], [AR.bx * 0.85, -AR.bz * 0.85], [-AR.bx * 0.85, AR.bz * 0.85], [AR.bx * 0.85, AR.bz * 0.85]];
-        a.pr = (vis.proxies || []).map((g, i) => { const ang = -0.9 + i * 0.6; const tx = p.x + Math.sin(ang) * 2.4, tz = p.z + Math.cos(ang) * 2.4; g.position.set(corners[i][0], 0, corners[i][1]); g.rotation.set(0, 0, 0); g.visible = true; return { g, x0: corners[i][0], z0: corners[i][1], tx, tz, t0: 0.4 * k, t1: (1.2 + i * 0.08) * k, big: (1.4 + i * 0.16) * k, said: false, didBig: false }; });
+        a.pr = (vis.proxies || []).map((g, i) => { const ang = -0.9 + i * 0.6; const tx = p.x + TG.dm.sin(ang) * 2.4, tz = p.z + TG.dm.cos(ang) * 2.4; g.position.set(corners[i][0], 0, corners[i][1]); g.rotation.set(0, 0, 0); g.visible = true; return { g, x0: corners[i][0], z0: corners[i][1], tx, tz, t0: 0.4 * k, t1: (1.2 + i * 0.08) * k, big: (1.4 + i * 0.16) * k, said: false, didBig: false }; });
         a.saluteAt = 2.1 * k; a.goneAt = 2.55 * k; },
       tick(a, dt) { const p = P();
         (a.pr || []).forEach((q) => { const g = q.g; if (!g.visible) return;
           const k = TG.clamp((a.t - q.t0) / Math.max(0.01, q.t1 - q.t0), 0, 1), e = k * k * (3 - 2 * k);
-          g.position.x = q.x0 + (q.tx - q.x0) * e; g.position.z = q.z0 + (q.tz - q.z0) * e; g.position.y = k < 1 ? Math.abs(Math.sin(a.t * 18)) * 0.35 : 0;
-          g.rotation.y = Math.atan2(p.x - g.position.x, p.z - g.position.z);
+          g.position.x = q.x0 + (q.tx - q.x0) * e; g.position.z = q.z0 + (q.tz - q.z0) * e; g.position.y = k < 1 ? Math.abs(TG.dm.sin(a.t * 18)) * 0.35 : 0;
+          g.rotation.y = TG.dm.atan2(p.x - g.position.x, p.z - g.position.z);
           if (k >= 1 && !q.said) { q.said = true; FX().text(g.userData.name, g.position.x, 3.2, g.position.z, 'word'); }
           if (a.t >= q.big && !q.didBig) { q.didBig = true; FX().ring(g.position.x, g.position.z, { r0: 0.4, r1: 3.2, dur: 0.35, color: g.userData.col, width: 0.16, hdr: 1.4 }); FX().text(g.userData.bigSay, g.position.x, 4.0, g.position.z, 'cheer'); A().play('sfx_pick', { rate: 1.3 + Math.random() * 0.4, gain: 0.4 }); for (let i = 0; i < 6; i++) FX().emit(FX().CELL.note, g.position.x + fra(-0.5, 0.5), 2.2, g.position.z + fra(-0.5, 0.5), { vy: fra(2, 4), life: 0.5, size: 0.45, size1: 0.1, color: [2.2, 2.2, 1.0], rot: 0, pop: true }); }
           if (a.t >= a.saluteAt) g.rotation.z = Math.min(0.18, g.rotation.z + dt * 1.4); // 경례(살짝 기울임)
@@ -473,7 +473,7 @@
         if (a.step === 0 && a.t >= a.floodAt) { a.step = 1; pose('starhand', 9); FX().ring(p.x, p.z, { wall: true, r0: 1, r1: 34, dur: 1.5 * (a.dur / 2.8), color: 0xa46bff, h: 2.2, alpha: 0.5, hdr: 1.1 }); FX().ring(p.x, p.z, { r0: 1, r1: 34, dur: 1.5 * (a.dur / 2.8), color: 0xa46bff, width: 0.3, alpha: 0.7, hdr: 1.2 }); FX().text('보라 세상!', p.x, 4.6, p.z, 'cheer'); }
         if (a.step >= 1) { // 물감이 번지는 반지름 안 안개: 보라 물듦 + 조금씩 작아짐(녹는 표현 X — 반짝이로 퐁)
           const R = 34 * TG.clamp((a.t - a.floodAt) / (1.5 * (a.dur / 2.8)), 0, 1);
-          for (const u of F().list) { if (u.state !== 'live' || u.kind === 'cocoon' || !u.uq) continue; if ((u.x - p.x) ** 2 + (u.z - p.z) ** 2 > R * R) continue; u.mistT = Math.max(u.mistT || 0, 0.15); u.scale = Math.max(0.6, u.scale - dt * 0.35); if (TG.fr() < 0.05) FX().emit(FX().CELL.star, u.x + fra(-0.4, 0.4), u.y + 1.4 * u.scale, u.z, { vy: 1.5, life: 0.4, size: 0.4, size1: 0, color: [1.9, 1.3, 2.7], rot: 0, vrot: 6, pop: true }); }
+          for (const u of F().list) { if (u.state !== 'live' || u.kind === 'cocoon' || !u.uq) continue; if (TG.dm.ipow((u.x - p.x), 2) + TG.dm.ipow((u.z - p.z), 2) > R * R) continue; u.mistT = Math.max(u.mistT || 0, 0.15); u.scale = Math.max(0.6, u.scale - dt * 0.35); if (TG.fr() < 0.05) FX().emit(FX().CELL.star, u.x + fra(-0.4, 0.4), u.y + 1.4 * u.scale, u.z, { vy: 1.5, life: 0.4, size: 0.4, size1: 0, color: [1.9, 1.3, 2.7], rot: 0, vrot: 6, pop: true }); }
         } },
       fire() { const p = P(); for (let i = 0; i < 24; i++) FX().emit(FX().CELL.star, p.x + fra(-6, 6), 1 + fra(0, 2.5), p.z + fra(-4, 4), { vy: fra(1.5, 3.5), life: 0.6, size: 0.5, size1: 0.1, color: [1.9, 1.3, 2.7], rot: 0, vrot: 5, pop: true }); },
     },
