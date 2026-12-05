@@ -45,7 +45,7 @@
       if (!play || P.resting || P.airborne || f.t < 0.25) continue;
       const pk = TG.C && TG.C.pathK ? TG.C.pathK() : 1; // 11-18 베리 「꽃길 넓게」: 꽃 자국 폭 +20/40/60%
       const rr = (f.big ? 1.15 : 0.95) * pk;
-      if ((P.x - f.x) ** 2 + (P.z - f.z) ** 2 > rr * rr) continue;
+      if (TG.dm.ipow((P.x - f.x), 2) + TG.dm.ipow((P.z - f.z), 2) > rr * rr) continue;
       L.splice(i, 1); i--;
       FL.stepped++;
       const FX = TG.FX;
@@ -77,9 +77,9 @@
       const f = L[i];
       const k = Math.min(1, f.t / 0.3), e = TG.easeOutBack(k);
       const fade = Math.min(1, (f.life - f.t) / 1.0);
-      const s = (f.big ? 1.45 : 0.72) * (TG.C && TG.C.pathK ? TG.C.pathK() : 1) * e * fade * (1 + Math.sin(t * 3 + f.rot) * 0.05); // 꽃길 넓게: 그림도 넓게
-      dummy.position.set(f.x, f.big ? 0.08 + Math.sin(t * 4 + f.rot) * 0.03 : 0.06, f.z);
-      dummy.rotation.set(0, f.rot + Math.sin(t * 1.3 + f.rot) * 0.08, 0);
+      const s = (f.big ? 1.45 : 0.72) * (TG.C && TG.C.pathK ? TG.C.pathK() : 1) * e * fade * (1 + TG.dm.sin(t * 3 + f.rot) * 0.05); // 꽃길 넓게: 그림도 넓게
+      dummy.position.set(f.x, f.big ? 0.08 + TG.dm.sin(t * 4 + f.rot) * 0.03 : 0.06, f.z);
+      dummy.rotation.set(0, f.rot + TG.dm.sin(t * 1.3 + f.rot) * 0.08, 0);
       dummy.scale.set(s, 1, s);
       dummy.updateMatrix(); mesh.setMatrixAt(n++, dummy.matrix);
     }

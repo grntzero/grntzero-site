@@ -13,7 +13,7 @@
     if (PL.root) {
       [PL.root, PL.ring, PL.aim].concat(PL.chargeRings || []).forEach((o) => { if (o && o.parent) o.parent.remove(o); });
       if (PL.back34 && PL.back34.parent) PL.back34.parent.remove(PL.back34);
-      const drop = []; PL.model.traverse((o) => { if (o.userData.isOutline) drop.push(o); }); drop.forEach((o) => o.parent && o.parent.remove(o)); // 지난번 외곽선·실루엣 껍데기 걷어냄
+      const drop = []; PL.model.traverse((o) => { if (o.userData.isOutline || /_codeprop$/.test(o.name)) drop.push(o); }); drop.forEach((o) => o.parent && o.parent.remove(o)); // 지난번 외곽선·실루엣 껍데기 걷어냄 // 12-01: 코드 손 소품(포이·로키·킬라톤)도 걷어냄(같은 모델을 다시 고르면 새로 붙임 — 두 겹 X)
       if (PL.faceScr && PL.faceScr.material) PL.faceScr.material.dispose(); // MOSHEE 표정 재질(바꿀 때마다 새로 만듦)
       PL.bones = null; PL._ovl = null; PL.headP0 = null; PL.flashT = 0; PL.outlines = null; PL.mats = null; PL.mega = null; PL.back34 = null; PL.wand = null; PL.xray = null; PL.special = null; PL.faceScr = null;
     }
@@ -218,7 +218,7 @@
       if (!gd) PL.hp = Math.max(0, PL.hp - 1);
     }
     PL.inv = 1.5; PL.flash = 1; // 닿은 뒤 1.5초는 다시 안 닿음 (다시 일어나기가 없어져 1.2 → 1.5초)
-    const dx = PL.x - fx, dz = PL.z - fz, d = Math.hypot(dx, dz) || 1;
+    const dx = PL.x - fx, dz = PL.z - fz, d = TG.dm.hypot(dx, dz) || 1;
     PL.kx = (dx / d) * 9; PL.kz = (dz / d) * 9;
     PL.kick(-6);
     PL.lastHurt = 0;
@@ -274,9 +274,9 @@
   PL.sim = function (dt, input, simOn) {
     PL.px = PL.x; PL.pz = PL.z; PL.py = PL.y;
     const ax = input ? input.x : 0, az = input ? input.z : 0;
-    const mag = Math.min(1, Math.hypot(ax, az));
+    const mag = Math.min(1, TG.dm.hypot(ax, az));
     const cheering = PL.cheerT >= 0;
-    const maxs = PL.MAXSPD * PL.spdMul * (TG.AS ? TG.AS.spdMul() : 1) * PL.slow * (cheering ? 0.35 : 1) * (PL.resting ? 0 : 1) * (PL.special === 'arise' ? 0.2 : 1); // AS.spdMul = 쎄니 「퍼플팡팡」 뒤 잠깐 빨라짐(규칙 쪽)
+    const maxs = PL.MAXSPD * PL.spdMul * (TG.AS ? TG.AS.spdMul() : 1) * (TG.PET ? TG.PET.spdMul() : 1) * PL.slow * (cheering ? 0.35 : 1) * (PL.resting ? 0 : 1) * (PL.special === 'arise' ? 0.2 : 1); // AS.spdMul = 쎄니 「퍼플팡팡」 뒤 잠깐 빨라짐(규칙 쪽) · 11-30 PET.spdMul = 꼬마 쎌 펫 하트 1칸 「힘내!」 2초 +10%(규칙 — 기록 rec.pet)
     if (simOn && !PL.introFly) {
       const tx = ax * maxs, tz = az * maxs;
       PL.vx = TG.damp(PL.vx, tx, mag > 0.05 ? 16 : 20, dt);
@@ -286,7 +286,7 @@
       const p = { x: PL.x, z: PL.z }; TG.AR.push(p, 0.55); PL.x = p.x; PL.z = p.z;
       if (mag > 0.15 && PL.faceLock <= 0) {
         // 이동 방향으로 돌되, 위(화면 안쪽)로 갈 때도 얼굴이 조금 보이게 카메라 쪽으로 살짝 당김
-        let y = Math.atan2(ax, az);
+        let y = TG.dm.atan2(ax, az);
         if (Math.abs(y) > 2.0) y = Math.sign(y) * (2.0 + (Math.abs(y) - 2.0) * 0.55);
         PL.tyaw = y; PL.idleT = 0;
       } else if (mag <= 0.15 && PL.faceLock <= 0 && !PL.keepFace) {
@@ -295,7 +295,7 @@
       }
     } else if (!simOn) { PL.vx = TG.damp(PL.vx, 0, 10, dt); PL.vz = TG.damp(PL.vz, 0, 10, dt); }
     PL.faceLock -= dt;
-    PL.speed = Math.hypot(PL.vx, PL.vz);
+    PL.speed = TG.dm.hypot(PL.vx, PL.vz);
     PL.inv = Math.max(0, PL.inv - dt); PL.noHurt = Math.max(0, PL.noHurt - dt);
     PL.lastHurt = (PL.lastHurt || 0) + dt;
     if (cheering) { PL.cheerT += dt; if (PL.cheerT > 1.85) { PL.cheerT = -1; PL.cheerOut = true; } }
@@ -316,7 +316,7 @@
       }
     }
     // 회전: 방향 전환 빠르게
-    PL.yaw += TG.angDiff(PL.yaw, PL.tyaw) * (1 - Math.exp(-20 * dt));
+    PL.yaw += TG.angDiff(PL.yaw, PL.tyaw) * (1 - TG.dm.exp(-20 * dt));
   };
 
   // ── 11-17 2차: 소리 낼 때 몸동작 덧칠(그림만, 규칙 X). 세계 축 기준으로 뼈를 돌리고(rotW) 머리를 옮김 — mixer 가 매 프레임 회전을 다시 쓰고 머리 자리는 headP0 로 되돌리므로 쌓이지 않음 ──
@@ -335,10 +335,10 @@
   function cuPose(dt) {
     const c = PL.cuPose, B = PL.bones; PL.cuPoseK = 0; if (!c || !B) return;
     const t = c.t || 0, inK = Math.min(1, t / 0.18), outK = c.dur > 8 ? 1 : Math.min(1, Math.max(0, (c.dur - t) / 0.15)), k = inK * outK * (TG.G && (TG.G.cu || TG.G.uqPose) ? 1 : 0); PL.cuPoseK = k; if (k <= 0) return; // 11-25 유니크 연출(G.uqPose)도 같은 덧칠
-    const yaw = PL.yaw, fwd = poseF.set(Math.sin(yaw), 0, Math.cos(yaw)), right = poseR.set(Math.cos(yaw), 0, -Math.sin(yaw)), up = poseAx2.set(0, 1, 0);
+    const yaw = PL.yaw, fwd = poseF.set(TG.dm.sin(yaw), 0, TG.dm.cos(yaw)), right = poseR.set(TG.dm.cos(yaw), 0, -TG.dm.sin(yaw)), up = poseAx2.set(0, 1, 0);
     if (PL.__cuOps) { for (const [bn, ax, ang] of PL.__cuOps) rotW(B[bn], ax === 'r' ? right : ax === 'f' ? fwd : up, ang * k); return; } // 시험용 덮어쓰기(자세 맞추기)
     if (c.name === 'helmet') { // 오른손을 헬멧 위로(톡톡) — 자세값은 캡처로 맞춤(11-24 스크래치 pose.py: 위팔 right −1.6·fwd +0.5, 아래팔 right −2.3)
-      const tap = Math.abs(Math.sin(t * 14)) * 0.2;
+      const tap = Math.abs(TG.dm.sin(t * 14)) * 0.2;
       rotW(B.RightArm, right, -1.6 * k); rotW(B.RightArm, fwd, 0.5 * k); rotW(B.RightForeArm, right, -(2.3 - tap) * k);
       rotW(B.Head, right, 0.1 * k); rotW(B.Spine02, right, -0.06 * k);
     } else if (c.name === 'salute') { // 오른손 눈썹 옆(위팔 right −1.25·fwd +0.35, 아래팔 right −2.0) + 가슴 펴고 턱 살짝
@@ -346,29 +346,29 @@
       rotW(B.Spine02, right, -0.2 * k); rotW(B.Head, right, -0.12 * k);
       rotW(B.LeftArm, fwd, 0.12 * k); // 왼팔은 몸에 붙여 차렷
     } else if (c.name === 'thumb') { // 오른팔 앞으로 주먹 위(위팔 right −0.9·fwd −0.35, 아래팔 right −1.6) + 살짝 까딱
-      const bob = Math.sin(t * 9) * 0.08;
+      const bob = TG.dm.sin(t * 9) * 0.08;
       rotW(B.RightArm, right, (-0.9 + bob) * k); rotW(B.RightArm, fwd, -0.35 * k); rotW(B.RightForeArm, right, -1.6 * k);
       rotW(B.Spine02, right, -0.1 * k); rotW(B.Head, right, -0.08 * k);
     } else if (c.name === 'dj') { // 양팔 옆으로 번쩍(fwd 축 ±2.4 — 큐브 머리 옆으로 손이 보임) + 아래팔 번갈아 흔들 + 몸 좌우 스텝·고개 끄덕(약 126 BPM)
-      const sw = Math.sin(t * 6.6), bob = Math.abs(Math.sin(t * 6.6));
+      const sw = TG.dm.sin(t * 6.6), bob = Math.abs(TG.dm.sin(t * 6.6));
       rotW(B.RightArm, fwd, -2.05 * k); rotW(B.LeftArm, fwd, 2.05 * k); rotW(B.RightArm, right, -0.5 * k); rotW(B.LeftArm, right, -0.5 * k); // 똑바로 위(±2.4)면 큐브 뒤에 가려 손이 안 보임 → 비스듬히 위·앞으로 rotW(B.RightForeArm, right, -(0.4 + 0.3 * sw) * k); rotW(B.LeftForeArm, right, -(0.4 - 0.3 * sw) * k);
       rotW(B.Spine01, fwd, 0.14 * sw * k); rotW(B.Spine02, fwd, -0.06 * sw * k); rotW(B.Spine02, up, 0.18 * sw * k); // 몸통만 좌우 흔들·살짝 돌기(Hips 는 뿌리 뼈라 덧칠하면 몸 전체가 돌아가 보임 — 캡처로 확인, 안 씀)
       rotW(B.Head, right, (0.08 - 0.14 * bob) * k); rotW(B.Head, fwd, 0.1 * sw * k);
     } else if (c.name === 'starhand') { // 11-24 쎄니 「별 손짓」: 오른팔을 앞·위로 뻗어 손끝 톡톡(아래팔 작게 까딱) + 고개 살짝 갸웃 — 손끝 별은 game.js updateCloseup 이 뿌림
-      const tap = Math.sin(t * 13) * 0.18;
+      const tap = TG.dm.sin(t * 13) * 0.18;
       rotW(B.RightArm, right, -1.15 * k); rotW(B.RightArm, fwd, -0.25 * k); rotW(B.RightForeArm, right, -(1.1 + tap) * k);
       rotW(B.Head, fwd, 0.14 * k); rotW(B.Spine02, right, -0.08 * k);
     } else if (c.name === 'vee') { // 11-24 쎄니 「브이」: 오른손을 볼 옆으로(위팔 right −1.3·fwd −0.2, 아래팔 right −2.1 — 스크래치 pose.py 로 3벌 비교, fwd + 는 이 리그에서 손이 머리 뒤로 숨음) + 고개 갸웃·살짝 숙임(귀엽게)
-      const bob = Math.sin(t * 8) * 0.05;
+      const bob = TG.dm.sin(t * 8) * 0.05;
       rotW(B.RightArm, right, -1.3 * k); rotW(B.RightArm, fwd, -0.2 * k); rotW(B.RightForeArm, right, (-2.1 + bob) * k);
       rotW(B.Head, fwd, 0.22 * k); rotW(B.Head, right, 0.06 * k); rotW(B.Spine02, fwd, 0.06 * k);
     } else if (c.name === 'fist') { // 11-25 세포 유니크 「필승 모드!」: 주먹 불끈(오른팔 위로 쭉, 아래팔 접어 주먹) + 한 발 앞으로(몸 앞쏠림) + 턱 살짝 — 경례 X(허조교 것)
-      const pump = Math.abs(Math.sin(t * 7)) * 0.12;
+      const pump = Math.abs(TG.dm.sin(t * 7)) * 0.12;
       rotW(B.RightArm, right, (-2.5 + pump) * k); rotW(B.RightArm, fwd, -0.15 * k); rotW(B.RightForeArm, right, -0.9 * k);
       rotW(B.LeftArm, right, -0.35 * k); rotW(B.LeftArm, fwd, 0.25 * k); rotW(B.LeftForeArm, right, -1.0 * k);
       rotW(B.Spine01, right, 0.14 * k); rotW(B.Spine02, right, -0.22 * k); rotW(B.Head, right, -0.1 * k);
     } else if (c.name === 'cheerup') { // 11-26 세포 유니크 「세포키즈 출동!」 부름: 양팔 위로 쭉 들고 좌우로 흔들며(모여라~) + 고개 들기 + 발꿈치 들썩 — 그 뒤 춤은 기존 dj 자세
-      const wv = Math.sin(t * 9) * 0.3;
+      const wv = TG.dm.sin(t * 9) * 0.3;
       rotW(B.RightArm, right, -2.7 * k); rotW(B.RightArm, fwd, (-0.35 + wv) * k); rotW(B.RightForeArm, right, -0.3 * k);
       rotW(B.LeftArm, right, -2.7 * k); rotW(B.LeftArm, fwd, (0.35 + wv) * k); rotW(B.LeftForeArm, right, -0.3 * k);
       rotW(B.Spine02, fwd, wv * 0.25 * k); rotW(B.Head, right, -0.3 * k); rotW(B.Head, fwd, wv * 0.2 * k);
@@ -377,7 +377,7 @@
       rotW(B.LeftArm, right, -2.2 * k); rotW(B.LeftArm, fwd, -0.3 * k);
       rotW(B.Head, right, -0.7 * k); rotW(B.Spine01, right, 0.2 * k); rotW(B.Spine02, right, -0.15 * k);
     } else if (c.name === 'shake') { // 11-24 베리 「마라카스 샤카샤카」: 오른팔(막대 쥔 손)을 앞으로 들고 좌우로 빠르게 흔듦(두 번 묶음) + 왼팔도 같이 + 어깨 들썩
-      const sh = Math.sin(t * 22) * 0.28, grp = (Math.sin(t * 5.5) > 0 ? 1 : 0.35);
+      const sh = TG.dm.sin(t * 22) * 0.28, grp = (TG.dm.sin(t * 5.5) > 0 ? 1 : 0.35);
       rotW(B.RightArm, right, -0.75 * k); rotW(B.RightArm, fwd, (-0.2 + sh * grp) * k); rotW(B.RightForeArm, right, -1.5 * k); rotW(B.RightForeArm, fwd, sh * grp * 0.6 * k);
       rotW(B.LeftArm, right, -0.55 * k); rotW(B.LeftArm, fwd, (0.25 - sh * grp * 0.5) * k); rotW(B.LeftForeArm, right, -1.2 * k);
       rotW(B.Spine02, up, sh * 0.12 * grp * k); rotW(B.Head, fwd, -sh * 0.08 * grp * k); rotW(B.Head, right, 0.05 * k);
@@ -391,7 +391,7 @@
     const r = PL.recoil; PL.shotPoseK = 0;
     if (!(r >= 0)) return;
     const id = PL.hero.id, yaw = PL.yaw;
-    const fwd = poseF.set(Math.sin(yaw), 0, Math.cos(yaw)), right = poseR.set(Math.cos(yaw), 0, -Math.sin(yaw)); // right 축 + 회전 = 앞으로 숙임, − = 뒤로 젖힘 / 내린 팔은 − 로 앞으로 들림
+    const fwd = poseF.set(TG.dm.sin(yaw), 0, TG.dm.cos(yaw)), right = poseR.set(TG.dm.cos(yaw), 0, -TG.dm.sin(yaw)); // right 축 + 회전 = 앞으로 숙임, − = 뒤로 젖힘 / 내린 팔은 − 로 앞으로 들림
     if (id === 'gunner') {
       const wind = r < 0.06 ? r / 0.06 : 0;                                                            // 젖힘
       const hit = r < 0.06 ? 0 : r < 0.14 ? (r - 0.06) / 0.08 : r < 0.36 ? 1 - (r - 0.14) / 0.22 : 0; // 내지름 → 천천히 제자리
@@ -401,7 +401,7 @@
       rotW(B.Spine02, right, -0.2 * wind - 0.15 * hit);  // 가슴 펴기
       rotW(B.RightArm, right, -2.2 * k); rotW(B.RightForeArm, right, -1.8 * k); rotW(B.RightArm, fwd, 0.6 * k); // 오른손 → 입 앞(호각)
       rotW(B.LeftArm, right, -2.2 * k); rotW(B.LeftArm, fwd, -0.3 * k);                                   // 왼팔 → 앞으로 쭉(「올려놔!」)
-    } else if (id === 'sefo') { // 11-18 대표: 확성기로 소리 지르는 느낌 — 오른손(확성기)을 입 앞으로 올려 앞으로 내밀고, 고개를 살짝 젖힘·몸은 앞으로 쏠림. 0.07초에 올리고 0.3초까지 들고 0.45초에 제자리
+    } else if (id === 'sefo' || PL.hero.shotPose === 'mega') { // 12-01 로키(shotPose 'mega')도 같은 자세 — 오른손 마이크를 입 앞으로. 11-18 대표: 확성기로 소리 지르는 느낌 — 오른손(확성기)을 입 앞으로 올려 앞으로 내밀고, 고개를 살짝 젖힘·몸은 앞으로 쏠림. 0.07초에 올리고 0.3초까지 들고 0.45초에 제자리
       const up = r < 0.07 ? r / 0.07 : r < 0.3 ? 1 : r < 0.45 ? 1 - (r - 0.3) / 0.15 : 0, push = r < 0.07 ? 0 : r < 0.16 ? (r - 0.07) / 0.09 : r < 0.36 ? 1 - (r - 0.16) / 0.2 : 0;
       PL.shotPoseK = up;
       const MP = PL.__pose || MEGA_POSE; // [위팔 올림, 팔꿈치, 안쪽] — 시험용 덮어쓰기(__pose) 없으면 기본값
@@ -467,7 +467,7 @@
     if (PL.hero.pose) for (const k in PL.hero.pose) { const b = B[k]; if (b) { const e = PL.hero.pose[k]; b.rotateX(e[0]); b.rotateY(e[1]); b.rotateZ(e[2]); } } // 11-16 밤: 뼈 회전 덧칠(베리 편 손 → 쥐는 손처럼, heroes.js pose) — 동작 위에 매 프레임 더함(mixer 가 매 프레임 다시 쓰므로 쌓이지 않음)
     // 11-17 모쉬 「픽셀 빔!」: 빔이 도는 동안 머리(큐브)도 같은 각도로 돎 — 세계 위 축 기준, mixer 가 매 프레임 다시 쓰므로 쌓이지 않음(한 몸)
     { const bm = TG.WV && TG.WV.beam; PL.headSpin = 0;
-      if (bm && bm.on && B.Head) { const ang = TG.WV.beamAngle() - bm.dir; PL.headSpin = ang; B.Head.parent.updateWorldMatrix(true, false); B.Head.parent.getWorldQuaternion(spinQ); spinAx.set(0, 1, 0).applyQuaternion(spinQ.invert()).normalize(); B.Head.quaternion.premultiply(spinQ.setFromAxisAngle(spinAx, ang)); } }
+      if (bm && bm.on && B.Head && !(PL.hero.bigFx && PL.hero.bigFx.spin === 'body')) { /* 12-01 포이 「볼륨 바늘 휙!」은 머리 대신 몸이 돎(game.js bigBeam → PL.spin) */ const ang = TG.WV.beamAngle() - bm.dir; PL.headSpin = ang; B.Head.parent.updateWorldMatrix(true, false); B.Head.parent.getWorldQuaternion(spinQ); spinAx.set(0, 1, 0).applyQuaternion(spinQ.invert()).normalize(); B.Head.quaternion.premultiply(spinQ.setFromAxisAngle(spinAx, ang)); } }
     shotPose(dt); // 11-17 2차: 소리 낼 때 주인공별 몸동작 덧칠(허조교 호각 고함·모쉬 머리 내밀기) — 세계 축 기준 뼈 회전·이동, mixer 가 매 프레임 다시 쓰므로 쌓이지 않음
     cuPose(dt);   // 11-24 던전 끝 확대 동작 덧칠(허조교 헬멧·경례·엄지 척 / 모쉬 DJ 포즈) — game.js 가 PL.cuPose 를 켬, 같은 방식(쌓이지 않음)
 
@@ -477,11 +477,11 @@
 
     // 통통 걸음: run 주기와 맞춘 위아래 튐 + 좌우 기울기 (+ 발소리)
     const runPh = (PL.act.run.time / PL.clips.run.duration) * Math.PI * 2;
-    const bob = Math.abs(Math.sin(runPh)) * 0.16 * f;
-    if (f > 0.3 && Math.abs(Math.sin(runPh)) < 0.12 && !PL._stepped) { PL.kick(-1.6 * f); PL._stepped = true; if (!PL.airborne && PL.root.visible) TG.A.syn('step'); }
-    if (Math.abs(Math.sin(runPh)) > 0.5) PL._stepped = false;
+    const bob = Math.abs(TG.dm.sin(runPh)) * 0.16 * f;
+    if (f > 0.3 && Math.abs(TG.dm.sin(runPh)) < 0.12 && !PL._stepped) { PL.kick(-1.6 * f); PL._stepped = true; if (!PL.airborne && PL.root.visible) TG.A.syn('step'); }
+    if (Math.abs(TG.dm.sin(runPh)) > 0.5) PL._stepped = false;
     // 숨쉬기 (대기)
-    const breathe = (1 - f) * Math.sin(t * (Math.PI * 2 / 1.2)) * 0.03;
+    const breathe = (1 - f) * TG.dm.sin(t * (Math.PI * 2 / 1.2)) * 0.03;
 
     // 반동
     let recoilLean = 0;
@@ -494,7 +494,7 @@
       else { PL.recoil = -1; PL._lunged = false; }
     }
     PL.lean = TG.damp(PL.lean, f * 0.1 + recoilLean, 22, dt);
-    PL.side = TG.damp(PL.side, TG.clamp(-turnRate * 0.35, -0.3, 0.3) + Math.sin(runPh) * 0.14 * f, 14, dt);
+    PL.side = TG.damp(PL.side, TG.clamp(-turnRate * 0.35, -0.3, 0.3) + TG.dm.sin(runPh) * 0.14 * f, 14, dt);
 
     // 쉬기(앉아서 숨 고르기)
     const restDrop = PL.resting ? Math.min(1, PL.restT / 0.4) : 0;
@@ -514,15 +514,15 @@
       PL.root.updateMatrixWorld(true);
       B.RightHand.getWorldPosition(megaV); PL.body.worldToLocal(megaV);
       const up = TG.clamp((megaV.y - 1.3) / 1.0, 0, 1);
-      const fire = PL.recoil >= 0 ? Math.sin(Math.min(1, PL.recoil / 0.36) * Math.PI) : 0;
+      const fire = PL.recoil >= 0 ? TG.dm.sin(Math.min(1, PL.recoil / 0.36) * Math.PI) : 0;
       PL.mega.position.set(megaV.x - 0.04 - up * 0.1, megaV.y + 0.1 - up * 0.12, megaV.z + 0.12);
-      PL.mega.rotation.set(-(0.38 + up * 0.12 + fire * 0.3) + Math.sin(t * 9) * 0.05 * f, -0.32 - up * 0.75, 0);
+      PL.mega.rotation.set(-(0.38 + up * 0.12 + fire * 0.3) + TG.dm.sin(t * 9) * 0.05 * f, -0.32 - up * 0.75, 0);
       PL.mega.scale.setScalar(1 + fire * 0.28);
     }
 
     // 딸기 막대(베리)·호루라기(허조교)·붐박스(MOSHEE): 뼈에 붙어 몸을 따라감. 소리 낼 때 톡 커졌다 돌아옴
     if (PL.wand) {
-      const fire = PL.recoil >= 0 ? Math.sin(Math.min(1, PL.recoil / 0.36) * Math.PI) : 0;
+      const fire = PL.recoil >= 0 ? TG.dm.sin(Math.min(1, PL.recoil / 0.36) * Math.PI) : 0;
       PL.wand.scale.copy(PL.wandS0).multiplyScalar(1 + fire * (PL.hero.prop === 'boombox' ? 0.15 : PL.hero.prop === 'megaglb' ? 0.35 : 0.25)); // 11-18 세포 확성기는 소리 낼 때 조금 더 커짐
     }
     faceUpdate(dt); // MOSHEE 큐브 표정 (다른 주인공은 아무 일 없음)
@@ -536,7 +536,7 @@
         megaM.compose(PL.wand.position, PL.wandQ0, PL.wand.scale).premultiply(PL.wand.parent.matrixWorld); // 자연(손 따라가는) 세계 행렬
         megaM.decompose(megaP, megaQ, megaSc);                                                                 // 자리·배율은 자연 그대로(회전만 바꿈)
         const tilt = MEGA_OFF.tilt + 0.1 * (PL.megaPush || 0);
-        megaF.set(Math.sin(PL.yaw) * Math.cos(tilt), Math.sin(tilt), Math.cos(PL.yaw) * Math.cos(tilt));      // 나팔 방향(세계)
+        megaF.set(TG.dm.sin(PL.yaw) * TG.dm.cos(tilt), TG.dm.sin(tilt), TG.dm.cos(PL.yaw) * TG.dm.cos(tilt));      // 나팔 방향(세계)
         megaU.set(0, 1, 0).addScaledVector(megaF, -megaF.y).normalize();                                          // 위(나팔 축에 수직)
         megaX.copy(megaF).negate(); megaZ.crossVectors(megaX, megaU);                                              // 로컬 X = −나팔 방향(입구가 −X), Z = X × Y
         megaM2.makeBasis(megaX, megaU, megaZ); megaQ2.setFromRotationMatrix(megaM2);
@@ -557,7 +557,7 @@
     PL.flash = Math.max(0, PL.flash - dt * 10);
     PL.glow = Math.max(0, (PL.glow || 0) - dt * 3);
     PL.fxU.value.x = PL.flash; PL.fxU.value.y = Math.min(1, PL.glow * 1.5);
-    const low = PL.inv > 0 && PL.inv < 1.1 && Math.sin(PL.inv * 30) > 0.1;
+    const low = PL.inv > 0 && PL.inv < 1.1 && TG.dm.sin(PL.inv * 30) > 0.1;
     if (low !== PL._low) {
       PL._low = low;
       PL.mats.forEach((m) => (m.opacity = low ? 0.4 : 1));
@@ -565,7 +565,7 @@
       if (PL.back34) PL.back34.material.opacity = low ? 0.4 : 1;
     }
     const play = TG.G && (TG.G.phase === 'floor' || TG.G.phase === 'boss');
-    PL.ringMat.opacity = play && PL.noHurt > 0 && PL.inv <= 0 && Math.sin(t * 16) > 0.2 ? 0.5 : 0.95;
+    PL.ringMat.opacity = play && PL.noHurt > 0 && PL.inv <= 0 && TG.dm.sin(t * 16) > 0.2 ? 0.5 : 0.95;
 
     // 발밑 링
     PL.ring.position.set(PL.rx, 0.04, PL.rz);
@@ -580,7 +580,7 @@
       const on = PL.charging && lv > i;
       m.visible = PL.chargeVis > 0.02 && (on || m.material.opacity > 0.02);
       m.material.opacity = TG.damp(m.material.opacity, on ? 0.9 : 0, 16, dt);
-      const pulse = 1 + Math.sin(t * 9 - i * 1.2) * 0.06 + (on ? 0 : -0.2);
+      const pulse = 1 + TG.dm.sin(t * 9 - i * 1.2) * 0.06 + (on ? 0 : -0.2);
       m.scale.setScalar(pulse * (0.8 + 0.2 * PL.chargeVis));
       m.position.set(PL.rx, 0.12 + i * 0.03, PL.rz);
     });
@@ -602,6 +602,10 @@
     if (PL.hero.propNode) { // 베리 딸기 막대·세포 확성기(v0)·쎄니 소리굽쇠·MOSHEE 붐박스(RightHand 자식)·허조교 호루라기(Spine 자식)는 GLB 안 노드 (tools/build_hero.py) — 찾아서 소리 낼 때 톡 커지게만
       PL.model.traverse((o) => { if (o.name === PL.hero.propNode) PL.wand = o; });
       if (PL.wand) { PL.wandS0 = PL.wand.scale.clone(); if (PL.hero.propScale) { PL.wandS0.multiplyScalar(PL.hero.propScale); PL.wand.scale.copy(PL.wandS0); } } // 11-18 propScale: 세포 확성기 1.55배(GLB 확성기가 몸 대비 작아 들고 있는 느낌이 안 났음)
+    }
+    if (!PL.wand && PL.hero.codeProp && TG.RES && TG.RES.makeProp) { // 12-01 3인주인공: 포이 다이얼·로키 마이크·킬라톤 LP — 3D 에 없어 던전 주인 때와 같은 코드 도형을 손 뼈에(소리 낼 때 톡 커짐은 위 wand 와 같이)
+      const pg = TG.RES.makeProp(PL.hero.codeProp, PL.model, PL.HEIGHT);
+      if (pg) { PL.wand = pg; PL.wandS0 = pg.scale.clone(); pg.traverse((o) => { if (o.isMesh && !o.userData.isOutline) o.renderOrder = 9; }); }
     }
     if (B.RightHand && PL.hero.prop === 'mega') { // 몸통에 달고 매 프레임 손 위치로 옮김 → 늘 앞을 향해 위에서도 원뿔로 보임 (단위: 월드)
       const g = new T.Group();
@@ -683,8 +687,8 @@
     const e = TG.easeOutBack(k);
     ['LeftUpLeg', 'RightUpLeg'].forEach((n, i) => { const b = B[n]; if (b) { b.rotation.x -= 1.45 * e; b.rotation.z += (i ? -0.25 : 0.25) * e; } });
     ['LeftLeg', 'RightLeg'].forEach((n) => { const b = B[n]; if (b) b.rotation.x += 1.6 * e; });
-    if (B.Spine) B.Spine.rotation.x += 0.15 * e + Math.sin(t * 3) * 0.04;
-    if (B.Head) B.Head.rotation.x += Math.sin(t * 3) * 0.06;
+    if (B.Spine) B.Spine.rotation.x += 0.15 * e + TG.dm.sin(t * 3) * 0.04;
+    if (B.Head) B.Head.rotation.x += TG.dm.sin(t * 3) * 0.06;
     PL.root.position.y = -0.62 * e;
   }
 

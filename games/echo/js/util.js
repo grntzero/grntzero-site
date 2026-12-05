@@ -42,7 +42,7 @@
   TG.fra = (a, b) => a + (b - a) * TG.fr();
   TG.clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
   TG.lerp = (a, b, t) => a + (b - a) * t;
-  TG.damp = (a, b, k, dt) => a + (b - a) * (1 - Math.exp(-k * dt));
+  TG.damp = (a, b, k, dt) => a + (b - a) * (1 - TG.dm.exp(-k * dt));
   TG.smooth = (a, b, x) => { const t = TG.clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
   TG.easeOutBack = (t) => { const c1 = 1.70158, c3 = c1 + 1; return 1 + c3 * Math.pow(t - 1, 3) + c1 * Math.pow(t - 1, 2); };
   TG.easeOutElastic = (t) => (t <= 0 ? 0 : t >= 1 ? 1 : Math.pow(2, -10 * t) * Math.sin((t * 10 - 0.75) * ((2 * Math.PI) / 3)) + 1);
