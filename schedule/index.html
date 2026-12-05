@@ -2,6 +2,7 @@
 <html lang="ko">
 <head>
 <script>/* 카카오톡 인앱 브라우저 → 외부 브라우저로 열기 */(function(){var u=navigator.userAgent||"";if(!/KAKAOTALK/.test(u)||/scrap|bot/i.test(u))return;var go=function(){location.href="kakaotalk://web/openExternal?url="+encodeURIComponent(location.href)};try{if(!sessionStorage.getItem("gz_ext")){sessionStorage.setItem("gz_ext","1");go();}}catch(e){go()}document.addEventListener("DOMContentLoaded",function(){var b=document.createElement("div");b.style.cssText="position:fixed;left:0;right:0;bottom:0;z-index:9999;background:#C6A35C;color:#0D0A06;font:600 14px/1.4 -apple-system,sans-serif;padding:12px 16px calc(12px + env(safe-area-inset-bottom,0px));display:flex;gap:10px;align-items:center;justify-content:space-between";b.innerHTML='<span>카카오톡 안에서는 일부 기능이 안 될 수 있어요</span><a style="flex:none;background:#0D0A06;color:#fff;padding:8px 12px;border-radius:4px;text-decoration:none" href="#">브라우저로 열기</a>';b.querySelector("a").addEventListener("click",function(e){e.preventDefault();go()});document.body.appendChild(b)})})();</script>
+<script>/* API보호 단계2: 루트 도메인으로 열리면 Access 뒤 전용 호스트로 이동(상대 /api 가 루트에선 404) */(function(){var h=location.hostname;if(h==="grntzero.com"||h==="www.grntzero.com"){location.replace("https://schedule.grntzero.com/"+location.search+location.hash)}})();</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow">
@@ -180,7 +181,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;paddin
   <div class="gzbot sm"><img src="/img/assistant/grunt_hi.webp" alt="" width="64" height="64" loading="lazy"><div class="bub"><span class="nm">비서 그런트</span>어서 오세요! 그런트제로 <b>비서 그런트</b>예요.</div></div>
   <h1>GRUNT ZERO</h1>
   <div class="pg">아티스트 스케줄</div>
-  <p>담당자에게 받은 접속 코드를 입력하세요.</p>
+  <p>로그인이 풀렸으면 이 화면을 새로고침해 주세요.<br>그래도 안 되면 담당자에게 받은 접속 코드를 입력하세요.</p>
   <form id="pinForm" autocomplete="off">
     <input id="pinIn" inputmode="text" autocapitalize="characters" spellcheck="false" maxlength="20" placeholder="CODE">
     <button class="go" type="submit">들어가기</button>
@@ -265,24 +266,40 @@ function demoData(){
 
 /* ── 데이터 불러오기 ── */
 var loading=false;
+var NEW_API="/api/events";
+function legacyLoad(pin){   /* 옛 경로(PIN) — 새 경로 실패 시 폴백, 단계 3(24시간 뒤)에 삭제 */
+  return fetch(API+(API.indexOf("?")<0?"?":"&")+"pin="+encodeURIComponent(pin)+"&t="+Date.now(),{cache:"no-store"}).then(function(r){return r.json()});
+}
+function applyData(j,note){
+  state.events=j.events||[]; state.updated=j.updated||new Date().toISOString();
+  LS.set("gz_cache",JSON.stringify(j)); render(); if(note) $("upd").textContent=note;
+}
+function failShow(msg){
+  var c=LS.get("gz_cache");
+  if(c&&!state.events.length){try{var j=JSON.parse(c);state.events=j.events||[];state.updated=j.updated}catch(e){}}
+  if(state.events.length){ render(); $("upd").textContent=msg+" — 마지막으로 받은 일정 표시 중"; }
+  else { showPin(msg==="로그인이 풀렸어요 — 새로고침"?msg:""); }
+}
 function load(manual){
   if(DEMO){ state.events=demoData(); state.updated=new Date().toISOString(); render(); return; }
-  var pin = LS.get("gz_pin"); if(!pin){ showPin(); return; }
   if(loading) return; loading=true;
   $("upd").innerHTML='<span class="spin"></span> 불러오는 중';
-  fetch(API+(API.indexOf("?")<0?"?":"&")+"pin="+encodeURIComponent(pin)+"&t="+Date.now(),{cache:"no-store"})
-    .then(function(r){return r.json()})
-    .then(function(j){
-      loading=false;
-      if(!j||!j.ok){ if(j&&j.error==="pin"){ LS.del("gz_pin"); showPin("코드가 맞지 않거나 변경되었습니다."); return; } throw 0; }
-      state.events=j.events||[]; state.updated=j.updated||new Date().toISOString();
-      LS.set("gz_cache",JSON.stringify(j)); render();
+  /* ① 새 경로: 같은 호스트 /api/events (Access 로그인 + Worker) */
+  fetch(NEW_API+"?t="+Date.now(),{cache:"no-store",credentials:"same-origin"})
+    .then(function(r){ var st=r.headers.get("x-stale")==="1"; return r.json().then(function(j){return {j:j,stale:st,status:r.status}}); })
+    .then(function(o){
+      if(!o.j||o.j.ok!==true) throw 0;
+      loading=false; applyData(o.j, o.stale?"일정이 잠깐 늦을 수 있어요":""); 
     })
     .catch(function(){
-      loading=false;
-      var c=LS.get("gz_cache");
-      if(c&&!state.events.length){try{var j=JSON.parse(c);state.events=j.events||[];state.updated=j.updated}catch(e){}}
-      render(); $("upd").textContent="연결 실패 — 마지막으로 받은 일정 표시 중";
+      /* ② 폴백: 옛 PIN 경로(PIN이 저장돼 있을 때만) */
+      var pin=LS.get("gz_pin");
+      if(!pin){ loading=false; failShow("로그인이 풀렸어요 — 새로고침"); return; }
+      legacyLoad(pin).then(function(j){
+        loading=false;
+        if(!j||!j.ok){ if(j&&(j.error==="pin"||j.error==="key")){ LS.del("gz_pin"); failShow("로그인이 풀렸어요 — 새로고침"); return; } throw 0; }
+        applyData(j);
+      }).catch(function(){ loading=false; failShow("연결 실패"); });
     });
 }
 
@@ -294,7 +311,7 @@ $("pinForm").addEventListener("submit",function(e){
   e.preventDefault(); var v=$("pinIn").value.trim().toUpperCase(); if(!v) return;
   LS.set("gz_pin",v); $("pinView").classList.add("hide"); $("pinErr").textContent=""; load(true);
 });
-$("lockBtn").addEventListener("click",function(){ LS.del("gz_pin"); LS.del("gz_cache"); state.events=[]; showPin(); });
+$("lockBtn").addEventListener("click",function(){ LS.del("gz_pin"); LS.del("gz_cache"); state.events=[]; location.reload(); });
 
 /* ── 필터 ── */
 function visible(){
@@ -465,7 +482,7 @@ document.addEventListener("visibilitychange",function(){ if(document.visibilityS
 /* 시작 */
 if(!DEMO){
   var c=LS.get("gz_cache");
-  if(c && LS.get("gz_pin")){ try{var j=JSON.parse(c);state.events=j.events||[];state.updated=j.updated;render()}catch(e){} }
+  if(c){ try{var j=JSON.parse(c);state.events=j.events||[];state.updated=j.updated;render()}catch(e){} }
 }
 load(true);
 })();
