@@ -1,5 +1,6 @@
 <meta charset="utf-8">
 <script>/* 카카오톡 인앱 브라우저 → 외부 브라우저로 열기 */(function(){var u=navigator.userAgent||"";if(!/KAKAOTALK/.test(u)||/scrap|bot/i.test(u))return;var go=function(){location.href="kakaotalk://web/openExternal?url="+encodeURIComponent(location.href)};try{if(!sessionStorage.getItem("gz_ext")){sessionStorage.setItem("gz_ext","1");go();}}catch(e){go()}document.addEventListener("DOMContentLoaded",function(){var b=document.createElement("div");b.style.cssText="position:fixed;left:0;right:0;bottom:0;z-index:9999;background:#C6A35C;color:#0D0A06;font:600 14px/1.4 -apple-system,sans-serif;padding:12px 16px calc(12px + env(safe-area-inset-bottom,0px));display:flex;gap:10px;align-items:center;justify-content:space-between";b.innerHTML='<span>카카오톡 안에서는 일부 기능이 안 될 수 있어요</span><a style="flex:none;background:#0D0A06;color:#fff;padding:8px 12px;border-radius:4px;text-decoration:none" href="#">브라우저로 열기</a>';b.querySelector("a").addEventListener("click",function(e){e.preventDefault();go()});document.body.appendChild(b)})})();</script>
+<script>/* API보호 단계2: 루트 도메인으로 열리면 Access 뒤 전용 호스트로 이동(상대 /api 가 루트에선 404) */(function(){var h=location.hostname;if(h==="grntzero.com"||h==="www.grntzero.com"){location.replace("https://my.grntzero.com/"+location.search+location.hash)}})();</script>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
 <link rel="icon" href="https://grntzero.com/img/favicon.png" type="image/png">
@@ -196,20 +197,27 @@ var API="https://script.google.com/macros/s/AKfycbzUEBENpPasrvIEqnTXorSKmLlAdInX
   function open_(){$("ck").classList.add("hide");$("pinView").classList.add("hide");$("app").classList.remove("hide")}
   function ask(msg){$("ck").classList.add("hide");$("app").classList.add("hide");$("pinView").classList.remove("hide");
     $("pinErr").textContent=msg||"";$("pinGo").disabled=false;setTimeout(function(){$("pinIn").focus()},50)}
-  function check(v,fromForm){
+  function legacy(v,fromForm){   /* 옛 PIN 경로 — 새 경로 실패 시 폴백, 단계 3에 삭제 */
     fetch(API+"?pin="+encodeURIComponent(v)+"&t="+Date.now(),{cache:"no-store"})
       .then(function(r){return r.json()})
       .then(function(j){
         if(j&&j.ok){set(v);open_();}
-        else{del();ask(fromForm?"코드가 맞지 않습니다.":(j&&j.error==="pin"?"코드가 변경되었습니다. 새 코드를 입력하세요.":""));}
+        else{del();ask(fromForm?"코드가 맞지 않습니다.":(j&&(j.error==="pin"||j.error==="key")?"코드가 변경되었습니다. 새로고침하거나 새 코드를 입력하세요.":""));}
       })
       .catch(function(){ask("연결이 원활하지 않습니다. 잠시 후 다시 시도해 주세요.")});
+  }
+  function check(v,fromForm){
+    /* ① 새 경로: 같은 호스트 /api/ping (Access 로그인 증명을 Worker가 검증) */
+    fetch("/api/ping?t="+Date.now(),{cache:"no-store",credentials:"same-origin"})
+      .then(function(r){return r.json()})
+      .then(function(j){ if(j&&j.ok===true) open_(); else throw 0; })
+      .catch(function(){ if(v) legacy(v,fromForm); else ask("로그인이 풀렸으면 새로고침해 주세요. 그래도 안 되면 접속 코드를 입력하세요."); });
   }
   $("pinForm").addEventListener("submit",function(e){
     e.preventDefault();var v=$("pinIn").value.trim().toUpperCase();if(!v)return;
     $("pinGo").disabled=true;$("pinErr").textContent="확인 중…";check(v,true);
   });
-  var v=get(); if(v) check(v,false); else ask();
+  check(get(),false);
 })();
 </script>
 <script>
