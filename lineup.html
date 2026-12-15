@@ -346,6 +346,38 @@ a:focus-visible,button:focus-visible{outline:2px solid var(--gold2);outline-offs
 .rt-pr{font-size:15px;font-weight:800;color:var(--tr-accent);font-variant-numeric:tabular-nums}
 .rt-pr.ask{color:var(--tr-mute);font-weight:600}
 .rt-card small{font-size:12px;color:var(--tr-blue);font-weight:600}
+
+/* 렌탈 SOUND SYSTEM 표 (2026-12-15 음향 개편) */
+.rt-card small.rt-sub{color:var(--tr-mute);font-weight:500;line-height:1.45}
+.rt-bdg{display:inline-block;margin-left:6px;font-size:11px;font-weight:800;padding:1px 7px;border-radius:999px;background:#C0392B;color:#fff;vertical-align:middle}
+.rt-label2{margin-top:22px}
+.rt-tblwrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
+.rt-tbl{width:100%;border-collapse:collapse;border:1px solid var(--tr-line);background:var(--tr-card);font-size:14px}
+.rt-tbl th{text-align:left;font-size:12.5px;font-weight:700;color:var(--tr-accent);padding:10px 12px;border-bottom:1px solid var(--tr-line);white-space:nowrap}
+.rt-tbl th.r{text-align:right}
+.rt-tbl td{padding:11px 12px;border-bottom:1px solid var(--tr-line);color:var(--tr-ink2);vertical-align:middle;line-height:1.45}
+.rt-tbl tr:last-child td{border-bottom:0}
+.rt-tbl td b{color:var(--tr-ink);font-size:15px}
+.rt-tbl small{display:block;font-size:12.5px;color:var(--tr-mute)}
+.rt-tbl td.io{white-space:nowrap;font-weight:700;color:var(--tr-ink)}
+.rt-tbl td.won{text-align:right;font-weight:800;font-size:16px;color:var(--tr-accent);white-space:nowrap;font-variant-numeric:tabular-nums}
+.rt-tbl td.won small{font-weight:600}
+.rt-tbl td.won.rt-ask{color:var(--tr-mute);font-weight:700;font-size:14px}
+.rt-foot{margin:12px 0 0;font-size:13.5px;color:var(--tr-mute);line-height:1.7}
+.rt-foot b{color:var(--tr-ink)}
+.rt-group,.rt-tblwrap{min-width:0;max-width:100%}
+@media(max-width:620px){
+ .rt-tbl,.rt-tbl tbody,.rt-tbl tr,.rt-tbl td{display:block;width:100%}
+ .rt-tbl tr:first-child{display:none}
+ .rt-tbl tr{border-bottom:1px solid var(--tr-line);padding:10px 12px}
+ .rt-tbl tr:last-child{border-bottom:0}
+ .rt-tbl td{border:0!important;padding:2px 0}
+ .rt-tbl td.io{display:inline-block;width:auto;margin-right:14px;vertical-align:top}
+ .rt-tbl td.io::before{content:attr(data-l) " ";color:var(--tr-mute);font-weight:500;font-size:12.5px}
+ .rt-tbl td.io small{display:inline;margin-left:4px}
+ .rt-tbl td.won{text-align:left;margin-top:4px}
+ .rt-tbl td.won small{display:inline;margin-left:6px}
+}
 .tr-foot{margin-top:clamp(28px,4vw,40px)}
 .tr-dl{display:flex;align-items:center;justify-content:space-between;gap:16px;text-decoration:none;border:2px solid var(--tr-accent);border-radius:var(--tr-rad);padding:20px 24px;background:var(--tr-dlbg)}
 .tr-dl b{display:block;font-size:18px;color:var(--tr-accent)}
@@ -861,15 +893,15 @@ a:focus-visible,button:focus-visible{outline:2px solid var(--gold2);outline-offs
     </div>
     <div class="rt-head">
       <h3 class="rt-title">렌탈 서비스</h3>
-      <p class="rt-note">디제잉 장비 · DJ 테이블 · 음향을 함께 준비해 드립니다.<br><b>음향 및 DJ 테이블 렌탈 시 스태프비 100,000~200,000원이 추가</b>됩니다.</p>
+      <p class="rt-note">디제잉 장비 · DJ 테이블 · 음향을 함께 준비해 드립니다.<br><b>음향 렌탈 시 스태프비(설치·운영) 100,000~400,000원, DJ 테이블 렌탈 시 100,000~200,000원이 추가</b>됩니다. 음향 구성별 금액은 아래 SOUND SYSTEM 안내를 참고해 주세요.</p>
     </div>
       <div class="rt-group"><p class="rt-label">DJ SET</p><div class="rt-grid"><figure class="rt-card"><div class="rt-img"><img src="img/rental/cdj3000.webp" alt="CDJ-3000 2DECK / DJM A-9" loading="lazy"></div><figcaption><span class="rt-nm">CDJ-3000 2DECK / DJM A-9</span><span class="rt-pr">₩550,000</span></figcaption></figure><figure class="rt-card"><div class="rt-img"><img src="img/rental/cdj2000.webp" alt="CDJ-2000 NXS2 / DJM 900 NXS2" loading="lazy"></div><figcaption><span class="rt-nm">CDJ-2000 NXS2 / DJM 900 NXS2</span><span class="rt-pr">₩400,000</span></figcaption></figure></div></div>
       <div class="rt-group"><p class="rt-label">ALL IN ONE</p><div class="rt-grid"><figure class="rt-card"><div class="rt-img"><img src="img/rental/xdjxz.webp" alt="XDJ-XZ" loading="lazy"></div><figcaption><span class="rt-nm">XDJ-XZ</span><span class="rt-pr">₩250,000</span></figcaption></figure><figure class="rt-card"><div class="rt-img"><img src="img/rental/xdjrx3.webp" alt="XDJ-RX3" loading="lazy"></div><figcaption><span class="rt-nm">XDJ-RX3</span><span class="rt-pr">₩200,000</span></figcaption></figure></div></div>
       <div class="rt-group"><p class="rt-label">DJ TABLE / CASE</p><div class="rt-grid"><figure class="rt-card"><div class="rt-img"><img src="img/rental/table_pro.webp" alt="디제이 전용 고급형 테이블" loading="lazy"></div><figcaption><span class="rt-nm">디제이 전용 고급형 테이블</span><span class="rt-pr">₩200,000</span></figcaption></figure><figure class="rt-card"><div class="rt-img"><img src="img/rental/table_basic.webp" alt="디제이 전용 기본형 테이블" loading="lazy"></div><figcaption><span class="rt-nm">디제이 전용 기본형 테이블</span><span class="rt-pr">₩100,000</span></figcaption></figure><figure class="rt-card"><div class="rt-img"><img src="img/rental/case.webp" alt="방수 아크릴 케이스" loading="lazy"></div><figcaption><span class="rt-nm">방수 아크릴 케이스</span><span class="rt-pr">₩150,000</span><small>물 관련 공연 시 필수</small></figcaption></figure></div></div>
-      <div class="rt-group"><p class="rt-label">SOUND SYSTEM</p><div class="rt-grid"><figure class="rt-card"><div class="rt-img"><img src="img/rental/spk_pioneer.webp" alt="PIONEER 15" 스피커" loading="lazy"></div><figcaption><span class="rt-nm">PIONEER 15" 스피커</span><span class="rt-pr">₩400,000</span></figcaption></figure><figure class="rt-card"><div class="rt-img"><img src="img/rental/spk_hk.webp" alt="HK 10" 스피커" loading="lazy"></div><figcaption><span class="rt-nm">HK 10" 스피커</span><span class="rt-pr">₩200,000</span></figcaption></figure><figure class="rt-card"><div class="rt-img photo"><img src="img/rental/sound_light.webp" alt="무빙라이트 · LED · 모니터 스피커가 설치된 야간 무대" loading="lazy"></div><figcaption><span class="rt-nm">중대형 시스템 음향 · 조명</span><span class="rt-pr">별도 문의</span></figcaption></figure></div></div>
+      <div class="rt-group"><p class="rt-label">SOUND SYSTEM</p><div class="rt-grid"><figure class="rt-card"><div class="rt-img"><img src="img/rental/artos.webp" alt="SOUNDKING ARTOS 1200" loading="lazy"></div><figcaption><span class="rt-nm">SOUNDKING ARTOS 1200</span><span class="rt-pr">₩150,000</span><small class="rt-sub">1통 기준 · 1조(2통) ₩250,000 · 1통&nbsp;~50명 · 1조&nbsp;~100명</small></figcaption></figure><figure class="rt-card"><div class="rt-img"><img src="img/rental/audiocenter.webp" alt="AUDIOCENTER L65 + L83S" loading="lazy"></div><figcaption><span class="rt-nm">AUDIOCENTER L65 + L83S</span><span class="rt-pr">₩700,000</span><small class="rt-sub">1조 · 150~400명 · 실내&nbsp;~500명</small></figcaption></figure><figure class="rt-card"><div class="rt-img"><img src="img/rental/ewd.webp" alt="SENNHEISER EW-D 무선마이크" loading="lazy"></div><figcaption><span class="rt-nm">SENNHEISER EW-D 무선마이크</span><span class="rt-pr">₩100,000</span><small class="rt-sub">1대 · 마이크</small></figcaption></figure><figure class="rt-card"><div class="rt-img"><img src="img/rental/jbl.webp" alt="JBL 무선 듀얼마이크" loading="lazy"></div><figcaption><span class="rt-nm">JBL 무선 듀얼마이크</span><span class="rt-pr">₩50,000</span><small class="rt-sub">1세트 · 마이크</small></figcaption></figure><figure class="rt-card"><div class="rt-img"><img src="img/rental/bhype12.webp" alt="dBTECHNOLOGIES B-HYPE 12" loading="lazy"></div><figcaption><span class="rt-nm">dBTECHNOLOGIES B-HYPE 12</span><span class="rt-pr">₩200,000</span><small class="rt-sub">1조(2통) · 1통 ₩100,000 · 모니터 ·&nbsp;~80명</small></figcaption></figure><figure class="rt-card"><div class="rt-img"><img src="img/rental/dm3.webp" alt="YAMAHA DM3 STANDARD" loading="lazy"></div><figcaption><span class="rt-nm">YAMAHA DM3 STANDARD</span><span class="rt-pr">₩150,000</span><small class="rt-sub">1대 · 마이크 여러 개</small></figcaption></figure></div><p class="rt-label rt-label2">BY CROWD SIZE · 인원별 추천 구성 (실내 / 야외 기준 인원)</p><div class="rt-tblwrap"><table class="rt-tbl"><tr><th>규모</th><th>실내</th><th>야외</th><th>추천 구성</th><th class="r">장비 합계</th></tr><tr><td><b>약 50명</b></td><td class="io" data-l="실내">~70명</td><td class="io" data-l="야외">~50명</td><td><span style="white-space:nowrap">ARTOS 1200 1통</span> + <span style="white-space:nowrap">SENNHEISER EW-D 1대</span></td><td class="won">₩250,000<small>+ 스태프비 100,000</small></td></tr><tr><td><b>약 100명</b></td><td class="io" data-l="실내">~150명</td><td class="io" data-l="야외">80~100명</td><td><span style="white-space:nowrap">ARTOS 1200 1조(2통)</span> + <span style="white-space:nowrap">SENNHEISER EW-D 2대</span></td><td class="won">₩450,000<small>+ 스태프비 100,000</small></td></tr><tr><td><b>150~400명</b></td><td class="io" data-l="실내">~500명<small>연설 · 공연</small></td><td class="io" data-l="야외">300~400명<small>DJ 댄스 ~300명</small></td><td>AUDIOCENTER L65 + L83S 1조 + <span style="white-space:nowrap">SENNHEISER EW-D 2대</span></td><td class="won">₩900,000<small>+ 스태프비 200,000</small></td></tr><tr><td><b>400~600명</b></td><td class="io" data-l="실내">—</td><td class="io" data-l="야외">400~600명<small>객석 뒤 보조 스피커</small></td><td>AUDIOCENTER L65 + L83S 1조 + <span style="white-space:nowrap">ARTOS 1200 1조(객석 뒤 보조)</span> + <span style="white-space:nowrap">YAMAHA DM3</span> + <span style="white-space:nowrap">SENNHEISER EW-D 2대</span></td><td class="won">₩1,300,000<small>+ 스태프비 400,000</small></td></tr><tr><td><b>600명 이상</b></td><td class="io" data-l="실내">별도 문의</td><td class="io" data-l="야외">별도 문의</td><td>라인어레이 · 조명 시스템 협력 구성</td><td class="won rt-ask">별도 문의</td></tr></table></div><p class="rt-label rt-label2">ADD-ON · 추가 옵션</p><div class="rt-tblwrap"><table class="rt-tbl"><tr><th>필요할 때</th><th>장비</th><th class="r">금액</th></tr><tr><td><b>DJ 무대 모니터 L·R</b><small>어느 구성에나 추가</small></td><td><span style="white-space:nowrap">B-HYPE 12 1조</span></td><td class="won">+₩200,000</td></tr><tr><td><b>마이크 3개 이상 · DJ 없는 행사</b><small>150~400명 구성 등에 추가</small></td><td><span style="white-space:nowrap">YAMAHA DM3</span> STANDARD</td><td class="won">+₩150,000</td></tr><tr><td><b>발표 · BGM 소규모 (~80명)</b><small>저음이 약해 DJ 공연은 ARTOS 권장</small></td><td><span style="white-space:nowrap">B-HYPE 12 1조</span> + <span style="white-space:nowrap">SENNHEISER EW-D 1대</span></td><td class="won">₩300,000</td></tr></table></div><p class="rt-foot">· 1일 기준 장비 금액입니다. 스태프비(설치·철수·현장 운영) 별도 — <b><span style="white-space:nowrap">ARTOS 구성 100,000원(1명)</span> · <span style="white-space:nowrap">AUDIOCENTER 구성 200,000원(1명)</span> · <span style="white-space:nowrap">400~600명 구성 400,000원(2명)</span></b><br>· AUDIOCENTER 구성은 주최 측에서 상하차를 도울 인원 1명이 필요합니다.<br>· 실내·야외 인원은 스피커 출력으로 계산한 참고값입니다. 장소 크기와 소리 크기에 따라 구성을 조정해 드립니다.<br>· 마이크 3개 이상이 필요하거나 DJ 장비 없이 진행하는 행사는 DM3 믹서를 넣어 <span style="white-space:nowrap">상담해 드립니다.</span></p></div>
     <div class="tr-foot">
       
-      <div class="tr-dl"><a href="/doc/GRUNTZERO_TECHNICAL_RIDER.jpg?v=2" download>테크니컬 라이더 이미지 받기 <small>JPG · 세로</small></a><a href="/doc/GRUNTZERO_RENTAL_SERVICE.jpg?v=2" download>렌탈 서비스 이미지 받기 <small>JPG · 세로</small></a></div>
+      <div class="tr-dl"><a href="/doc/GRUNTZERO_TECHNICAL_RIDER.jpg?v=2" download>테크니컬 라이더 이미지 받기 <small>JPG · 세로</small></a><a href="/doc/GRUNTZERO_RENTAL_SERVICE.jpg?v=3" download>렌탈 서비스 이미지 받기 <small>JPG · 세로</small></a></div>
       <p class="tr-orig" style="margin-top:0">그 외 서류는 <a href="mailto:grnt@grntzero.com">grnt@grntzero.com</a> / 1800-8790</p>
     </div>
 </div></section>
