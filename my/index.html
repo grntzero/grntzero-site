@@ -159,7 +159,7 @@ footer b{color:var(--mut);font-weight:500}
 
 <section><div class="wrap">
   <div class="sect"><h2>공용 자료</h2><span>전원 열람</span><span class="rule"></span></div>
-  <button class="wide" data-s="13P5VDH7r0_hViBg8Qt28I9VcIhLJywgm47t6hzS1MEA">
+  <button class="wide" data-k="expense">
     <span class="ic">₩</span>
     <span class="tx">
       <span class="t1">그런트제로 경비 내역</span>
@@ -193,39 +193,42 @@ footer b{color:var(--mut);font-weight:500}
   /* 새 경로: 같은 호스트 /api/ping (Access 로그인 증명을 Worker가 검증) */
   fetch("/api/ping?t="+Date.now(),{cache:"no-store",credentials:"same-origin"})
     .then(function(r){return r.json()})
-    .then(function(j){ if(j&&j.ok===true) open_(); else throw 0; })
+    .then(function(j){ if(j&&j.ok===true){ window.GZL=(j.links&&typeof j.links==="object")?j.links:null; open_(); } else throw 0; })
     .catch(function(){ ask(""); });
 })();
 </script>
 <script>
 var A=[
- ["SEFO","sefo","1fTFbSoX1eln3r8hjfv21IeO-MWn96EjaZIAllYk_z2s"],
- ["허조교","gunner","1Ed7i0k-17Gi5fg6xscEZG_64OjLdLRS4SAxoJJMWxxo"],
- ["MOSHEE","moshee","1gX_dI9oKlHAYPHiQsWErRFVr0_8us4qB31wBaubCZVk"],
- ["POY","poy","1PCTDDqboj_TMtHDLhIau1upcppvCUD49Fdn0Q3Ak1us"],
- ["LOKI","loki","1QJx808TO5peiEAdIq00dax6O-k_uIhtvivCTaHZvltQ"],
- ["KillaTon","killaton","1V5Ja0vLf9Va5hg7ndAGxcXx0luYRNesyGly48naX7_Q"],
- ["DETA","deta","1H98hLYanCGj5VrB9l3EGFT_IdOvy3ypcDlNCI_IvzOo"],
- ["ANNACONDA","annaconda","1OBNcSXdPjVzeio2p58H2owJkMaZd2TTyzwLq8USyyvg"],
- ["HAENA","haena","1Cc1O72zn8mzvzcjcdbH1yc72usTwFsTljB71iLD2Sfw"],
- ["ROGUN","rogun","114MPMpJtqsk93K9E2sQhvqPYfoPOtfdsDuBrEM8f1W8"],
- ["WOAD","woad","122UKR7zMkbaVQKnhB_PkaEfyJxTyoIk_Jpdx2E_GQFk"],
- ["SSENI","sseni","1h9FGwl5a3eGby9FoWOpL8EovvbHKswOBYzpNnSkQrHw"],
- ["BERRI","berri","1sDxvfippnWm87ThnzrwIF2mZZ5qksdyvqURYLaHCIgY"]
+ ["SEFO","sefo"],
+ ["허조교","gunner"],
+ ["MOSHEE","moshee"],
+ ["POY","poy"],
+ ["LOKI","loki"],
+ ["KillaTon","killaton"],
+ ["DETA","deta"],
+ ["ANNACONDA","annaconda"],
+ ["HAENA","haena"],
+ ["ROGUN","rogun"],
+ ["WOAD","woad"],
+ ["SSENI","sseni"],
+ ["BERRI","berri"]
 ];
 function esc(s){return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;')}
 var g=document.getElementById('g');
 A.forEach(function(a){
   var b=document.createElement('button');
-  b.className='c'; b.setAttribute('data-s',a[2]);
+  b.className='c'; b.setAttribute('data-k',a[1]);
   b.innerHTML='<span class="ph"><img src="/img/artist/'+a[1]+'.webp" alt="" loading="lazy">'
     +'<span class="nm">'+esc(a[0])+'</span></span>'
     +'<span class="bt">정산서 열기 <i>OPEN</i></span>';
   g.appendChild(b);
 });
+/* 12-16: 정산서 파일 ID는 소스에 없음 — 로그인 확인(/api/ping) 응답의 links 에서 받음 */
 document.addEventListener('click',function(e){
-  var t=e.target.closest('[data-s]'); if(!t) return;
-  window.open('https://docs.google.com/spreadsheets/d/'+t.getAttribute('data-s')+'/edit','_blank','noopener');
+  var t=e.target.closest('[data-k]'); if(!t) return;
+  var L=window.GZL, id=L&&L[t.getAttribute('data-k')];
+  if(!id||!/^[A-Za-z0-9_-]{20,100}$/.test(id)){ alert('정산서 주소를 불러오지 못했어요. 새로고침 뒤 다시 눌러 주세요. 계속 안 되면 카톡으로 알려 주세요.'); return; }
+  window.open('https://docs.google.com/spreadsheets/d/'+id+'/edit','_blank','noopener');
 });
 </script>
 <style>/* 비서 그런트 말풍선 (11-14) */
