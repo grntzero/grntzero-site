@@ -5,12 +5,12 @@
 <script>/* 카카오톡 인앱 브라우저 → 외부 브라우저로 열기 */(function(){var u=navigator.userAgent||"";if(!/KAKAOTALK/.test(u)||/scrap|bot/i.test(u))return;var go=function(){location.href="kakaotalk://web/openExternal?url="+encodeURIComponent(location.href)};try{if(!sessionStorage.getItem("gz_ext")){sessionStorage.setItem("gz_ext","1");go();}}catch(e){go()}document.addEventListener("DOMContentLoaded",function(){var b=document.createElement("div");b.style.cssText="position:fixed;left:0;right:0;bottom:0;z-index:9999;background:#C6A35C;color:#0D0A06;font:600 14px/1.4 -apple-system,sans-serif;padding:12px 16px calc(12px + env(safe-area-inset-bottom,0px));display:flex;gap:10px;align-items:center;justify-content:space-between";b.innerHTML='<span>카카오톡 안에서는 일부 기능이 안 될 수 있어요</span><a style="flex:none;background:#0D0A06;color:#fff;padding:8px 12px;border-radius:4px;text-decoration:none" href="#">브라우저로 열기</a>';b.querySelector("a").addEventListener("click",function(e){e.preventDefault();go()});document.body.appendChild(b)})})();</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>GRUNT ZERO | 그런트제로 — DJ 공연 전문 기획사</title>
-<meta name="description" content="그런트제로는 DJ 공연 전문 기획사입니다. 소속 아티스트 16팀, 226개 이상의 지자체·기업 고객사, 2025년 393회 공연. 축제·지자체 행사·기업 행사 DJ 섭외 문의 1800-8790.">
+<meta name="description" content="그런트제로는 DJ 공연 전문 기획사입니다. 소속 아티스트 16팀, 226개 이상의 지자체·기업 고객사, 2022년부터 누적 공연 1,700회+. 축제·지자체 행사·기업 행사 DJ 섭외 문의 1800-8790.">
 <link rel="canonical" href="https://grntzero.com/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="GRUNT ZERO">
 <meta property="og:title" content="GRUNT ZERO | DJ 공연 전문 기획사">
-<meta property="og:description" content="소속 아티스트 16팀 · 고객사 226개+ · 2025년 공연 393회. 페스티벌부터 소규모 공연까지, 행사에 맞는 DJ 공연을 설계합니다.">
+<meta property="og:description" content="소속 아티스트 16팀 · 고객사 226개+ · 2022년부터 누적 공연 1,700회+. 페스티벌부터 소규모 공연까지, 행사에 맞는 DJ 공연을 설계합니다.">
 <meta property="og:image" content="https://grntzero.com/img/og_main_13.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -127,6 +127,9 @@ ul{margin:0;padding:0;list-style:none}
   line-height:.95;color:var(--gold2);font-variant-numeric:tabular-nums}
 .stats span{display:block;font-size:13px;color:var(--mut);margin-top:10px;letter-spacing:.04em}
 .stats b{white-space:nowrap}
+.stats div>span{white-space:nowrap}
+@media(max-width:700px){.stats div{padding:24px 8px}.stats div>span{font-size:12px;letter-spacing:0}}
+.stats em.sub{display:block;font-style:normal;font-size:12px;color:var(--dim);margin-top:4px;white-space:nowrap}
 .stats b span{display:inline;margin:0;color:inherit;letter-spacing:0}
 @media(max-width:700px){.stats{grid-template-columns:repeat(2,1fr)}
   .stats div:nth-child(2){border-right:0}
@@ -275,6 +278,10 @@ ul{margin:0;padding:0;list-style:none}
 .dlinks .dlh{flex-basis:100%;font-size:12px;font-weight:700;letter-spacing:.18em;color:var(--gold)}
 .sollink{align-self:flex-start;color:var(--gold2);font-size:14px;font-weight:600;border-bottom:1px solid rgba(198,163,92,.5)}
 .ft .fam a{color:inherit;text-decoration:underline;text-underline-offset:3px;white-space:nowrap}
+.ft .soon{display:flex;flex-wrap:wrap;justify-content:flex-start;gap:8px;margin:12px 0 0}
+.ft .soon span{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);color:#6f6a5e;font-size:12px;line-height:1;padding:8px 12px;white-space:nowrap;cursor:not-allowed;user-select:none}
+.ft .soon span i{font-style:normal;font-size:10.5px;color:#58534a;border-left:1px solid var(--line);padding-left:6px}
+@media(max-width:480px){.ft .soon{gap:5px;flex-wrap:nowrap}.ft .soon span{font-size:11px;padding:7px 6px;gap:4px}.ft .soon span i{font-size:9.5px;padding-left:4px}}
 .ft img{width:112px;margin-bottom:18px}
 .ft p{font-size:13px;color:var(--dim);line-height:1.95}
 .ft .biz{margin-top:14px;font-size:12.5px;color:#5C5649}
@@ -369,7 +376,7 @@ a:focus-visible,button:focus-visible{outline:2px solid var(--gold2);outline-offs
 <section class="band"><div class="wrap">
   <div class="stats">
     <div><b>226<span style="font-size:.6em">+</span></b><span>지자체 · 기업 고객사</span></div>
-    <div><b>393</b><span>2025년 공연 횟수</span></div>
+    <div><b>1,700<span style="font-size:.6em">+</span></b><span>누적 공연 횟수 (2022년~)</span><em class="sub">2025년 393회</em></div>
     <div><b>40<span style="font-size:.55em">만+</span></b><span>누적 관객</span></div>
     <div><b>16</b><span>소속 아티스트 팀</span></div>
   </div>
@@ -698,6 +705,11 @@ a:focus-visible,button:focus-visible{outline:2px solid var(--gold2);outline-offs
   <img loading="lazy" decoding="async" src="https://cdn.jsdelivr.net/gh/grntzero/grntzero-site@4333c023f8ebe503100ae890b44e7c5480883be3/img/gz_logo.png" alt="GRUNT ZERO">
   <p>경기도 수원시 영통구 영통로 105, 7층 &nbsp;|&nbsp; 대표번호 1800-8790 &nbsp;|&nbsp; grnt@grntzero.com</p>
   <p class="fam"><a href="/about/">그런트제로 소개</a> &nbsp;·&nbsp; <a href="https://artist.grntzero.com/">아티스트 라인업</a> &nbsp;·&nbsp; <a href="https://sefoent.com/" target="_blank" rel="noopener">세포의 어린이클럽</a> &nbsp;·&nbsp; <a href="https://academy.grntzero.com/">GCS 아카데미</a> &nbsp;·&nbsp; <a href="https://dl.grntzero.com/" target="_blank" rel="noopener">로고 · 프로필 자료실</a> &nbsp;·&nbsp; <a href="/doc/grunt-zero-company-profile.pdf" target="_blank" rel="noopener">회사소개서 PDF</a> &nbsp;·&nbsp; <a href="/doc/GRUNTZERO_TECHNICAL_RIDER.pdf" target="_blank" rel="noopener">테크니컬 라이더</a> &nbsp;·&nbsp; <a href="/doc/GRUNTZERO_RENTAL_SERVICE.pdf" target="_blank" rel="noopener">장비 렌탈 안내</a></p>
+  <div class="soon" aria-label="준비 중인 메뉴">
+    <span role="link" aria-disabled="true" tabindex="-1" data-href="https://account.grntzero.com/login">아티스트·보호자 로그인<i>준비 중</i></span>
+    <span role="link" aria-disabled="true" tabindex="-1" data-href="https://account.grntzero.com/download">플러그인<i>준비 중</i></span>
+    <span role="link" aria-disabled="true" tabindex="-1" data-href="https://zerokey.grntzero.com">ZERO KEY<i>준비 중</i></span>
+  </div>
   <p class="biz">그런트제로 &nbsp;·&nbsp; 대표이사 김태준 &nbsp;·&nbsp; 사업자등록번호 246-05-01691<br>
     대중문화예술기획업 등록번호 제24109-2022-000003호 &nbsp;·&nbsp; 음반·음악영상물제작업 신고번호 제2024-000004호<br>
     개인정보책임관리자 김태준 &nbsp;·&nbsp; ⓒ GRUNT ZERO. All rights reserved. &nbsp;·&nbsp; <a href="/privacy.html" style="color:inherit;text-decoration:underline">개인정보처리방침</a></p>
