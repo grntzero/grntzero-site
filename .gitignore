@@ -1,3 +1,11 @@
 _publish.log
 .DS_Store
 /manual/
+*.md
+*.command
+*.py
+*.sh
+*.log
+*.bak*
+*.orig
+**/lines.json
