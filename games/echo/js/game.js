@@ -908,7 +908,7 @@
   //  berri 'flower' 「꽃 피었다!」  꽃잎 원(반경 R)이 퍼지며 퐁 + 회복 1칸 + 꽃잎 보호막 (그대로)
   //  둥근 파동(옛 SEFO 「다 같이 손 머리 위로!」)은 big 이 위 넷 중 하나가 아닐 때만
   const BIG = {
-    // 11-17 2차 대표: 체조 음악(sfx_gym, 붐붐 세포런 sefo_gym.m4a 50.30~55.00초 토막 4.7초·−7dB·끝 0.5초 페이드, 159 BPM·박 0.377초)과 대사 「세포와 함께하는 신나는 체조!」(ult_sefo 2.94초, 소리 끝 2.800 — 도구/음원분석/analyze.py 재측정)가 **같은 걸음에** 시작(voiceAt 0)
+    // 11-17 2차 대표: 체조 음악(sfx_gym, 붐붐 세포런 sefo_gym.m4a 50.30~55.00초 토막 4.7초·−7dB·끝 0.5초 페이드, 159 BPM·박 0.377초)과 대사 「세포와 함께하는 신나는 체조!」(ult_sefo 2.94초, 소리 끝 2.800 — 재측정)가 **같은 걸음에** 시작(voiceAt 0)
     //  → 대사 끝(voiceAt+voiceLen = dur 2.80) 순간 전부 퐁. (1차는 voiceAt 0.45 로 2번째 박에 얹었음 → 대표: 노래가 먼저 나오다 말이 나와 어색) 음악 시작부터 dur 까지 시야 안 안개가 계속 춤(못 다가옴·못 건드림)
     // 11-17 3차 대표: 긴 대사·음악은 그대로(IP 기억) + 범위 「시야 안(R)」 → 그 층 전체 안개(all) 가 춤추고 대사 끝에 전부 퐁, 보스 피해 12→16(보스는 거리 무관). 대신 세포 큰 소리 충전을 늦춤(heroes.js sefo.bigChargeK — 밸런스 표 기록.md 3절)
     dance: { R: 14.5, all: true, voiceAt: 0, voiceLen: 2.80, dur: 2.80, boss: 16, bossR: 16, beat: 0.377, beat0: 0.174 },
@@ -984,7 +984,7 @@
 
   // 세포 「세포체조!」(일명 「세포와 함께하는 신나는 체조!」, 11-17 대표 순서): 착지(딱!) → 체조 음악 시작 = 시야 안 안개가 춤 시작(홀린 듯 폴짝·빙글, 못 다가옴·나를 못 건드림, fogs.js u.dance)
   //  = 대사 「세포와 함께하는 신나는 체조!」 동시 시작(voiceAt 0, 11-17 2차) → 대사가 끝나는 순간(dur 2.80) 전부 '빵' 퐁(보스는 큰 피해만). 음악(4.7초)은 퐁 뒤 1.9초쯤 더 흐르다 페이드
-  //  음악: assets/audio/sfx_gym.mp3(붐붐 세포런 체조 음원 토막, 자리표시 — 대표 음원 오면 같은 이름으로 넣고 tools/pack_assets.py, BIG.dance 의 voiceAt·dur 다시 잼)
+  //  음악: assets/audio/sfx_gym.mp3(붐붐 세포런 체조 음원 토막, 자리표시 — 대표 음원 오면 같은 이름으로 넣고 묶음 다시 만들기, BIG.dance 의 voiceAt·dur 다시 잼)
   function bigDance(x, z, pow, lv) {
     const FX = TG.FX, F = TG.F, D = BIG.dance, R2 = D.R * pow, ticks = Math.round(D.dur * 60), vTicks = Math.round(D.voiceAt * 60);
     FX.hitstop(70); FX.shake(0.4); FX.punch(0.06); TG.R.bloomPulse = 0.3; vib('big');
@@ -1754,7 +1754,7 @@
     if (!snap && G.drawT - fitMeasT < 0.1 && G.drawT >= fitMeasT) return; // 재기는 0.1초마다(배치 읽기·투영 — 가볍게), 따라가기는 매 프레임
     fitMeasT = G.drawT;
     const pick = document.getElementById('charPick'), PL = P();
-    { // 공개본 「시험용(베타)」 안내(#gzBeta, 게임주소_공개본.py 가 오른쪽 위에 붙임)가 있으면 주인공 칸을 그 바로 아래로 — 없으면 CSS 자리 그대로
+    { // 공개본 「시험용(베타)」 안내(#gzBeta, 공개 빌드가 오른쪽 위에 붙임)가 있으면 주인공 칸을 그 바로 아래로 — 없으면 CSS 자리 그대로
       const gb = document.getElementById('gzBeta');
       if (pick) { const top = gb && gb.style.visibility !== 'hidden' ? Math.round(gb.getBoundingClientRect().bottom + 6) : null; const v = top ? top + 'px' : ''; if (pick.style.top !== v) pick.style.top = v; }
     }

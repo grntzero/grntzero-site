@@ -1,4 +1,4 @@
-/* 에코 제로 — 펫(쎌·꼬마 쎌) 효능 (2026-11-30 게임팀 · 대표 「회의록_v2 9절 추천대로」 · 기획 _AI/작업/게임_톱니골던전/펫구독_20261130/회의록_v2.md)
+/* 에코 제로 — 펫(쎌·꼬마 쎌) 효능 (2026-11-30 게임팀 · 대표 「회의록_v2 9절 추천대로」)
    · 한 번에 1마리(보조 쎄니·베리 칸과 따로). 같이 싸우지 않음 · 판 안 톱니 줍기 없음 · 부활·확률·하루 카드 수 안 건드림.
    · 두 펫 공통: 깬 판 「판 톱니」 +25%(하루 8판 안 · 상자·덤·오늘의 첫 던전엔 안 붙음 · 소수 몫은 지갑 pf 칸에 모았다가 1개가 차면 줌 — js/wallet.js W.payout)
    · 쎌 「쓸어 담는 안내 비서」: 음표 자석 둘레 4.2 → 5.5(+30%)·끌려오는 힘 1.5배(fogs.js) · 보스 공격·큰 안개 돌진 1초 전 바닥 빨간 원 + 「왼쪽 조심!」(그림만)
@@ -19,7 +19,7 @@
   const PET = (TG.PET = {});
   PET.KEY = 'ez_w1_pet';            // 베타 판 번호 w1 — 정식 오픈 W.wipe() 때 같이 지워짐
   PET.IDS = ['ssel', 'kkoma'];
-  // 숫자(회의 v2 1절 표 — 계산 스크립트 펫구독_20261130/계산/pet_effects.py 와 같아야 함)
+  // 숫자(회의 v2 1절 표)
   PET.NUM = {
     end: 0.25,                 // 판 끝 톱니 +25%(하루 8판 안)
     magR: 5.5, magR0: 4.2,     // 쎌 음표 자석 둘레(기본 4.2 → 5.5, +30%) — 카드 「줍기 자석」·장착 🎵 와 곱함
@@ -140,7 +140,7 @@
     e.p = TG.M.ensure(inf.model).then(() => TG.M.parse(inf.model)).then((gltf) => {
       if (!TG.R || !TG.R.scene) throw new Error('장면 없음');
       const root = new T.Group(), model = gltf.scene; root.visible = false; root.add(model); TG.R.scene.add(root);
-      model.scale.setScalar(inf.h3d); // GLB 는 키 1.0·원점 몸 가운데(펫3D_20261130/도구/build_pet.py)
+      model.scale.setScalar(inf.h3d); // GLB 는 키 1.0·원점 몸 가운데
       const meshes = []; model.traverse((o) => { if (o.isMesh && !o.userData.isOutline) meshes.push(o); });
       meshes.forEach((o) => { const map = o.material.map || null; if (map) { map.anisotropy = TG.R.maxAniso || 4; map.colorSpace = T.SRGBColorSpace; } o.material = TG.R.toon({ map, gain: 1.12, gamma: 0.95, sat: 1.1, rim: 0.5, spec: 0.12 }); o.castShadow = false; o.frustumCulled = false; TG.R.addOutline(o, 1.15).renderOrder = 1; });
       e.root = root; e.model = model; e.st = 'ok'; return e;

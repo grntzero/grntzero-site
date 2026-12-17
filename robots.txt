@@ -16,4 +16,4 @@ Disallow: /schedule/
 Disallow: /manual/
 Disallow: /img/card-
 
-Sitemap: https://www.grntzero.com/sitemap.xml
+Sitemap: https://grntzero.com/sitemap.xml

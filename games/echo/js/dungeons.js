@@ -1,7 +1,7 @@
 /* 에코 제로 — 던전·난이도 10단계 데이터 (2026-11-24 세포 「메아리 체조 돔」 + 공통 틀). 세계관 정본 v1.1 2·3장, 계획 v8 12·13-2쪽.
    · 던전 1개 = 이 표 한 줄. 11-24 5인 던전 전부 open:true(「곧 열려요」 없음). 주민 8명 던전은 나중에 이 표에 줄만 더하면 됨(open:false 면 「곧 열려요」).
    · music = 배경 음악 자리. 값은 js/pack_audio.js 의 TG_AUDIO 키(= assets/audio/<키>.mp3). 파일이 없으면 js/audio.js 가 임시 루프를 코드로 만들어 같은 키에 넣음(A.TEMP_LOOPS).
-     → 대표 곡이 오면: assets/audio/bgm_dome_sefo.mp3 로 넣고 python3 tools/pack_assets.py → 이 파일은 안 고쳐도 됨(키가 같으면 임시 루프는 건너뜀).
+     → 대표 곡이 오면: assets/audio/bgm_dome_sefo.mp3 로 넣고 묶음 다시 만들기 → 이 파일은 안 고쳐도 됨(키가 같으면 임시 루프는 건너뜀).
    · 난이도 10단계(TG.LEVELS)는 모든 던전 공통. 숫자는 계획 v8 13-2쪽 표 그대로([추정] — 측정으로 맞춤). 단계 진행은 localStorage ez_lv_<던전> (깬 최고 단계).
    · 규칙 계산에 들어가는 값(hp·num·atk·floors)은 기록(G.rec.dun / G.rec.lv)에 같이 적혀 재생 때 같은 값으로 돎. */
 (function () {
