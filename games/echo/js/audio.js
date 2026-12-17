@@ -21,13 +21,13 @@
 
   // ── 11-24 던전 배경 음악 임시 루프(코드 합성) ──
   // 던전표(js/dungeons.js music.floor)의 키가 TG_AUDIO 에 없을 때만 여기서 만들어 같은 키(A.buffers[키])에 넣음 → A.bgm(키)는 그대로.
-  // 대표 곡이 오면 assets/audio/<키>.mp3 를 넣고 tools/pack_assets.py → 이 합성은 자동으로 건너뜀(A.tempUsed 에 안 남음). 소리 크기는 bgm_battle 의 RMS 에 맞춤.
+  // 대표 곡이 오면 assets/audio/<키>.mp3 를 넣고 묶음 다시 만들기 → 이 합성은 자동으로 건너뜀(A.tempUsed 에 안 남음). 소리 크기는 bgm_battle 의 RMS 에 맞춤.
   A.tempUsed = {};
   A.TEMP_LOOPS = {
     bgm_dome_sefo: { bpm: 126, bars: 8, make: domeSefoLoop }, // 세포 「메아리 체조 돔」 — 밝은 체조 시간(C 장조, 어린이 전체이용가)
     bgm_camp_gunner: { bpm: 116, bars: 8, make: campGunnerLoop }, // 11-24 허조교 「연병장 지하」 — 씩씩한 행진·구령 느낌(F 장조, 북·스네어 행진·황동 화음·구령 스탭). 대표 〈Boot Camp〉 오면 assets/audio/bgm_camp_gunner.mp3 만
     bgm_mirror_moshee: { bpm: 128, bars: 8, make: mirrorMosheeLoop }, // 11-24 모쉬 「거울 네온 미로」 — 네온 클럽·일렉 느낌(A 단조 파스텔, 쿵쿵 네 박·엇박 햇·아르페지오·패드). 대표 「moshi moshi」 오면 assets/audio/bgm_mirror_moshee.mp3 만
-    bgm_hall_sseni: { bpm: 124, bars: 8, make: hallSseniLoop }, // 11-24 쎄니 「별빛 댄스홀」 — 반짝반짝 별빛 댄스(D 장조, 종소리 아르페지오·통통 베이스·박수). AI 음악팀 신곡 오면 assets/audio/bgm_hall_sseni.mp3 만
+    bgm_hall_sseni: { bpm: 124, bars: 8, make: hallSseniLoop }, // 11-24 쎄니 「별빛 댄스홀」 — 반짝반짝 별빛 댄스(D 장조, 종소리 아르페지오·통통 베이스·박수). 음악팀 신곡 오면 assets/audio/bgm_hall_sseni.mp3 만
     bgm_orchard_berri: { bpm: 108, bars: 8, make: orchardBerriLoop }, // 11-24 베리 「베리 과수원」 — 상큼한 과수원(G 장조, 우쿨렐레 느낌 플럭·마림바 가락·셰이커). 신곡 오면 assets/audio/bgm_orchard_berri.mp3 만
     bgm_boss_cute: { bpm: 132, bars: 8, make: bossCuteLoop }, // 11-24 귀여운 보스(쎄니·베리 공통) — 밝은 보스 음악(C 장조, 신나는 네 박·밝은 화음·높은 종소리, 무섭지 않게). 곡 오면 assets/audio/bgm_boss_cute.mp3 만
     // 한 번 소리(sfx: true, sec 길이 — 크기는 sfx_bonk 최대치에 맞춤): 확대 연출 끝 효과음 자리(던전표 music.end)
@@ -35,7 +35,7 @@
     sfx_drop_moshee: { sfx: true, sec: 1.3, make: dropMosheeSfx }, // 모쉬: 자체 음원 드롭 1초 자리(저음 쿵 + 올라가는 반짝 + 화음 스탭)
     sfx_twinkle_sseni: { sfx: true, sec: 1.1, make: twinkleSseniSfx }, // 11-24 쎄니: 반짝 효과음(올라가는 종소리)
     sfx_maraca_berri: { sfx: true, sec: 1.0, make: maracaBerriSfx }, // 11-24 베리: 마라카스 샤카샤카 두 번 + 톡
-    // 11-25 유니크 ★ 목소리 **임시 자리**(js/unique.js U.DEFS[].voice): 녹음(대표 「필승!」·허조교·모쉬·쎄니·베리 보호자, 각 1~1.5초·−15 LUFS)이 오면 assets/audio/uq_<id>.mp3 넣고 tools/pack_assets.py → 이 합성은 자동으로 건너뜀. 사람 목소리 합성 X — 짧은 「부름」 효과음(말렛 두 음 + 북/반짝) + 말풍선 자막
+    // 11-25 유니크 ★ 목소리 **임시 자리**(js/unique.js U.DEFS[].voice): 녹음(대표 「필승!」·허조교·모쉬·쎄니·베리 보호자, 각 1~1.5초·−15 LUFS)이 오면 assets/audio/uq_<id>.mp3 넣고 묶음 다시 만들기 → 이 합성은 자동으로 건너뜀. 사람 목소리 합성 X — 짧은 「부름」 효과음(말렛 두 음 + 북/반짝) + 말풍선 자막
     uq_sefo: { sfx: true, sec: 0.8, make: uqCallSefo },     // 세포 「필승!」: 밝은 기합 두 음(C→G) + 북 둥 한 번(고함 X)
     uq_gunner: { sfx: true, sec: 0.8, make: uqCallGunner }, // 허조교 「전원 집합!」: 호루라기 짧게 두 번 + 말렛 한 음
     uq_moshee: { sfx: true, sec: 0.8, make: uqCallMoshee }, // 모쉬 「픽셀 폭죽!」: 픽셀 아르페지오 올라감 + 작은 쿵
@@ -43,13 +43,24 @@
     uq_berri: { sfx: true, sec: 0.8, make: uqCallBerri },   // 베리 「베리 비!」: 마림바 두 음 + 마라카스 톡톡
     uq_sefo_kids: { sfx: true, sec: 0.9, make: uqCallSefoKids }, // 11-26 세포 「세포키즈 출동!」(2번째 연출): 호루라기 삑 짧게 + 박수 둘 + 말렛 세 음 올라감(아이 목소리 X — 효과음만). 대표 녹음 오면 assets/audio/uq_sefo_kids.mp3
     sfx_kids_stomp: { sfx: true, sec: 0.6, make: kidsStompSfx },   // 11-26 세포키즈 다 같이 「쿵!」: 낮은 북 둥 + 박수 한 번 + 반짝
-    // 11-28 주민 던전 3개 임시 루프·끝 효과음(던전설계.md 1~3절). 본인 음원 오면 assets/audio/<키>.mp3 만 넣고 tools/pack_assets.py (권리 확인 뒤). 사람 목소리 합성 X
+    // 11-28 주민 던전 3개 임시 루프·끝 효과음(던전설계.md 1~3절). 본인 음원 오면 assets/audio/<키>.mp3 만 넣고 묶음 다시 만들기 (권리 확인 뒤). 사람 목소리 합성 X
     bgm_dial_poy: { bpm: 120, bars: 8, make: dialPoyLoop },          // POY 「다이얼 기관실」 — 부드러운 하우스/로파이(Eb 장조, 일렉피아노 화음·부드러운 킥·딸깍 햇·필터 열림)
     bgm_train_loki: { bpm: 132, bars: 8, make: trainLokiLoop },      // LOKI 「말풍선 객차」 — 빠른 트레인 비트(G 단조 밝은 쪽, 칙-칙-폭-폭 셰이커·브라스 스탭·콜앤리스폰스 자리는 브라스로)
     bgm_jungle_killaton: { bpm: 122, bars: 8, make: jungleKillatonLoop }, // KILLATON 「정글 온실」 — 정글 퍼커션 하우스(F 장조, 봉고·콩가·셰이커·둥근 베이스·마림바·떼창 패드)
     sfx_dial_poy: { sfx: true, sec: 1.1, make: dialPoySfx },         // POY 끝: 다이얼 딸깍 3번 → 올라가는 스윕 + 밝은 화음
     sfx_train_loki: { sfx: true, sec: 1.0, make: trainLokiSfx },     // LOKI 끝: 기차 경적 두 음(장3도) + 박수 둘
     sfx_jungle_killaton: { sfx: true, sec: 1.2, make: jungleKillatonSfx }, // KILLATON 끝: 북 둥-다다-둥 + 밝은 화음 스탭
+    // 12-06 주민5던전 임시 루프 5 + 끝 효과음 5(설계 `주민5명_20261202/던전설계_5명.md` — 본인 음원 오면 assets/audio/<키>.mp3 만, 권리 확인 뒤). 사람 목소리 합성 X
+    bgm_track_rogun: { bpm: 128, bars: 8, make: trackRogunLoop },      // ROGUN 「스톱워치 트랙」 — 펑키 하우스(B♭ 장조, 슬랩 베이스·카우벨·스톱워치 틱·삐-삐-삐-삐익)
+    bgm_stage_anna: { bpm: 118, bars: 8, make: stageAnnaLoop },        // ANNACONDA 「네온 하트 무대」 — D 단조 밝은 그루브(탬버린·핸드클랩·플럭 아르페지오·깊은 베이스)
+    bgm_sunrise_haena: { bpm: 124, bars: 8, make: sunriseHaenaLoop },  // HAENA 「해돋이 전망대」 — A 장조 밝은 하우스(반짝 아르페지오·벨·따뜻한 패드)
+    bgm_pool_deta: { bpm: 128, bars: 8, make: poolDetaLoop },          // DETA 「라임 풀파티」 — E 장조 일렉트로 하우스(통통 베이스 드롭·물방울 플럭·신스 스탭)
+    bgm_skate_woad: { bpm: 126, bars: 8, make: skateWoadLoop },        // WOAD 「선셋 스케이트장」 — F# 단조 퓨처 베이스풍(와블 코드·바퀴 굴림·딜레이 리드)
+    sfx_track_rogun: { sfx: true, sec: 1.1, make: trackRogunSfx },     // ROGUN 끝: 째깍 4번 + 딩!
+    sfx_stage_anna: { sfx: true, sec: 1.1, make: stageAnnaSfx },       // ANNACONDA 끝: 탬버린 찰랑 + 오르는 아르페지오
+    sfx_sunrise_haena: { sfx: true, sec: 1.2, make: sunriseHaenaSfx }, // HAENA 끝: 벨 딩-동-댕 + 밝은 화음
+    sfx_pool_deta: { sfx: true, sec: 1.0, make: poolDetaSfx },         // DETA 끝: 촤악 + 신스 스탭 2번
+    sfx_skate_woad: { sfx: true, sec: 1.1, make: skateWoadSfx },       // WOAD 끝: 착지 탁! + 딜레이 메아리 3번 + 화음
   };
   A.fillTempLoops = function () {
     const AC = window.OfflineAudioContext || window.webkitOfflineAudioContext; if (!AC) return;
@@ -320,6 +331,91 @@
     const K = synthKit(l, r, sr, 73), NOTE = K.NOTE, add = K.add, drum = K.drum;
     [[0.02, 0.8], [0.3, 0.45], [0.42, 0.45], [0.6, 0.85]].forEach(([t, a]) => drum(t, a)); // 둥-다다-둥
     [77, 81, 84, 89].forEach((n, k) => add(0.62, 0.5, NOTE(n), 0.2, 2, (k - 1.5) * 0.3, 4)); // 화음 스탭(F)
+  }
+  // ── 12-06 주민5던전 임시 루프·끝 효과음(전부 수식, 난수는 잡음에만 고정 시드) ──
+  function trackRogunLoop(l, r, sr, bpm, bars) {
+    const beat = 60 / bpm, K = synthKit(l, r, sr, 81), NOTE = K.NOTE, add = K.add, kick = K.kick, hat = K.hat, clap = K.clap;
+    const CH = [[70, 74, 77], [75, 79, 82], [67, 70, 74], [72, 75, 79]]; // Bb · Eb · Gm · Cm
+    const BASS = [[46, 0], [46, 0.75], [58, 1.5], [46, 2.5], [53, 3.0], [55, 3.5]];
+    for (let b = 0; b < bars; b++) {
+      const t0 = b * 4 * beat, ch = CH[b % 4], sh = [0, 5, -3, 2][b % 4];
+      for (let q = 0; q < 4; q++) { const t = t0 + q * beat; kick(t, 0.75); if (q % 2) clap(t, 0.28); add(t + beat / 2, 0.03, 2600, 0.12, 0, 0.3, 120); add(t, 0.02, 3400, 0.08, 0, -0.3, 160); } // 스톱워치 틱(높은 짧은 딸깍)
+      BASS.forEach(([n, o]) => add(t0 + o * beat, beat * 0.4, NOTE(n + sh), 0.42, 2, 0, 9)); // 슬랩 베이스
+      [0.5, 1.5, 2.5, 3.25].forEach((o) => add(t0 + o * beat, 0.08, 800, 0.16, 2, 0.4, 30, 780)); // 카우벨
+      [0.5, 2.5].forEach((o) => ch.forEach((n, k) => add(t0 + o * beat, beat * 0.3, NOTE(n), 0.1, 4, (k - 1) * 0.5, 10))); // 펑키 스탭
+      if (b % 4 === 3) [0, 0.5, 1, 1.5].forEach((o, i) => add(t0 + (2 + o) * beat, i < 3 ? 0.08 : 0.3, NOTE(i < 3 ? 82 : 89), 0.16, 0, 0, i < 3 ? 30 : 5)); // 삐-삐-삐-삐익
+    }
+  }
+  function stageAnnaLoop(l, r, sr, bpm, bars) {
+    const beat = 60 / bpm, K = synthKit(l, r, sr, 83), NOTE = K.NOTE, add = K.add, kick = K.kick, clap = K.clap;
+    const CH = [[62, 65, 69], [70, 74, 77], [67, 70, 74], [69, 73, 76]]; // Dm · Bb · Gm · A
+    const ARP = [0, 1, 2, 1, 2, 1, 0, 2];
+    for (let b = 0; b < bars; b++) {
+      const t0 = b * 4 * beat, ch = CH[b % 4];
+      for (let q = 0; q < 4; q++) { const t = t0 + q * beat; kick(t, 0.72); if (q % 2) clap(t, 0.3); for (let e = 0; e < 4; e++) add(t + e * beat / 4, 0.06, 0, e % 2 ? 0.05 : 0.09, 3, (e % 2 ? 0.4 : -0.4), 55); } // 탬버린 찰랑(16분)
+      add(t0, beat * 1.8, NOTE(ch[0] - 24), 0.45, 0, 0, 2.2); add(t0 + beat * 2, beat * 1.8, NOTE(ch[0] - 24), 0.42, 0, 0, 2.2); // 깊은 베이스
+      for (let e = 0; e < 8; e++) add(t0 + e * beat / 2, beat * 0.35, NOTE(ch[ARP[e]] + 12), 0.14, 1, (e % 2 ? 0.3 : -0.3), 12); // 플럭 아르페지오
+      if (b >= 4) ch.forEach((n, k) => add(t0, beat * 3.8, NOTE(n), 0.06, 1, (k - 1) * 0.6, 0.7));
+    }
+  }
+  function sunriseHaenaLoop(l, r, sr, bpm, bars) {
+    const beat = 60 / bpm, K = synthKit(l, r, sr, 85), NOTE = K.NOTE, add = K.add, kick = K.kick, hat = K.hat, clap = K.clap;
+    const CH = [[69, 73, 76], [66, 69, 73], [74, 78, 81], [76, 80, 83]]; // A · F#m · D · E
+    for (let b = 0; b < bars; b++) {
+      const t0 = b * 4 * beat, ch = CH[b % 4];
+      for (let q = 0; q < 4; q++) { const t = t0 + q * beat; kick(t, 0.7); hat(t + beat / 2, 0.11); if (q % 2) clap(t, 0.22); add(t, beat * 0.9, NOTE(ch[0] - 24), 0.36, 0, 0, 3); }
+      ch.forEach((n, k) => add(t0, beat * 3.9, NOTE(n), 0.07, 1, (k - 1) * 0.6, 0.5)); // 따뜻한 패드
+      for (let e = 0; e < 16; e++) add(t0 + e * beat / 4, beat * 0.2, NOTE(ch[e % 3] + 12 + (e % 8 > 5 ? 12 : 0)), 0.09, 0, (e % 2 ? 0.35 : -0.35), 14); // 반짝 아르페지오
+      if (b % 2 === 0) add(t0, 1.2, NOTE(ch[2] + 24), 0.12, 0, 0, 2.5); // 벨
+    }
+  }
+  function poolDetaLoop(l, r, sr, bpm, bars) {
+    const beat = 60 / bpm, K = synthKit(l, r, sr, 87), NOTE = K.NOTE, add = K.add, kick = K.kick, hat = K.hat, clap = K.clap;
+    const CH = [[64, 68, 71], [71, 75, 78], [73, 76, 80], [69, 73, 76]]; // E · B · C#m · A
+    for (let b = 0; b < bars; b++) {
+      const t0 = b * 4 * beat, ch = CH[b % 4], drop = b >= 4;
+      for (let q = 0; q < 4; q++) { const t = t0 + q * beat; kick(t, drop ? 0.82 : 0.6); hat(t + beat / 2, 0.12); if (q % 2) clap(t, 0.3); add(t + beat / 2, beat * 0.4, NOTE(ch[0] - 24), drop ? 0.48 : 0.3, 2, 0, 7, NOTE(ch[0] - 26)); } // 통통 오프비트 베이스
+      for (let e = 0; e < 8; e++) if ((e * 3 + b) % 5 < 2) add(t0 + e * beat / 2, 0.1, NOTE(ch[e % 3] + 24), 0.14, 0, (e % 2 ? 0.4 : -0.4), 30, NOTE(ch[e % 3] + 19)); // 물방울 플럭(아래로 미끄러짐)
+      if (drop) [0, 1.5, 3].forEach((o) => ch.forEach((n, k) => add(t0 + o * beat, beat * 0.35, NOTE(n + 12), 0.08, 4, (k - 1) * 0.5, 9))); // 라임 신스 스탭
+    }
+  }
+  function skateWoadLoop(l, r, sr, bpm, bars) {
+    const beat = 60 / bpm, K = synthKit(l, r, sr, 89), NOTE = K.NOTE, add = K.add, kick = K.kick, hat = K.hat, clap = K.clap;
+    const CH = [[66, 69, 73], [62, 66, 69], [69, 73, 76], [64, 68, 71]]; // F#m · D · A · E
+    const LEAD = [78, 0, 81, 0, 85, 0, 81, 78];
+    for (let b = 0; b < bars; b++) {
+      const t0 = b * 4 * beat, ch = CH[b % 4];
+      for (let q = 0; q < 4; q++) { const t = t0 + q * beat; kick(t, q === 0 || q === 2 ? 0.78 : 0.4); hat(t + beat / 2, 0.1); if (q === 1 || q === 3) clap(t, 0.32); }
+      for (let e = 0; e < 8; e++) { const w = 1 + 0.5 * Math.sin(e * 1.57); ch.forEach((n, k) => add(t0 + e * beat / 2, beat * 0.45, NOTE(n), 0.045 * w, 4, (k - 1) * 0.5, 6)); } // 와블 코드
+      add(t0, beat * 4, NOTE(ch[0] - 24), 0.3, 0, 0, 0.8); add(t0, beat * 4, 0, 0.025, 3, 0, 0.3); // 베이스 + 바퀴 굴림 잡음
+      for (let e = 0; e < 8; e++) { const m = LEAD[(b * 8 + e) % LEAD.length]; if (m && b % 2) { const t = t0 + e * beat / 2; add(t, beat * 0.4, NOTE(m), 0.15, 1, 0, 8); add(t + beat * 0.75, beat * 0.4, NOTE(m), 0.07, 1, 0.4, 8); add(t + beat * 1.5, beat * 0.4, NOTE(m), 0.035, 1, -0.4, 8); } } // 딜레이 리드(잔향)
+    }
+  }
+  function trackRogunSfx(l, r, sr) {
+    const K = synthKit(l, r, sr, 91), NOTE = K.NOTE, add = K.add;
+    [0.02, 0.16, 0.3, 0.44].forEach((t, i) => add(t, 0.03, 3000, 0.45, 0, (i % 2 ? 0.3 : -0.3), 110)); // 째깍 ×4
+    add(0.6, 0.5, NOTE(89), 0.4, 0, 0, 3); add(0.6, 0.5, NOTE(101), 0.12, 0, 0, 4); // 딩!
+  }
+  function stageAnnaSfx(l, r, sr) {
+    const K = synthKit(l, r, sr, 93), NOTE = K.NOTE, add = K.add;
+    [0.02, 0.08, 0.14].forEach((t) => add(t, 0.12, 0, 0.35, 3, 0, 30)); // 찰랑
+    [62, 65, 69, 74, 77, 81].forEach((n, k) => add(0.28 + k * 0.08, 0.4, NOTE(n), 0.22, 1, (k - 2.5) * 0.15, 5)); // 오르는 아르페지오
+  }
+  function sunriseHaenaSfx(l, r, sr) {
+    const K = synthKit(l, r, sr, 95), NOTE = K.NOTE, add = K.add;
+    [[0.02, 81], [0.22, 85], [0.42, 88]].forEach(([t, n]) => { add(t, 0.6, NOTE(n), 0.3, 0, 0, 3); add(t, 0.4, NOTE(n + 12), 0.08, 0, 0, 5); }); // 딩-동-댕
+    [69, 73, 76, 81].forEach((n, k) => add(0.66, 0.5, NOTE(n), 0.18, 1, (k - 1.5) * 0.3, 4)); // 밝은 화음(A)
+  }
+  function poolDetaSfx(l, r, sr) {
+    const K = synthKit(l, r, sr, 97), NOTE = K.NOTE, add = K.add;
+    add(0.02, 0.45, 0, 0.6, 3, 0, 7); // 촤악
+    [0.5, 0.72].forEach((t) => [64, 68, 71, 76].forEach((n, k) => add(t, 0.18, NOTE(n), 0.16, 4, (k - 1.5) * 0.3, 12))); // 신스 스탭 ×2
+  }
+  function skateWoadSfx(l, r, sr) {
+    const K = synthKit(l, r, sr, 99), NOTE = K.NOTE, add = K.add;
+    add(0.02, 0.1, 0, 0.6, 3, 0, 40); add(0.02, 0.12, 160, 0.5, 0, 0, 30, 90); // 착지 탁!
+    [0.2, 0.42, 0.64].forEach((t, i) => add(t, 0.2, NOTE(78), 0.3 * Math.pow(0.55, i), 1, (i % 2 ? 0.5 : -0.5), 10)); // 딜레이 메아리 ×3
+    [66, 69, 73, 78].forEach((n, k) => add(0.7, 0.4, NOTE(n), 0.18, 1, (k - 1.5) * 0.3, 4)); // 화음(F#m)
   }
   // 11-24 베리 확대 연출 끝: 마라카스 샤카샤카 두 번(잡음 짧게 4번) + 톡(나무 소리)
   function maracaBerriSfx(l, r, sr) {

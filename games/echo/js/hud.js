@@ -71,6 +71,15 @@
     ['js/pack_assist_voice.js', 'js/assist_voice.js'].forEach((u) => { const sc = document.createElement('script'); sc.src = u; sc.async = false; document.head.appendChild(sc); });
   };
   H.sselVoice = function (text) { try { return !!(TG.SV && TG.SV.say(text)); } catch (e) { return false; } };
+  // 12-07 광장 끊김(오드광장 기록 4절): CSS 애니메이션 다시 틀기 — 예전 「class 빼기 → offsetWidth 읽기 → 다시 넣기」는 3.2초마다 화면 전체 배치를 억지로 계산(폰에서 한 프레임 멈칫).
+  //   같은 keyframes 두 벌(css: sselPop/sselPopB + sselBob/sselBobB, popInSsel/popInSsel2 — 기준처럼 pop 동안 흔들기가 0.55초 기다렸다 시작. 광장 쎌(#sselTitle)의 sselWave 는 기준도 이어 돌아 이름 그대로)을 부를 때마다 번갈아 씀 — 이름이 바뀌면 브라우저가 처음부터 다시 돌림(강제 배치·빈 프레임 없음, 검토 B ①② · 재검토)
+  //   쎌 그림: class pop ↔ popB (처음엔 pop) · 말풍선: class gtxtB 켜고 끄기
+  function replay(el, bubble) {
+    if (bubble) { el.classList.toggle('gtxtB'); return true; }
+    if (el.classList.contains('pop')) { el.classList.remove('pop'); el.classList.add('popB'); }
+    else { el.classList.remove('popB'); el.classList.add('pop'); }
+    return true;
+  }
   // el 안 쎌 그림을 face 표정으로. pop=true 면 통통 튀며 다시 등장
   H.sselFace = function (el, face, pop) {
     if (!el) return;
@@ -80,7 +89,7 @@
     const src = SSEL_DIR + face + '.webp';
     if (im.getAttribute('src') !== src) im.setAttribute('src', src);
     im.dataset.face = face;
-    if (pop) { im.classList.remove('pop'); void im.offsetWidth; im.classList.add('pop'); }
+    if (pop) { if (!replay(im)) { im.classList.remove('pop'); void im.offsetWidth; im.classList.add('pop'); } }
   };
   // 11-19 타이틀 = 톱니골 광장(모두의 출발지). tut = 튜토리얼(방송 파이프 굴) 끝냈나, back = 던전에서 막 돌아옴
   let hubTut = false, hubBack = false, hubNext = '';
@@ -118,7 +127,8 @@
     TG.DUNGEON_ORDER.forEach((id) => {
       const d = TG.DUNGEONS[id], b = document.createElement('button'); b.type = 'button'; b.className = 'dunB' + (d.open ? '' : ' lock') + (id === cur ? ' on' : ''); b.dataset.dun = id; b.style.setProperty('--dc', d.color);
       const done = d.tut ? 0 : DN.cleared(id);
-      b.innerHTML = '<i></i><span class="tx"><b></b><small></small></span>'; // 이름 한 줄 · 설명 아래 줄(낱말 중간 끊김 X — 검수 지적)
+      b.innerHTML = '<span class="dimg"></span><span class="tx"><b></b><small></small></span>'; // 12-08 색 점 → 던전 그림(작은 판 s/)
+      b.querySelector('.dimg').style.backgroundImage = 'url(assets/img/dungeon/s/' + id + '.jpg)'; // 이름 한 줄 · 설명 아래 줄(낱말 중간 끊김 X — 검수 지적)
       b.querySelector('b').textContent = d.name; b.querySelector('small').textContent = !d.open ? d.ownerName + ' · 곧 열려요' : d.tut ? '연습 던전 · 모두' : d.ownerName + ' 던전 · 도장 ' + done + '/' + TG.LEVEL_MAX;
       if (d.open) b.addEventListener('click', (e) => { e.stopPropagation(); TG.A.ui(1.0); DN.select(id, DN.sel.dun === id ? DN.sel.lv : Math.min(DN.cleared(id) + 1, DN.maxPick(id))); H.dunRender(); }); // 11-26 대표: 베타도 던전 고르면 도전할 단계(처음이면 1)로 — 전엔 maxPick 이라 베타에선 10(???)으로 바로 감
       H.dunList.appendChild(b);
@@ -138,6 +148,7 @@
       const L = TG.LEVELS[DN.sel.lv], stars = Math.min(5, Math.ceil(DN.sel.lv / 2));
       H.lvInfo.textContent = (TG.beta() ? '베타 · 모든 단계 열림 · ' : '') + DN.levelName(DN.sel.lv, cur) + ' · ' + L.note + ' · 이쯤이면 편해요 ' + '★'.repeat(stars) + '☆'.repeat(5 - stars) + ' (Lv ' + L.lv + '+)' + ' · 깨면 ' + L.gear;
     }
+    H.dunPre(cur); // 12-08 고른 던전 큰 그림 미리 받기(입장 카드가 바로 뜨게)
     H.dunGo.querySelector('span').textContent = (lvs ? d.name + ' · ' + DN.levelName(DN.sel.lv, cur) : d.name) + ' 가기';
   };
   // 11-24 톱니 지갑(js/wallet.js): 톱니 레벨 숫자 크게(v8 13-4 「화면엔 톱니 레벨만 숫자 크게」) · 오늘 판 수(8판 상한) · 6등급 칸 · 합치기 5→1 · 보호자 한 줄(v8 「하루 톱니 주머니 상한」)
@@ -205,7 +216,7 @@
     H.walNote.textContent = ((W.data.gift | 0) ? '베타 선물 톱니 ' + W.data.gift + '개 받았어요 · ' : '') + '같은 톱니 5개 → 윗등급 1개 · 보호자께: 하루 ' + W.DAY_FULL + '판까지 톱니 100%, 그 뒤엔 30% — 쎌이 쉬는 시간을 안내해요';
   };
   // ── 11-30 능력 별 화면(능력별_20261130 기획 1장 · 회의록 「아이가 보는 화면 1장」): 남은 별 · 큰 칸 4개(확성기·방패·신발·박자 바늘) · 동그라미 25개(10 큰·10 중간·5 작은) · −1 · 골고루 · 다 꺼내기(공짜) · 좋아! · 쎌 한 줄(게임 안 쎌 반말)
-  //   그림은 코드 도형(SVG) + 기존 쎌 표정 — 크레딧 0. 판 안에서는 안 열림(광장 지갑 화면에서만)
+  //   그림은 코드 도형(SVG) + 기존 쎌 표정. 판 안에서는 안 열림(광장 지갑 화면에서만)
   const ST_ICO = {
     power: '<svg viewBox="0 0 48 48"><path d="M8 19 h7 l15 -9 v28 l-15 -9 h-7 z" fill="#ff8a5b" stroke="#1b1424" stroke-width="3" stroke-linejoin="round"/><path d="M35 17 q5 7 0 14 M39 12 q9 12 0 24" fill="none" stroke="#1b1424" stroke-width="3" stroke-linecap="round"/></svg>',
     guard: '<svg viewBox="0 0 48 48"><path d="M24 5 l16 6 v11 c0 11 -7 18 -16 21 c-9 -3 -16 -10 -16 -21 v-11 z" fill="#5fc6ff" stroke="#1b1424" stroke-width="3" stroke-linejoin="round"/><path d="M24 12 v25 M15 20 h18" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity="0.85"/></svg>',
@@ -522,7 +533,7 @@
         const [f, s] = lines[titleI % lines.length];
         txt.textContent = s; H.sselFace(box, f, true);
         if (!titleSaid[s] && H.sselVoice(s)) titleSaid[s] = 1;   // 11-14 목소리: 타이틀이 보이는 동안 줄마다 한 번만 (소리 켜지기 전 줄은 다음 바퀴에)
-        const g = box.querySelector('.gtxt'); if (g) { g.style.animation = 'none'; void g.offsetWidth; g.style.animation = ''; }
+        const g = box.querySelector('.gtxt'); if (g && !replay(g, true)) { g.style.animation = 'none'; void g.offsetWidth; g.style.animation = ''; }
         titleI++;
       } else titleSaid = {};   // 타이틀을 떠나면 다음에 다시 들려줌
       titleTO = setTimeout(tick, 3200);
@@ -813,6 +824,23 @@
   }
 
   // 배너
+  // 12-08 던전 입장 카드: 그림 + 이름 + 단계 + 한 줄(그림만 — 규칙·기록과 무관). 그림을 못 받았으면 false(예전 띠로)
+  const dunImg = {};
+  H.dunPre = function (id) { if (!id || dunImg[id]) return; const im = new Image(); im.src = 'assets/img/dungeon/' + id + '.jpg'; dunImg[id] = im; };
+  let cardTO = null, cardTO2 = null;
+  H.showDunCard = function (d, lvTxt, sub, dur) {
+    const el = document.getElementById('dunCard'); if (!el || !d) return false;
+    H.dunPre(d.id); const im = dunImg[d.id]; if (!im || !im.complete || !im.naturalWidth) return false;
+    el.querySelector('img').src = im.src; el.querySelector('.dcName').textContent = d.name;
+    const lv = el.querySelector('.dcLv'); lv.textContent = lvTxt || ''; lv.style.display = lvTxt ? '' : 'none';
+    el.querySelector('.dcSub').textContent = sub || ''; el.style.setProperty('--dc', d.color || '#e5352b');
+    el.className = ''; void el.offsetWidth; el.className = 'show';
+    clearTimeout(cardTO); clearTimeout(cardTO2);
+    cardTO = setTimeout(() => { el.className = 'out'; }, (dur || 1.4) * 1000);
+    cardTO2 = setTimeout(() => { el.className = 'hide'; }, (dur || 1.4) * 1000 + 450);
+    return true;
+  };
+  H.hideDunCard = function () { const el = document.getElementById('dunCard'); clearTimeout(cardTO); clearTimeout(cardTO2); if (el) el.className = 'hide'; };
   let bannerTO = null;
   H.showBanner = function (text, sub, cls, dur) {
     const b = H.banner;

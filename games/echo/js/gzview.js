@@ -188,6 +188,7 @@
   };
   V.place = function () {
     if (!btn || btn.classList.contains('hide')) return;
+    if (getComputedStyle(btn).display === 'none') return; // 12-07 에코 제로 광장 끊김: 버튼이 CSS 로 숨겨진 동안(광장 body.pz2 — 전체화면은 ☰ 안) 0.4초마다·글자 바뀔 때마다 화면 요소 전부 훑던 것 건너뜀. 다시 보이면 body class 바뀜 → 아래 MutationObserver 가 바로 자리 잡음
     const sz = btn.offsetWidth || 30, g = V.cfg.gap != null ? V.cfg.gap : 12;
     const a = V.cfg.anchor && D.querySelector(V.cfg.anchor);
     let r = a && a.getClientRects().length ? a.getBoundingClientRect() : null;

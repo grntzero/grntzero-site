@@ -17,7 +17,18 @@
     uThick: { value: 2.5 },
     uRes: { value: new T.Vector2(1280, 720) },
     uTime: { value: 0 },
+    uCut: { value: new T.Vector4(0, 0, -1, 0) },
+    uCutB: { value: new T.Vector4(-1, 0, 6, 0.5) }, // 12-10 대표 2차 「철근 자체가 안 보이게 — 맵이 (주인공·몬스터를) 안 가리게」: 판 범위 x·z 반폭, 판 안 물체 높이 한계, 남길 턱 높이. x<0 이면 끔 // 12-10 대표 「물체에 가려지면 자동으로 투명」: 주인공 화면 자리 xy(NDC)·깊이·반지름 — z<0 이면 끔(arena.js AR.update 가 매 프레임)
   };
+  R.CUT_ON = false; // 맵 만드는 동안 true → 그때 만든 툰 재질은 주인공을 가리면 점점이 뚫림(체 무늬 — 반투명 정렬 없음)
+  const CUT_GLSL = 'uniform vec4 uCut; uniform vec2 uRes;\n' +
+      'float cutBayer(vec2 p){ vec2 q = mod(floor(p), 4.0); float b = mod(q.x * 2.0 + q.y * 3.0, 4.0) + mod(q.y, 2.0) * 4.0 + mod(q.x, 2.0) * 8.0; return (b + 0.5) / 16.0; }\n' +
+      'uniform vec4 uCutB;\n' +
+      '// 판(움직이는 곳)을 가리는 맵 조각은 통째로 안 그림: 카메라→이 점 시선이 판 바닥에 닿고, (판 밖 물체면 턱 높이 위 · 판 안 물체면 높이 한계 위)\n' +
+      'void cutTest(float vz, vec3 w){ if (uCutB.x > 0.0 && w.y > uCutB.w && cameraPosition.y > w.y) { vec3 d = w - cameraPosition; vec3 g = cameraPosition + d * (cameraPosition.y / (cameraPosition.y - w.y));\n' +
+      '    bool gin = abs(g.x) < uCutB.x && abs(g.z) < uCutB.y; bool win = abs(w.x) < uCutB.x - 0.6 && abs(w.z) < uCutB.y - 0.6; if (gin && (!win || w.y > uCutB.z)) discard; }\n' +
+      '  if (uCut.z < 0.0) return; vec2 nd = gl_FragCoord.xy / uRes * 2.0 - 1.0; vec2 dd = (nd - uCut.xy) * vec2(uRes.x / uRes.y, 1.0);\n' +
+      '  float k = (w.y > 0.25 ? smoothstep(0.45, 1.5, uCut.z - vz) : smoothstep(1.2, 2.6, uCut.z - vz)) * (1.0 - smoothstep(uCut.w * 0.7, uCut.w, length(dd))); if (k * 0.8 > cutBayer(gl_FragCoord.xy)) discard; }\n';
 
   // 3단 툰 그라데이션 (그늘·중간·밝음)
   const g = new Uint8Array([105, 175, 255]);
@@ -39,6 +50,7 @@
       side: o.side || T.FrontSide,
     });
     m.userData.flash = { value: 0 };
+    const cut = o.cut != null ? !!o.cut : R.CUT_ON; m.userData.cut = cut;
     const P = {
       gain: (o.gain != null ? o.gain : 1).toFixed(3),
       gamma: (o.gamma != null ? o.gamma : 1).toFixed(3),
@@ -48,18 +60,21 @@
       teal: o.teal ? 1 : 0,
       inst: o.inst ? 1 : 0,
       key: o.key || '',
+      cut: cut ? 1 : 0,
     };
     m.onBeforeCompile = function (sh) {
       sh.uniforms.uLightView = R.U.uLightView;
       sh.uniforms.uTime = R.U.uTime;
       sh.uniforms.uFlash = m.userData.flash;
+      if (P.cut) { sh.uniforms.uCut = R.U.uCut; sh.uniforms.uCutB = R.U.uCutB; sh.uniforms.uRes = R.U.uRes; }
       let vs = sh.vertexShader, fs = sh.fragmentShader;
       vs = vs.replace('#include <common>', '#include <common>\nuniform float uTime;\n' +
-        (P.inst ? 'attribute float aFlash; varying float vFlash;\n' : '') + (o.vHead || ''));
+        (P.inst ? 'attribute float aFlash; varying float vFlash;\n' : '') + (P.cut ? 'varying vec3 vCutW;\n' : '') + (o.vHead || ''));
+      if (P.cut) vs = vs.replace('#include <project_vertex>', '#include <project_vertex>\n{ vec4 cw = vec4(transformed, 1.0);\n#ifdef USE_INSTANCING\n cw = instanceMatrix * cw;\n#endif\n vCutW = (modelMatrix * cw).xyz; }');
       vs = vs.replace('#include <begin_vertex>', '#include <begin_vertex>\n' + (P.inst ? 'vFlash = aFlash;\n' : '') + (o.vMain || ''));
       fs = fs.replace('#include <common>', '#include <common>\nuniform vec3 uLightView; uniform float uFlash; uniform float uTime;\n' +
-        (P.inst ? 'varying float vFlash;\n' : '') + (o.fHead || ''));
-      let col = '#include <map_fragment>\n' +
+        (P.inst ? 'varying float vFlash;\n' : '') + (P.cut ? 'varying vec3 vCutW;\n' + CUT_GLSL : '') + (o.fHead || ''));
+      let col = (P.cut ? 'cutTest(vViewPosition.z, vCutW);\n' : '') + '#include <map_fragment>\n' +
         'diffuseColor.rgb = pow(max(diffuseColor.rgb, vec3(0.0)), vec3(' + P.gamma + ')) * ' + P.gain + ';\n' +
         '{ float lum = dot(diffuseColor.rgb, vec3(0.2126,0.7152,0.0722)); diffuseColor.rgb = max(mix(vec3(lum), diffuseColor.rgb, ' + P.sat + '), 0.0); }\n';
       if (P.teal) {
@@ -114,10 +129,10 @@
   // 굵은 검정 외곽선 (뒤집은 껍데기 + 화면 공간 일정 두께). scale: 두께 배율
   const outlineCache = {};
   // zp: 깊이 밀기(기본 0.0025). 큰 모델(박동탑)은 작게 줘야 선이 제 몸 뒤로 숨지 않음
-  R.outlineMat = function (scale, zp) {
+  R.outlineMat = function (scale, zp, cut) {
     scale = scale || 1;
     zp = zp || 0.0025;
-    const key = scale.toFixed(2) + (zp !== 0.0025 ? '_' + zp : '');
+    const key = scale.toFixed(2) + (zp !== 0.0025 ? '_' + zp : '') + (cut ? '_cut' : '');
     if (outlineCache[key]) return outlineCache[key];
     const m = new T.MeshBasicMaterial({ color: 0x17121f, side: T.BackSide });
     m.onBeforeCompile = function (sh) {
@@ -133,7 +148,8 @@
           '  vec2 d = cN.xy * uRes; float L = length(d);\n' +
           '  if (L > 1e-6) { d /= L; gl_Position.xy += d * uThick * ' + scale.toFixed(2) + ' * 2.0 / uRes * gl_Position.w; }\n' +
           '  gl_Position.z += ' + zp.toFixed(5) + ' * gl_Position.w;\n' +
-          '}');
+          '}' + (cut ? '\nvCutZ = -mvPosition.z;\n{ vec4 cw = vec4(transformed, 1.0);\n#ifdef USE_INSTANCING\n cw = instanceMatrix * cw;\n#endif\n vCutW = (modelMatrix * cw).xyz; }' : ''));
+      if (cut) { sh.uniforms.uCut = R.U.uCut; sh.uniforms.uCutB = R.U.uCutB; sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying float vCutZ; varying vec3 vCutW;'); sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vCutZ; varying vec3 vCutW;\n' + CUT_GLSL).replace('void main() {', 'void main() {\n  cutTest(vCutZ, vCutW);'); }
     };
     m.customProgramCacheKey = () => 'outline' + key;
     outlineCache[key] = m;
@@ -143,17 +159,17 @@
   // 메시에 외곽선 껍데기 붙이기 (같은 부모, 같은 변환). InstancedMesh·SkinnedMesh 지원
   R.addOutline = function (mesh, scale) {
     R.addOutlineNormals(mesh.geometry);
-    let o;
+    let o; const cut = !!(mesh.material && mesh.material.userData && mesh.material.userData.cut); const om = (s) => R.outlineMat(s, undefined, cut); // 12-10 가림 투명: 몸이 뚫리면 외곽선도 같이
     if (mesh.isSkinnedMesh) {
-      o = new T.SkinnedMesh(mesh.geometry, R.outlineMat(scale));
+      o = new T.SkinnedMesh(mesh.geometry, om(scale));
       o.bind(mesh.skeleton, mesh.bindMatrix);
       o.frustumCulled = false;
     } else if (mesh.isInstancedMesh) {
-      o = new T.InstancedMesh(mesh.geometry, R.outlineMat(scale), mesh.instanceMatrix.count);
+      o = new T.InstancedMesh(mesh.geometry, om(scale), mesh.instanceMatrix.count);
       o.instanceMatrix = mesh.instanceMatrix;
       o.frustumCulled = false;
     } else {
-      o = new T.Mesh(mesh.geometry, R.outlineMat(scale));
+      o = new T.Mesh(mesh.geometry, om(scale));
     }
     o.position.copy(mesh.position); o.quaternion.copy(mesh.quaternion); o.scale.copy(mesh.scale);
     o.castShadow = false; o.receiveShadow = false;

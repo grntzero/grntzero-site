@@ -279,14 +279,19 @@ body.ended #btnBig, body.ended #btnSnd, body.ended #stick, body.ended #keyHint, 
 .ssel .sselImg { display: block; width: auto; flex: none; filter: drop-shadow(0 3px 0 rgba(27,20,36,0.55)); transform-origin: 50% 100%; -webkit-user-drag: none; user-select: none; }
 .ssel .sselImg.noimg { visibility: hidden; width: 0 !important; }
 .ssel .sselImg.pop { animation: sselPop 0.55s cubic-bezier(.2,1.6,.4,1), sselBob 1.5s ease-in-out 0.55s infinite; }
+.ssel .sselImg.popB { animation: sselPopB 0.55s cubic-bezier(.2,1.6,.4,1), sselBobB 1.5s ease-in-out 0.55s infinite; } /* 12-07 끊김: pop ↔ popB 번갈아(이름이 바뀌면 강제 배치·빈 프레임 없이 처음부터 — js/hud.js replay) */
 .ssel .gtxt { position: relative; display: flex; flex-direction: column; line-height: 1.18; background: #fff; color: var(--ink); border: 3px solid var(--ink); border-radius: calc(16px * var(--s)); box-shadow: 0 3px 0 var(--ink);
   padding: calc(4px * var(--s)) calc(12px * var(--s)) calc(5px * var(--s)); word-break: keep-all; animation: popInSsel 0.3s cubic-bezier(.2,1.6,.4,1); }
 .ssel .gtxt b { font-size: calc(12px * var(--s)); color: #e5352b; letter-spacing: 1px; }
 .ssel .gtxt span { font-size: calc(16px * var(--s)); }
 @keyframes sselPop { 0% { transform: translateY(18%) scale(0.55, 0.45); } 45% { transform: translateY(-14%) scale(0.92, 1.12); } 70% { transform: translateY(0) scale(1.08, 0.92); } 100% { transform: none; } }
+@keyframes sselPopB { 0% { transform: translateY(18%) scale(0.55, 0.45); } 45% { transform: translateY(-14%) scale(0.92, 1.12); } 70% { transform: translateY(0) scale(1.08, 0.92); } 100% { transform: none; } }
 @keyframes sselBob { 0%,100% { transform: translateY(0) scale(1, 1); } 50% { transform: translateY(-5%) scale(0.98, 1.02); } }
+@keyframes sselBobB { 0%,100% { transform: translateY(0) scale(1, 1); } 50% { transform: translateY(-5%) scale(0.98, 1.02); } }
 @keyframes sselWave { 0%,100% { transform: rotate(-6deg); } 50% { transform: rotate(6deg); } }
 @keyframes popInSsel { 0% { transform: scale(0.3); opacity: 0; } 100% { transform: scale(1); opacity: 1; } }
+@keyframes popInSsel2 { 0% { transform: scale(0.3); opacity: 0; } 100% { transform: scale(1); opacity: 1; } } /* 12-07 같은 것 두 벌(말풍선 다시 틀기 — .gtxt.gtxtB) */
+.ssel .gtxt.gtxtB { animation-name: popInSsel2; }
 /* 게임 중: 얼굴·소리 칸 아래 왼쪽 */
 #grunt { position: absolute; z-index: 26; left: max(env(safe-area-inset-left, 0px), calc(8px * var(--s))); top: calc(102px * var(--s)); display: flex; align-items: center; gap: calc(4px * var(--s)); max-width: 46vw; }
 #grunt .sselImg { height: min(calc(82px * var(--s)), 21vh); }
@@ -301,6 +306,7 @@ body.lefty #grunt { left: max(env(safe-area-inset-left, 0px), calc(8px * var(--s
 #sselTitle .sselImg { height: min(calc(86px * var(--s)), 21vh); }
 #sselTitle .sselImg.wave { animation: sselWave 1.1s ease-in-out infinite; }
 #sselTitle .sselImg.wave.pop { animation: sselPop 0.55s cubic-bezier(.2,1.6,.4,1), sselWave 1.1s ease-in-out 0.55s infinite; }
+#sselTitle .sselImg.wave.popB { animation: sselPopB 0.55s cubic-bezier(.2,1.6,.4,1), sselWave 1.1s ease-in-out 0.55s infinite; }
 #sselTitle .gtxt { order: -1; width: max-content; max-width: calc(210px * var(--s)); }
 #sselTitle .gtxt::after { content: ""; position: absolute; right: calc(34px * var(--s)); bottom: calc(-9px * var(--s)); width: calc(12px * var(--s)); height: calc(12px * var(--s)); background: #fff; border-right: 3px solid var(--ink); border-bottom: 3px solid var(--ink); transform: rotate(45deg); }
 /* 결과: 패널 오른쪽 아래에 붙어서 (왼쪽은 SEFO 자리) */
@@ -425,6 +431,11 @@ body:not(.touch) #btnSnd { opacity: 0.85; }
 #charPick .atkB.poy.on { background: linear-gradient(#b8f5cf, #5fd38a 60%, #2f9a58); color: #10291a; } /* 12-01 3인주인공 */
 #charPick .atkB.loki.on { background: linear-gradient(#fff0a8, #ffc21c 60%, #d99a00); color: #2a1f05; }
 #charPick .atkB.killaton.on { background: linear-gradient(#d6dcff, #8999e8 60%, #5a68c0); color: #151a33; }
+#charPick .atkB.rogun.on { background: linear-gradient(#d6e4ff, #3d7bff 60%, #1f4fc0); color: #fff; } /* 12-06 주민4플레이 */
+#charPick .atkB.annaconda.on { background: linear-gradient(#ffd6ea, #f2459b 60%, #b8216c); color: #fff; }
+#charPick .atkB.haena.on { background: linear-gradient(#ffe6c2, #ff9a3d 60%, #d06a10); color: #2a1505; }
+#charPick .atkB.deta.on { background: linear-gradient(#eaffc4, #b8f23a 60%, #7fb81a); color: #1a2a05; }
+#charPick .atkB.woad.on { background: linear-gradient(#ffd0b8, #ff6f61 60%, #d8453a); color: #fff; } /* 12-07 오드 */
 #charPick .atkB.busy { opacity: 0.55; } /* 주인공 모델 받는 중 (js/game.js setHeroNow) */
 #charPick .atkB.busy .ol::after { content: '…'; }
 body.heroWait #startBtn { opacity: 0.55; pointer-events: none; }
@@ -904,6 +915,30 @@ body.pz2 #sselTitle .gtxt::after { right: auto; left: calc(-9px * var(--s)); bot
 #pzMenu #atkPick .atkB { font-size: calc(16px * var(--s)); padding: calc(4px * var(--s)) calc(8.5px * var(--s)); }
 #pzFs { color: #fff; background: rgba(98,68,190,.92); font-size: calc(15px * var(--s)); padding: calc(4px * var(--s)) calc(10px * var(--s)); align-self: flex-start; }
 #pzMenuClose { align-self: center; font-size: calc(16px * var(--s)); padding: calc(4px * var(--s)) calc(22px * var(--s)); }
+/* 12-07 ☰ 주인공 = 얼굴 그림 칸 두 묶음(js/plaza.js hgBuild — 같은 data-hero 단추를 옮겨 씀). 폰 가로 한 화면에 13명 + 함께·던전 줄 */
+#pzMenu #pzHeroGrid { display: flex; flex-direction: column; gap: calc(2px * var(--s)); width: 100%; }
+#pzHeroGrid .pzHgL { display: flex; align-items: baseline; justify-content: space-between; gap: calc(10px * var(--s)); font-size: calc(12.5px * var(--s)); color: #fff; letter-spacing: 0.3px; }
+#pzHeroGrid .pzHgNow { font-size: calc(12.5px * var(--s)); color: #ffd23f; font-weight: 900; }
+#pzHeroGrid .pzHgG { display: flex; flex-wrap: wrap; gap: calc(5px * var(--s)); margin-bottom: calc(2px * var(--s)); }
+#charPick #pzHeroGrid .atkB.pzHg { display: flex; flex-direction: column; align-items: center; justify-content: flex-start; gap: calc(1px * var(--s)); width: calc(54px * var(--s)); min-width: 44px; min-height: 48px; padding: calc(3px * var(--s)) 0 calc(2px * var(--s)); border-width: 2.5px; border-radius: calc(13px * var(--s)); position: relative; }
+#pzHeroGrid .pzHg .pzHgF { display: block; width: calc(38px * var(--s)); height: calc(38px * var(--s)); min-width: 30px; min-height: 30px; border-radius: 50%; border: 3px solid var(--pc, #e5352b); background: #3a2f4e; overflow: hidden; box-sizing: border-box; }
+#pzHeroGrid .pzHg .pzHgF i { display: block; width: 100%; height: 100%; background-repeat: no-repeat; background-color: #4a3d60; }
+#pzHeroGrid .pzHg .ol { font-size: calc(12px * var(--s)); white-space: nowrap; line-height: 1.05; }
+#pzHeroGrid .pzHg.on .pzHgF { border-color: #ffd23f; box-shadow: 0 0 0 2px #1b1424, 0 0 10px 2px rgba(255, 210, 63, 0.85); }
+#pzHeroGrid .pzHg.on::after { content: '지금'; position: absolute; top: calc(-6px * var(--s)); right: calc(-4px * var(--s)); font-size: calc(10px * var(--s)); line-height: 1; padding: 2px 4px; border-radius: 8px; background: #ffd23f; color: #1b1424; border: 2px solid #1b1424; font-weight: 900; }
+#pzHeroGrid .pzHg.busy .pzHgF { opacity: 0.6; }
+#charPick .atkSeg.pzHgOld { display: none; }
+#charPick #pzHeroGrid .atkB.pzHg { font: inherit; color: #fff; border: 2.5px solid var(--ink); box-shadow: 0 3px 0 var(--ink); cursor: pointer; } /* 검토 B ④: .atkSeg 밖으로 옮겨져 잃은 공통 단추 모양(테두리·그림자) 그대로 */
+#charPick #pzHeroGrid .atkB.pzHg:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--ink); }
+/* 검토 B ⑤: 낮은 화면(작은 폰 가로 320px 등)은 ☰ 안이 스크롤 없이 들어가게 칸을 줄임(누르는 칸 44px 은 지킴) */
+@media (max-height: 360px) {
+  #pzHeroGrid .pzHgL { font-size: calc(11px * var(--s)); }
+  #pzHeroGrid .pzHgG { gap: calc(4px * var(--s)); margin-bottom: 0; }
+  #charPick #pzHeroGrid .atkB.pzHg { width: calc(50px * var(--s)); min-height: 44px; padding: 2px 0 1px; }
+  #pzHeroGrid .pzHg .pzHgF { width: calc(30px * var(--s)); height: calc(30px * var(--s)); min-width: 26px; min-height: 26px; border-width: 2.5px; }
+  #pzHeroGrid .pzHg .ol { font-size: calc(11px * var(--s)); }
+  #pzMenu { gap: calc(4px * var(--s)); padding-top: calc(6px * var(--s)); padding-bottom: calc(6px * var(--s)); }
+}
 /* 확대: 접기 */
 body.pzZoom #title .logo { transform: translateY(-140%); opacity: 0; }
 body.pzZoom #pzMenuBtn { transform: translateY(-160%); opacity: 0; pointer-events: none; }
@@ -1065,6 +1100,19 @@ body.panelOpen #petBub, body.cardsOpen #petBub, body.cine #petBub { display: non
 :is(#pzIcons, #pzIconsL) .pzIcG { width: var(--ic); height: var(--ic); box-sizing: border-box; border: 2.5px solid #fff; border-radius: 13px; display: flex; align-items: center; justify-content: center; box-shadow: 0 3px 8px rgba(30,20,60,.35), inset 0 -4px 0 rgba(0,0,0,.18); background: linear-gradient(#8f6ff0, #6244be); }
 :is(#pzIcons, #pzIconsL) .pzIcG svg { width: 74%; height: 74%; display: block; }
 #pzIcons .icWal .pzIcG { background: linear-gradient(#ffcf6a, #e39a12); }
+/* 12-10 대표: 지갑 왼쪽 「캐릭터」 칸 — 지갑과 같은 줄, 왼쪽에 붙음(소리 방울의 자동|수동 처럼) */
+#pzIcons .pzWalWrap { position: relative; display: flex; flex-direction: column; align-items: center; }
+#pzIcons .icHero { position: absolute; top: 0; right: calc(100% + max(6px, calc(8px * var(--s)))); }
+#pzIcons .icHero .pzIcG { background: linear-gradient(#ff8fb8, #e0457e); }
+/* 12-10 「캐릭터」 칸 위 「공성전」(시험판 pvp.html) */
+#pzIcons .icPvp { position: absolute; bottom: calc(100% + max(5px, calc(8px * var(--s)))); right: calc(100% + max(6px, calc(8px * var(--s)))); }
+#pzIcons .icPvp .pzIcG { background: linear-gradient(#b48cff, #6a3fd6); }
+body.pzHeroOnly #pzIcons .icPvp { visibility: hidden; }
+#pzIcons .icCoop { position: absolute; bottom: calc(100% + max(5px, calc(8px * var(--s)))); right: calc(200% + 2 * max(6px, calc(8px * var(--s)))); } /* 12-15 같이 깨기(보스전 시험판): 공성전 왼쪽 */
+#pzIcons .icCoop .pzIcG { background: linear-gradient(#7fe0c0, #2f9f86); }
+body.pzHeroOnly #pzIcons .icCoop { visibility: hidden; }
+/* 캐릭터 칸으로 열면 ☰ 안에서 주인공 얼굴 칸만 */
+body.pzHeroOnly #pzMenu > :not(#charPick):not(#pzMenuClose), body.pzHeroOnly #pzMenu #charPick > :not(#pzHeroGrid) { display: none !important; }
 #pzIcons .icAtk .pzIcG { background: linear-gradient(#5fdc8c, #23a35a); }
 #pzIcons .icAtk.man .pzIcG { background: linear-gradient(#9a8fb0, #625877); }
 #pzIcons .pzIcV { font-size: calc(var(--ic) * 0.36); line-height: 1; letter-spacing: -0.5px; }
@@ -1116,3 +1164,65 @@ body:not(.pz2) #pzIconsL { display: none !important; }
 #pzAtkSeg .aSB.on { opacity: 1; background: linear-gradient(#5fdc8c, #23a35a); box-shadow: inset 0 -3px 0 rgba(0,0,0,.2); }
 #pzAtkSeg .aSB[data-aseg="manual"].on { background: linear-gradient(#b6a3ff, #7a5fd6); }
 #pzAtkSeg .aSB:active { transform: scale(0.93); }
+
+/* 12-08 던전 고르기: 색 점 → 던전 그림 카드(assets/img/dungeon/s) · 5칸(세로 좁으면 4칸) */
+#dunPick .dunPanel { width: min(96vw, calc(900px * var(--s))); }
+#dunList { grid-template-columns: repeat(5, 1fr); gap: calc(6px * var(--s)); }
+#dunList .dunB { flex-direction: column; align-items: stretch; gap: 0; padding: 0; overflow: hidden; }
+#dunList .dunB .dimg { display: block; height: calc(44px * var(--s)); background: #ddd center / cover no-repeat; border-bottom: 3px solid var(--ink); box-shadow: inset 0 calc(-5px * var(--s)) 0 var(--dc); }
+#dunList .dunB .tx { padding: calc(3px * var(--s)) calc(8px * var(--s)) calc(4px * var(--s)); }
+#dunList .dunB.on { outline: calc(3px * var(--s)) solid var(--yel); outline-offset: 1px; transform: translateY(-2px); }
+#dunList .dunB.on .dimg { filter: saturate(1.15) brightness(1.05); }
+#dunList .dunB.lock .dimg { filter: grayscale(1) opacity(0.5); }
+@media (max-aspect-ratio: 4/3) { #dunList { grid-template-columns: repeat(4, 1fr); } }
+#dunList .dunB b { font-size: calc(14px * var(--s)); } #dunList .dunB small { font-size: calc(10.5px * var(--s)); }
+
+/* 12-08 던전 입장 카드: 그림 + 이름 리본 + 단계 + 한 줄 → 위로 날아감 */
+#dunCard { position: absolute; inset: 0; z-index: 25; pointer-events: none; display: flex; align-items: center; justify-content: center; background: radial-gradient(ellipse at center, rgba(27,20,36,0.35), rgba(27,20,36,0.7)); }
+#dunCard.hide { display: none; }
+#dunCard .dcBox { width: min(64vw, calc(620px * var(--s)), 100vh); text-align: center; }
+#dunCard .dcImg { border: calc(5px * var(--s)) solid var(--ink); border-radius: calc(22px * var(--s)); overflow: hidden; background: #fff; box-shadow: 0 calc(7px * var(--s)) 0 var(--ink), 0 0 0 calc(4px * var(--s)) var(--dc) inset; aspect-ratio: 16 / 9; }
+#dunCard .dcImg img { width: 100%; height: 100%; object-fit: cover; display: block; }
+#dunCard .dcName { display: inline-block; margin-top: calc(-30px * var(--s)); position: relative; font-size: calc(42px * var(--s)); color: #fff; background: var(--dc); border: calc(4px * var(--s)) solid var(--ink); border-radius: 999px; padding: calc(2px * var(--s)) calc(34px * var(--s)); box-shadow: 0 calc(5px * var(--s)) 0 var(--ink); white-space: nowrap; }
+#dunCard .dcLv { margin-top: calc(8px * var(--s)); font-size: calc(19px * var(--s)); color: #ffd23f; }
+#dunCard .dcSub { margin-top: calc(4px * var(--s)); font-size: calc(16px * var(--s)); color: #fff; font-weight: 800; text-shadow: 0 2px 0 var(--ink), 0 0 6px rgba(0,0,0,0.6); }
+#dunCard.show { animation: dcBg 0.3s ease-out; }
+#dunCard.show .dcBox { animation: dcIn 0.55s cubic-bezier(.2,1.5,.4,1); }
+#dunCard.show .dcName { animation: dcName 0.7s cubic-bezier(.2,1.6,.4,1); }
+#dunCard.out { animation: dcBgOut 0.45s ease-in forwards; }
+#dunCard.out .dcBox { animation: dcOut 0.45s cubic-bezier(.5,-0.4,.8,.6) forwards; }
+@keyframes dcBg { from { opacity: 0; } to { opacity: 1; } }
+@keyframes dcBgOut { from { opacity: 1; } to { opacity: 0; } }
+@keyframes dcIn { 0% { transform: scale(0.3) rotate(-6deg); opacity: 0; } 100% { transform: scale(1) rotate(0); opacity: 1; } }
+@keyframes dcName { 0%, 35% { transform: scale(0); } 100% { transform: scale(1); } }
+@keyframes dcOut { 0% { transform: none; opacity: 1; } 100% { transform: translateY(-70vh) scale(0.5) rotate(4deg); opacity: 0; } }
+@media (max-height: 480px) { #dunList .dunB { flex-direction: row; } #dunList .dunB .dimg { flex: none; width: 18%; height: auto; border-bottom: 0; border-right: 2px solid var(--ink); box-shadow: inset calc(-4px * var(--s)) 0 0 var(--dc); } #dunList { gap: calc(4px * var(--s)); } #dunList .dunB .tx { padding: calc(3px * var(--s)) calc(5px * var(--s)); } #dunList .dunB b { font-size: calc(13px * var(--s)); letter-spacing: -0.3px; } #dunList .dunB small { font-size: calc(9.5px * var(--s)); letter-spacing: -0.3px; } } /* 휴대폰 가로: 그림을 왼쪽 작은 칸으로(예전 버튼 높이 그대로) */
+/* 12-10 검토 B: 캐릭터 칸으로 열면 창이 「캐릭터」 단추를 덮어 두 번 누르면 얼굴(데타)이 눌렸음 → 창을 아이콘 줄 왼쪽으로 비키고, 「캐릭터」 단추만 보이게(다시 누르면 닫힘) */
+body.pzHeroOnly #pzMenu { right: calc(max(8px, env(safe-area-inset-right, 0px)) + 44px + max(6px, calc(8px * var(--s))) + clamp(42px, calc(48px * var(--s)), 54px) + 6px); max-width: calc(100vw - 150px); }
+body.pzHeroOnly #pzIcons { visibility: visible; }
+body.pzHeroOnly #pzIcons .pzIc:not(.icHero), body.pzHeroOnly #pzIcons .pzAtkWrap { visibility: hidden; }
+
+/* 12-11 대표: 「캐릭터」 칸 = 공성전 고르기 화면처럼 — 왼쪽 큰 카드(움직이는 3D) + 오른쪽 온몸 카드 칸. ☰ 로 열 때는 예전 얼굴 칸 그대로 */
+#pzHgPrev, #pzHeroGrid .pzHgC { display: none; }
+body.pzHeroOnly #pzMenu #pzHeroGrid { display: grid; grid-template-columns: auto 1fr; column-gap: calc(12px * var(--s)); align-items: start; }
+body.pzHeroOnly #pzHeroGrid > :not(#pzHgPrev) { grid-column: 2; }
+body.pzHeroOnly #pzHgPrev { display: flex; grid-column: 1; grid-row: 1 / span 4; align-self: center; position: relative; width: calc(132px * var(--s)); height: calc(176px * var(--s)); min-width: 84px; min-height: 112px; border: 3.5px solid #ffd23f; border-radius: calc(16px * var(--s)); background: linear-gradient(#ffffff55, var(--pc, #e5352b) 55%); background-color: var(--pc, #e5352b); box-shadow: 0 0 0 3px var(--ink), 0 5px 0 var(--ink), 0 0 16px rgba(255, 210, 63, 0.55); overflow: hidden; align-items: flex-end; justify-content: center; }
+#pzHgPrev img { position: absolute; left: 50%; top: 4%; transform: translateX(-50%); height: 96%; pointer-events: none; transition: opacity 0.2s; }
+#pzHgPrev canvas.pzHgCv { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; transition: opacity 0.25s; }
+#pzHgPrev b { position: relative; z-index: 2; font-size: calc(17px * var(--s)); color: #fff; padding-bottom: calc(4px * var(--s)); }
+#pzHgPrev::after { content: ''; position: absolute; inset: auto 0 0 0; height: 30%; background: linear-gradient(transparent, rgba(20, 12, 40, 0.75)); }
+body.pzHeroOnly #pzHeroGrid .pzHg .pzHgF { display: none; }
+body.pzHeroOnly #charPick #pzHeroGrid .atkB.pzHg { position: relative; overflow: hidden; width: calc(58px * var(--s)); height: calc(72px * var(--s)); min-width: 44px; min-height: 54px; padding: 0; background: linear-gradient(#ffffff55, var(--pc, #e5352b) 60%); background-color: var(--pc, #e5352b); opacity: 0.85; }
+body.pzHeroOnly #pzHeroGrid .pzHg .pzHgC { display: block; position: absolute; left: 50%; top: 2%; transform: translateX(-50%); height: 118%; pointer-events: none; }
+body.pzHeroOnly #pzHeroGrid .pzHg .ol { position: absolute; left: 0; right: 0; bottom: 0; background: rgba(20, 12, 40, 0.72); line-height: 1.4; text-align: center; font-size: calc(11px * var(--s)); }
+body.pzHeroOnly #charPick #pzHeroGrid .atkB.pzHg.on { opacity: 1; border-color: #ffd23f; box-shadow: 0 0 0 2px var(--ink), 0 3px 0 var(--ink), 0 0 12px rgba(255, 210, 63, 0.8); }
+body.pzHeroOnly #pzHeroGrid .pzHg.on::after { top: 2px; right: 2px; }
+body.pzHeroOnly #pzHeroGrid .pzHg.on .pzHgC { animation: pzHgBob 0.9s ease-in-out infinite; }
+body.pzHeroOnly #pzHeroGrid .pzHg.busy .pzHgC { opacity: 0.6; }
+@keyframes pzHgBob { 0%, 100% { translate: 0 0; } 50% { translate: 0 -5%; } }
+@media (prefers-reduced-motion: reduce) { #pzHeroGrid .pzHg .pzHgC { animation: none !important; } }
+@media (max-height: 480px) { body.pzHeroOnly #pzHgPrev { width: calc(96px * var(--s)); height: calc(128px * var(--s)); } body.pzHeroOnly #charPick #pzHeroGrid .atkB.pzHg { width: calc(50px * var(--s)); height: calc(58px * var(--s)); min-height: 48px; } }
+body.pzHeroOnly #pzHeroGrid .pzHgG { max-width: calc(7 * (58px * var(--s) + 5px * var(--s)) + 6px); } /* 12-11 한 줄 7칸(7+6) — 공성전과 같게 */
+@media (max-height: 480px) { body.pzHeroOnly #pzHeroGrid .pzHgG { max-width: calc(7 * (50px * var(--s) + 4px * var(--s)) + 6px); } }
+#pzHeroGrid .pzHgG { max-width: max(calc(7 * (54px * var(--s) + 5px * var(--s)) + 6px), 348px); } body.pzHeroOnly #pzHeroGrid .pzHgG { max-width: max(calc(7 * (58px * var(--s) + 5px * var(--s)) + 6px), 348px); } /* 12-11 작은 폰에서도 한 줄 7칸(7+6), ☰ 창도 같게 */
+@media (max-height: 480px) { #pzHeroGrid .pzHgG, body.pzHeroOnly #pzHeroGrid .pzHgG { max-width: max(calc(7 * (50px * var(--s) + 4px * var(--s)) + 6px), 348px); } body.pzHeroOnly #pzHgPrev { min-width: 76px; min-height: 102px; } }

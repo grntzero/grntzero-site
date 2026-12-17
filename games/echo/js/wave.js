@@ -84,7 +84,7 @@
       transparent: true, depthWrite: false, blending: T.AdditiveBlending, side: T.DoubleSide,
     });
   }
-  WV.laserGeo = laserGeo; WV.laserMat = laserMat;
+  WV.laserGeo = laserGeo; WV.laserMat = laserMat; WV.bandGeo = bandGeo; // 12-06 bandGeo: 해나 「햇살 바람」 넓은 부채 그림(js/heroes4.js)
 
   const SIZES = [1, 1.15, 1.3, 1.45]; // 「파동 크게」 카드 단계
   WV.init = function (scene) {
@@ -143,13 +143,15 @@
       m.rotation.x = -Math.PI / 2; m.position.y = 0.065; m.renderOrder = 4; m.visible = false; m.frustumCulled = false; scene.add(m);
       WV.mistPool.push(m);
     }
+    if (TG.H4) TG.H4.init(scene); // 12-06 주민4플레이: 로건 공·콘다·물풍선·낙하산·별·햇님·물통 그림(js/heroes4.js)
   };
   WV.reset = function () {
     WV.pool.forEach((w) => { w.on = false; w.g.visible = false; }); WV.pending.length = 0; id = 1;
     if (WV.beam) { WV.beam.on = false; WV.beam.g.visible = false; WV.beam.hit.clear(); } WV.beamPops = 0; WV.flowers = 0;
     if (WV.boltPool) WV.boltPool.forEach((b) => { b.on = false; b.g.visible = false; });
     WV.bolts.length = 0; WV.boltHits = 0; WV.boltChains = 0; WV.boltPierces = 0; WV.shoutStuns = 0; WV.shoutHits = 0;
-    WV.mists.length = 0; WV.mistDots = 0; WV.mistBoss = 0; if (WV.mistPool) WV.mistPool.forEach((m) => { m.visible = false; });
+    WV.mists.length = 0; WV.mistDots = 0; WV.mistBoss = 0; WV.mistPangs = 0; WV.mistPangPops = 0; if (WV.mistPool) WV.mistPool.forEach((m) => { m.visible = false; });
+    if (TG.H4) TG.H4.reset(); // 12-06 주민4플레이
   };
   WV.activeCount = () => WV.pool.filter((w) => w.on).length;
 
@@ -158,8 +160,9 @@
     const B = WV.LV[level], m = TG.G.mod || { size: 0, fast: 0 };
     const k = SIZES[m.size], st = TG.hero && TG.hero.style;
     const o = { range: B.range * k, speed: B.speed * (1 + m.size * 0.05), half: Math.min(1.25, B.half * (1 + (k - 1) * 0.8)), dmg: B.dmg, h: B.h * (1 + m.size * 0.1), band: B.band * k, cd: B.cd * [1, 0.88, 0.78, 0.7][m.fast], sizeLv: m.size };
-    if (st && st.bolt) { o.range = B.range * BOLT.rangeK * k; o.cd = o.cd * BOLT.cdK; o.dmg = B.dmg + BOLT.dmgAdd[level]; o.bossDmg = B.dmg * BOLT.bossK; o.r = BOLT.r + m.size * 0.08; o.bounce = m.bounce || 0; o.pierce = m.pierce || 0; } // bounce = 튕기는 횟수(1단 1번 → 2명 … 4단 4번 → 5명)
+    if (st && st.bolt) { o.range = Math.min(BOLT.rangeMax, B.range * BOLT.rangeK * k); o.cd = o.cd * BOLT.cdK; o.dmg = B.dmg + BOLT.dmgAdd[level]; o.bossDmg = B.dmg * BOLT.bossK; o.r = BOLT.r + m.size * 0.08; o.bounce = m.bounce || 0; o.pierce = m.pierce || 0; } // bounce = 튕기는 횟수(1단 1번 → 2명 … 4단 4번 → 5명)
     if (st && st.shout) { o.range = B.range * SHOUT.rangeK * k; o.cd = o.cd * SHOUT.cdK; o.dmg = B.dmg + SHOUT.dmgAdd[level]; o.bossDmg = B.dmg * SHOUT.bossK; o.stun = SHOUT.stun; o.splash = SHOUT.splash * k; }
+    if (st && st.h4 && TG.H4) TG.H4.stat(o, B, level, m, k); // 12-06 주민4플레이: 로건 공·애나 콘다·해나 부채·데타 물풍선 수치(style.h4 일 때만)
     // 11-18 리믹스 카드 28종(cards.js C.NUM) — 전용 카드 수치. 전용은 그 주인공일 때만 0 이 아님(cards.js hlv)
     { const N = TG.C && TG.C.NUM, C = TG.C; if (N) {
       if (st && st.bolt && m.thick) { o.r = o.r * N.thickK[m.thick]; o.thick = N.thickN[m.thick]; if (m.thick >= 3) { o.dmg *= N.thickDmg3; o.bossDmg *= N.thickDmg3; } } // 굵은 픽셀빔: 폭 1.5/2/2.5배(같이 닿은 안개 1/2/3 더), 3단 세기 +10%
@@ -172,12 +175,14 @@
     { const eq = TG.G.eq; if (eq) { if (eq.spark) { o.dmg *= 1 + eq.spark; if (o.bossDmg) o.bossDmg *= 1 + eq.spark; } if (eq.petal) { o.range *= 1 + eq.petal; if (o.splash) o.splash *= 1 + eq.petal; } } }
     // 11-25 톱니 레벨 4능력(js/wallet.js W.ability, game.js G.gear — 레벨 1 = 0 = 표준, 끝까지 모드·기록 재생은 null): 소리 세기(power) → 세기, 소리 간격(rate) → 쉼 ÷(1+rate)
     { const gr = TG.G.gear; if (gr) { if (gr.power) { o.dmg *= 1 + gr.power; if (o.bossDmg) o.bossDmg *= 1 + gr.power; } if (gr.rate) o.cd /= 1 + gr.rate; } }
+    if (st && st.h4 && TG.H4) TG.H4.statEnd(o); // 12-06 주민4플레이: 새 평타 간격 하한 0.24초(맨 뒤 — 카드·장착·톱니 레벨 모두 곱한 뒤)
     if (TG.U) TG.U.stat(o, st); // 11-25 유니크 ★ 보너스(js/unique.js): 세포 필승 모드 범위 +20%·간격 −20% / 허조교 멈춤 둘레 2배 / 모쉬 튕김 +2 — 보너스 중에만, 카드 상한 밖 잠깐 효과
     return o;
   };
-  // 11-17 기본 소리 개편 수치(임시 — 밸런스 측정으로 맞춤, 기록.md 3절)
+  // 11-17 기본 소리 개편 수치(초안 — 밸런스 측정으로 맞춤, 기록.md 3절)
   //  BOLT: 한 발 한 명이라 파형(세 마리 동시)보다 약함 → 간격 짧게·세기 보강. bounce = 튕기는 수(1단 2명 … 4단 5명), pierce = 뚫는 수
-  const BOLT = { spd: 30, len: 1.5, vis: 3.4, r: 0.42, rangeK: 1.0, cdK: 0.52, dmgAdd: [1, 1, 1, 2], chainR: 7.0, bossK: 0.69 }; // vis = 보이는 광선 길이(그림만, 3차) // 간격 0.42×0.52≈0.22초(푸슝푸슝 — 한 발 한 명이라 안개 치우기가 파형보다 느려 짧게), bossK: 보스엔 파형 표 세기 × 0.69 → 초당 보스 피해 ≈ 3.2(파형 2.4 보다 조금 위: 보스를 겨눌 땐 안개를 못 치우는 몫). 측정 r2 ×0.6/cd0.25 +12% · r3 ×1.2 −25% · r4 ×0.8 −10%(카드 있음) → r5. 튕김은 보스로 안 감(직접 맞을 때만)
+  // 12-06 모쉬 원거리 딜러화(대표): 단일 공격 약점을 사거리로 보상 — 기본 사거리 ×1.0 → ×1.3(8.2/9.0/10.0/11.5 → 10.7/11.7/13.0/15.0), 「파동 크게」 곱해도 15.0 상한(rangeMax). 세기·간격은 그대로
+  const BOLT = { spd: 30, len: 1.5, vis: 3.4, r: 0.42, rangeK: 1.3, rangeMax: 15.0, cdK: 0.52, dmgAdd: [1, 1, 1, 2], chainR: 7.0, bossK: 0.69 }; // vis = 보이는 광선 길이(그림만, 3차) // 간격 0.42×0.52≈0.22초(푸슝푸슝 — 한 발 한 명이라 안개 치우기가 파형보다 느려 짧게), bossK: 보스엔 파형 표 세기 × 0.69 → 초당 보스 피해 ≈ 3.2(파형 2.4 보다 조금 위: 보스를 겨눌 땐 안개를 못 치우는 몫). 측정 r2 ×0.6/cd0.25 +12% · r3 ×1.2 −25% · r4 ×0.8 −10%(카드 있음) → r5. 튕김은 보스로 안 감(직접 맞을 때만)
   //  SHOUT: 처음 맞은 하나만 피해 + 멈춤(stun 초), 둘레 splash 안 안개도 같이 멈춤(피해 X) → 세기 보강·간격 조금 짧게
   const SHOUT = { stun: 0.5, splash: 2.0, rangeK: 0.95, cdK: 0.58, dmgAdd: [1, 1, 2, 2], bossK: 1.02 }; // 간격 0.42×0.58≈0.24초(3차 g4: 둘레 2.0 으로 자동 모드 보스전이 104→115s 느려져 0.62→0.58 로 보완 — 대표: 범위 말고 간격·피해로), 둘레 2.0(11-17 3차 대표: 4.0 의 1/2), bossK 1.02 그대로(3차에 0.95·1.0 도 재 봤으나 보스 피해는 반올림이라 차이가 시드 흔들림 수준 → 원래 값). 측정 r2 ×0.8 +33% · r3 ×1.6 −16% · r4 ×1.15/cd0.29 −5%(카드 있음) → r5
   //  MIST(쎄니 큰 소리): dur 초 동안 느려짐(slow)+dot 초마다 dmg(보스는 bossEvery 초마다 bossDmg → 합 12), 끝나면 stainDur 초 바닥 물감(밟으면 stainSlow — floorSlow 스위치, 11-17 대표: 켜짐)
@@ -202,6 +207,7 @@
     const P = TG.PL, st = style();
     n = n || 1;
     P.fireAnim(dir, level);
+    if (st.h4 && st.h4 !== 'fan' && TG.H4) return TG.H4.fire(dir, level, n); // 12-06 주민4플레이: 공·콘다·물풍선(해나 부채는 아래 파형 그대로)
     if (st.bolt) { // 모쉬 「푸슝 빔」: 곧은 빛 한 발(「파동 +1」이면 좁게 벌려 여러 발)
       for (let i = 0; i < n; i++) WV.pending.push({ t: 0.03, dir: dir + (i / n) * Math.PI * 2, level, bolt: true }); // 「파동 +1」은 파형과 같게 둥글게 고르게(좁게 벌리면 보스에게 전부 맞아 보스전이 너무 빨라짐 — r1)
       TG.A.play('sfx_pick', { rate: 2.3 + level * 0.15, gain: 0.3 }); TG.A.play('sfx_wave', { rate: 2.0 + level * 0.1, gain: 0.22 + level * 0.06 }); // 푸슝(짧고 높게)
@@ -220,6 +226,7 @@
     else if (st.shout) { TG.A.play('sfx_wave', { rate: 0.95 + level * 0.1, gain: 0.5 + level * 0.1 }); TG.A.play('sfx_bonk', { rate: 1.6, gain: 0.25 }); } // 허조교: 낮고 굵은 고함 파형 + 툭 (11-17 3차 대표: 연속 「삐삐삐」 호각 삑(countBeep) 뺌 — 고함 동작은 그대로)
     else if (st.beep) { TG.A.countBeep(true); TG.A.play('sfx_wave', { rate: 1.7 + level * 0.12, gain: 0.35 + level * 0.1 }); } // (옛 허조교) 출발 삑 + 파동 샘플 높게
     else if (st.pixel) { TG.A.play('sfx_pick', { rate: 1.9 + level * 0.1, gain: 0.28 }); TG.A.play('sfx_wave', { rate: 1.3 + level * 0.1, gain: 0.3 + level * 0.08 }); } // (옛 모쉬) 삐빅 + 파동
+    else if (st.fan) { TG.A.play('sfx_wave', { rate: 1.15 + level * 0.08, gain: 0.4 + level * 0.1 }); TG.A.play('sfx_pick', { rate: 1.25 + TG.fra(-0.05, 0.05), gain: 0.18 }); } // 12-06 해나 햇살 바람: 부드러운 바람 + 반짝
     else if (st.stars) { TG.A.play('sfx_pick', { rate: 1.5 + level * 0.1 + TG.fra(-0.05, 0.05), gain: 0.3 }); TG.A.play('sfx_wave', { rate: 1.45 + level * 0.08, gain: 0.35 + level * 0.1 }); } // 쎄니: 반짝 + 파동 높게
     else { TG.A.wave(level); if (TG.heroId === 'sefo') TG.A.syn('shout', { level }); } // 11-18 세포: 파동 소리 + 짧은 외침(확성기로 「야!」 느낌, 합성)
     if (level >= 2) { TG.FX.shake(0.12 + level * 0.05); TG.FX.punch(0.015 * level); }
@@ -237,7 +244,7 @@
     const mm = TG.heroId === 'sefo' && P.megaMouth && !o.isEcho ? P.megaMouth : null; // 11-18 세포: 확성기 입구(player.js PL.megaMouth, 그림 전용)에서 소리가 나가는 느낌 — 파동 높이·입 앞 반짝·빨간 소리 링. 판정 자리(ox·oz)는 그대로
     w.g.visible = true; w.g.position.set(ox, mm ? Math.max(1.2, mm.y - 0.35) : 1.6 + (level * 0.12), oz); w.g.rotation.y = dir;
     w.parts.forEach((m) => {
-      m.geometry = WV.geos[level][L.sizeLv];
+      m.geometry = (st.fan && WV.geosFan ? WV.geosFan : WV.geos)[level][L.sizeLv]; // 12-06 해나: 넓은 부채(판정 half 와 같은 각)
       const U = m.material.uniforms;
       U.uGold.value = level === 3 ? 1 : 0; U.uA.value = 0; U.uPix.value = st.pixel ? 1 : 0;
       U.uIn.value.set(st.in); U.uOut.value.set(st.out); U.uEdge.value.setRGB(st.edge[0], st.edge[1], st.edge[2]);
@@ -444,7 +451,7 @@
   WV.mistStart = function (x, z, R, o) {
     o = o || {};
     if (WV.mists.length >= 3) WV.mists.shift();
-    const m = { x, z, R, t: 0, dur: o.dur != null ? o.dur : MIST.dur, stainDur: (o.stainDur != null ? o.stainDur : MIST.stainDur) + (TG.C && TG.C.stainAdd ? TG.C.stainAdd() : 0), dotT: 0.25, bossT: 0.25, boss: o.boss !== false, dots: 0, id: id++ }; // 11-18 「물감 오래」 +1/2/3초
+    const m = { x, z, R, t: 0, dur: o.dur != null ? o.dur : MIST.dur, stainDur: (o.stainDur != null ? o.stainDur : MIST.stainDur) + (TG.C && TG.C.stainAdd ? TG.C.stainAdd() : 0), dotT: 0.25, bossT: 0.25, boss: o.boss !== false, bossDmg: o.bossDmg || MIST.bossDmg, pang: !!o.pang, panged: false, dots: 0, id: id++ }; // 12-07 bossDmg·pang: 주인공 쎄니 「퍼플팡팡!」만(game.js bigPaint) — 보조 쎄니 물감은 없음 = 전과 같음 // 11-18 「물감 오래」 +1/2/3초
     WV.mists.push(m);
     return m;
   };
@@ -454,6 +461,7 @@
     for (let i = 0; i < WV.mists.length; i++) {
       const m = WV.mists[i]; m.t += dt;
       const live = m.t < m.dur, stain = !live && m.t < m.dur + m.stainDur;
+      if (!live && m.pang && !m.panged) mistPang(m, G); // 12-07 쎄니 상향: 구역이 끝나는 걸음에 「팡!」
       if (!live && !stain) { WV.mists.splice(i, 1); i--; continue; }
       if (stain && !MIST.floorSlow) continue;
       const k = live ? MIST.slow : MIST.stainSlow, R2 = m.R * m.R;
@@ -475,10 +483,26 @@
       const b = F.boss;
       if (b && b.state === 'fight' && TG.dm.hypot(b.x - m.x, b.z - m.z) < m.R + b.r * b.scale) {
         b.slowK = Math.min(b.slowK, Math.max(0.7, k));
-        if (live && m.boss) { m.bossT -= dt; if (m.bossT <= 0) { m.bossT += MIST.bossEvery; WV.mistBoss++; G.hitBoss(MIST.bossDmg, b.x, b.z, true, 1); } }
+        if (live && m.boss) { m.bossT -= dt; if (m.bossT <= 0) { m.bossT += MIST.bossEvery; WV.mistBoss++; G.hitBoss(m.bossDmg, b.x, b.z, true, 1); } }
       }
     }
   };
+  // 12-07 쎄니 「퍼플팡팡!」 끝 「팡!」(게임팀회의_20261206 안건 1 A안): 구역 안에서 보라로 물든 안개를 한꺼번에 별·반짝이로 퐁(피해 99 — 무거운 안개도, 보스 제외). 큰 소리 몫이라 게이지 X(byBig)
+  //  번쩍 블룸 0.24(0.28 이하) · 화면 흔들림 작게 · 아파하는 표현 X(별·반짝이). 보조 쎄니 물감(pang 없음)·베리에는 안 붙음
+  function mistPang(m, G) {
+    m.panged = true; WV.mistPangs = (WV.mistPangs || 0) + 1;
+    const F = TG.F, FX = TG.FX, R2 = m.R * m.R; let n = 0;
+    for (const u of F.list) {
+      if (u.state !== 'live' || u.kind === 'cocoon' || u.spawnT < 0.3) continue;
+      if (TG.dm.ipow((u.x - m.x), 2) + TG.dm.ipow((u.z - m.z), 2) > R2) continue;
+      if (u.kind === 'echo') u.shield = false;
+      const was = u.byBig; u.byBig = true; const r = G.hitUnit(u, 99, u.x, u.z, true, 3, [1.8, 1.2, 2.6]); if (r !== 'pop' && r !== 'convert') u.byBig = was; else n++;
+      FX.emit(FX.CELL.star, u.x, u.y + 1.2 * u.scale, u.z, { vy: 3, life: 0.45, size: 0.7, size1: 0, color: [2.2, 1.5, 2.6], rot: 0, vrot: 6 });
+    }
+    WV.mistPangPops = (WV.mistPangPops || 0) + n;
+    FX.text('팡!', m.x, 4.4, m.z, 'cheer'); FX.ring(m.x, m.z, { r0: 0.8, r1: m.R, dur: 0.4, color: 0xa46bff, width: 0.16, hdr: 1.3 }); FX.ring(m.x, m.z, { r0: 0.6, r1: m.R * 0.8, dur: 0.45, color: 0xfff0a8, width: 0.1, delay: 0.06, hdr: 1.25, alpha: 0.8 });
+    FX.shake(0.15); TG.R.bloomPulse = Math.max(TG.R.bloomPulse, 0.24); TG.A.play('sfx_pop', { rate: 1.3, gain: 0.6 }); TG.A.syn('rescue');
+  }
   function mistDraw(dt, t) {
     for (let i = 0; i < WV.mistPool.length; i++) {
       const mesh = WV.mistPool[i], m = WV.mists[i];
@@ -498,10 +522,11 @@
   WV.update = function (dt, G) {
     for (let i = 0; i < WV.pending.length; i++) {
       const p = WV.pending[i]; p.t -= dt;
-      if (p.t <= 0) { if (p.bolt) launchBolt(p.dir, p.level); else launch(p.dir, p.level, p); WV.pending.splice(i, 1); i--; }
+      if (p.t <= 0) { if (p.bolt) launchBolt(p.dir, p.level); else if (p.h4) TG.H4.launch(p); else launch(p.dir, p.level, p); WV.pending.splice(i, 1); i--; } // 12-06 p.h4 = 로건 공·콘다·물풍선(js/heroes4.js)
     }
     beamUpdate(dt, G);
     boltUpdate(dt, G);
+    if (TG.H4) TG.H4.update(dt, G); // 12-06 주민4플레이: 공·콘다·물풍선 움직임·판정(목록이 비면 아무 일 없음)
     const F = TG.F;
     for (const w of WV.pool) {
       if (!w.on) continue;
@@ -526,7 +551,7 @@
         if (ang > L.half + TG.dm.atan2(ur, Math.max(d, 0.5))) continue;
         w.hit.add(u.id);
         if (w.st && w.st.shout) { shoutHit(w, u, G); break; } // 허조교 고함: 처음 하나만 + 둘레 멈춤, 파형은 거기서 끝
-        const r = G.hitUnit(u, L.dmg * (w.dmgK || 1), w.x, w.z, false, w.level, w.st && w.st.spark ? [w.st.spark[0] * 0.9, w.st.spark[1] * 0.9, w.st.spark[2] * 0.9] : undefined);
+        const r = G.hitUnit(u, L.dmg * (w.dmgK || 1) * (L.nearK && d <= L.nearR ? L.nearK : 1), w.x, w.z, false, w.level, w.st && w.st.spark ? [w.st.spark[0] * 0.9, w.st.spark[1] * 0.9, w.st.spark[2] * 0.9] : undefined);
         if ((r === 'pop' || r === 'convert') && TG.heroId === 'sefo') TG.C.onWavePop(w); // 11-18 34 박자
         if (L.stars && w.hit.size === 1 && !w.isEcho) starBurst(w, u, G); // 11-18 별 더 많이(처음 맞힌 때 1번)
       }
@@ -546,6 +571,7 @@
     beamDraw();
     boltDraw(al);
     mistDraw(dt || 0, t || 0);
+    if (TG.H4) TG.H4.draw(al, dt || 0, t || 0); // 12-06 주민4플레이
     for (const w of WV.pool) {
       if (!w.on) continue;
       const L = w.L, r = TG.lerp(w.pr, w.r, al), st = w.st || DEF_STYLE;

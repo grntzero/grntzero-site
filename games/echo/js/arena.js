@@ -325,6 +325,7 @@
 
   AR.build = function (scene) {
     const R = TG.R;
+    R.CUT_ON = true; // 12-10 가림 투명: 맵 재질만(캐릭터·안개는 아님)
     const box = new T.BoxGeometry(1, 1, 1), cyl = new T.CylinderGeometry(1, 1, 1, 8), cylBig = new T.CylinderGeometry(1, 1, 1, 36), sph = new T.SphereGeometry(1, 9, 6), ico = new T.IcosahedronGeometry(1, 1);
     const roof = prism();
     // 11-24 광장(파이프 굴) 맵 그룹 — 맨홀·맥박 고리는 모든 맵 공통(scene), 나머지는 gp
@@ -504,7 +505,7 @@
     tower.position.copy(tp); tower.position.y = 0.42; tower.castShadow = tower.receiveShadow = true;
     gp.add(tower);
     const tol = R.addOutline(tower, 1.15);
-    const tsrc = R.outlineMat(1.15, 0.0007); // 캐릭터와 같은 두께. 깊이 밀기는 작게 — 큰 모델은 선이 제 몸 뒤로 숨어 끊겼음
+    const tsrc = R.outlineMat(1.15, 0.0007, true); // 캐릭터와 같은 두께. 깊이 밀기는 작게 — 큰 모델은 선이 제 몸 뒤로 숨어 끊겼음
     tol.material = tsrc.clone(); tol.material.onBeforeCompile = tsrc.onBeforeCompile; tol.material.customProgramCacheKey = tsrc.customProgramCacheKey; // 탑만 따로 반투명하게 하려고 복제
     AR.towerFade = 1;
     buildClock(tower, M.tower);
@@ -543,6 +544,7 @@
     AR.kit = { add, addFar, mergeLists, inst, flatMat, prism, gearGeo, flatInst, geos: { box, cyl, cylBig, sph, ico, disc, knob }, PAL, W, D, fx: W / 2 + cw / 2, fz: D / 2 + cw / 2, cw, ch, lists, tmp: { tmpM, tmpQ, tmpE, tmpS, tmpP } };
     (AR.mapBuilders || []).forEach((fn) => { try { fn(scene, AR); } catch (e) { console.error('맵 만들기 실패', e); } });
     AR.setMap('pipe');
+    R.CUT_ON = false;
   };
   // 던전 맵 바꿔 끼우기(그림만): 그룹 보이기·바닥 재질·가운데 소품. 없는 id = 광장
   // 11-27 층별 맵 모습(그림만): n = 0 광장/끔 · 1~3 층 · 4 보스전. 맵 rec.fl = { 이름: Group } 켜고 끄기(rec.flShow[n]) + 빛 배율(rec.flLook[n] = { hemi, sun, fog }) — game.js 가 startFloor·startBossIntro·applyTheme 에서 부름
@@ -608,6 +610,18 @@
     return false;
   };
 
+  // 12-10 대표 「물체에 가려지면 자동으로 투명 — 앞으로도」: 주인공(가슴) 화면 자리·깊이·반지름을 셰이더(render.js cutTest)에 넘김.
+  //   맵 재질(AR.build 동안 만든 것 + 맵 소품 3D)만, 주인공보다 1.2~2.6 이상 카메라 쪽이고 주인공 둘레 원 안이면 체 무늬로 뚫림(최대 80%). 광장(타이틀)·주인공 숨김이면 끔. 그림만(규칙 X)
+  const _cv = new T.Vector3(), _ch = new T.Vector3();
+  function cutUpdate(P) {
+    const U = TG.R.U.uCut.value, cam = TG.R.camera, G = TG.G;
+    const on = P && P.root && P.root.visible && G && G.phase !== 'title' && !(TG.PZ2 && TG.PZ2.active && TG.PZ2.active());
+    const B = TG.R.U.uCutB.value; B.x = on ? AR.bx + 1.1 : -1; B.y = AR.bz + 1.1; // 2차: 판을 가리는 맵 조각 통째로 안 그림(돔 고리·남쪽 벽·기둥·관중석 등)
+    if (!on) { U.z = -1; return; }
+    _cv.set(P.root.position.x, 1.3, P.root.position.z); _ch.copy(_cv).applyMatrix4(cam.matrixWorldInverse); const depth = -_ch.z;
+    _cv.project(cam); _ch.set(P.root.position.x, 3.6, P.root.position.z).project(cam);
+    U.set(_cv.x, _cv.y, depth, TG.clamp(Math.abs(_ch.y - _cv.y) * 1.6, 0.16, 0.6));
+  }
   AR.update = function (dt, t, player) {
     AR.updateGears(t);
     // 시계 바늘: 분침은 눈에 보일 만큼 천천히, 시침은 더 천천히
@@ -623,6 +637,7 @@
       for (const o of C.objs) o.renderOrder = on ? 30 : 0; // 반투명일 땐 맨 나중에 (뒤쪽 링·이펙트가 먼저 그려지게)
       if (AR.mapId === 'pipe') AR.towerFade = f;
     }
+    cutUpdate(P);
     if (AR.mapId === 'pipe') { // 광장만: 탑 꼭대기 김·증기 분출구 「칙」
       AR.towerSteamT -= dt;
       if (AR.towerSteamT <= 0) { AR.towerSteamT = TG.rr(3, 5); TG.FX.steam(AR.towerPos.x + 0.6, AR.towerPos.z - 0.4, 8.9, 1.1); }

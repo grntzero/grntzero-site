@@ -25,7 +25,7 @@
     { budget: 120, cap: 28, iv: [1.15, 0.8], grp: [4, 7], clump: 5, echo: 0, tick: 0, spd: 1.65, split: 2, cocoonAt: 0.45, title: '2층 · 안개 뭉치가 굴러와요!', sub: '터지면 둘로 나뉘어요' },
     { budget: 150, cap: 36, iv: [1.0, 0.7], grp: [5, 8], clump: 6, echo: 4, tick: 8, spd: 1.85, split: 3, cocoonAt: 0.45, title: '3층 · 메아리 안개 등장!', sub: '한 번은 통! 튕겨요. 두 번째에 퐁' },
   ];
-  const REC_V = 10;                 // 입력 기록 판 번호(11-30 펫: 기록에 펫 칸 pet('ssel'|'kkoma' — 자석·끌림·콤보 게이지·하트 1칸 이동·「같이!」 음표가 규칙에 들어감) → 10, v9 이하 재생 안 함. 11-30 능력 별·보스 톱니 줍기: 기록에 넣은 별 칸 st · 결과(시간·해시·음표·퐁 수)는 보스 퐁 순간에 찍음 · 퐁 뒤 걸음은 기록·해시에 안 넣음 → 9, v8 이하 재생 안 함. 11-27 던전 개선: 걸음 7종·보스 행동 3종·모쉬 깜깜 안개 뭉치 슬롯 → 8, v7 이하 재생 안 함. 11-18 리믹스 카드 28종·전용 최대 1장 뽑기 → 7. 11-17 3차: 고함 둘레 2.0·보스 0.95·세포체조 층 전체·보스 16·충전 0.85 → 6. 11-16 오후 밸런스 개편 → 4, 11-17 필살기·평타 개편(세포체조 길이·모쉬/허조교 평타·쎄니 구역) → 5: v4 이하는 재생 안 함)
+  const REC_V = 12;                 // 입력 기록 판 번호(12-07 캐릭터 공격 개편: 포이·킬라톤 평타·필살기 새 규칙(로키·해나·애나는 코드만 — 이번 공개 X) + 쎄니 「퍼플팡팡」 끝 「팡!」·범위 10.5·보스 2.5·전용 카드 수치 → 12, v11 이하 재생 안 함. 12-06 밸런스 너프: 세포 확성기 메아리·34 박자·세포런 수치↓ · 베리 꽃길 회복 간격↑ · 모쉬 푸슝 빔 사거리 ×1.3 — 규칙 수치가 바뀌어 v10 이하 기록은 재생 안 함 → 11. 11-30 펫: 기록에 펫 칸 pet('ssel'|'kkoma' — 자석·끌림·콤보 게이지·하트 1칸 이동·「같이!」 음표가 규칙에 들어감) → 10, v9 이하 재생 안 함. 11-30 능력 별·보스 톱니 줍기: 기록에 넣은 별 칸 st · 결과(시간·해시·음표·퐁 수)는 보스 퐁 순간에 찍음 · 퐁 뒤 걸음은 기록·해시에 안 넣음 → 9, v8 이하 재생 안 함. 11-27 던전 개선: 걸음 7종·보스 행동 3종·모쉬 깜깜 안개 뭉치 슬롯 → 8, v7 이하 재생 안 함. 11-18 리믹스 카드 28종·전용 최대 1장 뽑기 → 7. 11-17 3차: 고함 둘레 2.0·보스 0.95·세포체조 층 전체·보스 16·충전 0.85 → 6. 11-16 오후 밸런스 개편 → 4, 11-17 필살기·평타 개편(세포체조 길이·모쉬/허조교 평타·쎄니 구역) → 5: v4 이하는 재생 안 함)
   const XP0 = 10, XP_STEP = 24;      // 레벨업 필요 음표: XP0 + XP_STEP × (레벨 − 1)
   const REROLL_MAX = 2;             // 11-18 대표: 리믹스 카드 「다시 뽑기」 한 판에 2번(모두 같은 조건 — 순위 공정). 기록 cards 에 −1 로 들어가 재현 때 같은 순서로 다시 뽑음
   const REST_HEAL = 2;              // 쉼터 「소리 회복」: 2칸 (전에는 가득)
@@ -180,7 +180,7 @@
     G.autoTicks = 0; G.playTicks = 0; G.autoShots = 0; G.autoOn = false;
     G.snap = null; G.paid = null; G.loot = null; G.lootInfo = null; if (TG.LOOT) TG.LOOT.clear(); if (TG.H.lootShow) TG.H.lootShow(false); // 11-30 보스 퐁 순간 결과·지급·톱니 줍기
     G.petMoveT = 0; G.petJoins = 0; // 11-30 펫(js/pet.js) 시계 — G.pet 은 startPlay 의 PET.begin 이 정함
-    G.lastPopT = 0; G.arrowU = null; G.arrowSaid = false; G.danceN = 0; G.dancePops = 0; G.flyN = 0; G.beamN = 0; G.paintN = 0; G.slowN = G.shrinkN = G.tileN = G.seedN = G.seedPops = G.nudgeN = G.decoN = G.cuStars = G.cuPetals = G.cuSpin = 0; G.decoWordT = null; G.slowSeq = 0; G.mirrorSeq = 0; G.bubSeq = 0; G.res = resInit(); G.mirrorN = G.mirrorChains = G.darkN = G.darkPops = G.lineN = 0; G.friendWord = null; // 11-27 거울 재생: mirrorSeq(거울 안개 차례)가 판마다 0부터 — 안 비우면 한 페이지에서 2판째부터 거울 자리가 밀려 기록 재생이 어긋남(fresh 재생과 다름) G.danceMusicAt = G.danceVoiceAt = G.danceBoomAt = null; G.hurtBy = {}; // 11-16: 남은 안개 화살표·큰 소리 셈
+    G.lastPopT = 0; G.arrowU = null; G.arrowSaid = false; G.danceN = 0; G.dancePops = 0; G.flyN = 0; G.beamN = 0; G.paintN = 0; G.slowN = G.shrinkN = G.tileN = G.seedN = G.seedPops = G.nudgeN = G.decoN = G.cuStars = G.cuPetals = G.cuSpin = 0; G.decoWordT = null; G.slowSeq = 0; G.mirrorSeq = 0; G.bubSeq = 0; G.res = resInit(); G.r5 = res5Init(); G.mirrorN = G.mirrorChains = G.darkN = G.darkPops = G.lineN = 0; G.friendWord = null; // 11-27 거울 재생: mirrorSeq(거울 안개 차례)가 판마다 0부터 — 안 비우면 한 페이지에서 2판째부터 거울 자리가 밀려 기록 재생이 어긋남(fresh 재생과 다름) G.danceMusicAt = G.danceVoiceAt = G.danceBoomAt = null; G.hurtBy = {}; // 11-16: 남은 안개 화살표·큰 소리 셈
     G.denyT = -9; G.shelterT = 0; G.shelterPick = -1; G.covT = 0; G.biT = 0; G.biStage = 0; G.lid = null; G.countAt = null; G.lastCount = -1;
     TG.F.reset(); TG.WV.reset(); if (!keepFx) TG.FX.clear(); TG.PL.reset(); TG.PL.setRest(false); TG.C.reset(); TG.FL.reset(); TG.AS.reset();
     TG.H.hideCards(); TG.H.hideShelter(); TG.H.gruntHide(); TG.H.hintSet(null); if (TG.H.resSay) TG.H.resSay(null); if (TG.RES) TG.RES.hide(); // 11-28 주민 초상·3D 끔
@@ -195,7 +195,8 @@
   function pzCall(name, a) { const Z = TG.PZ2; if (!Z || !Z[name] || !TG.PLAZA2) return undefined; try { return Z[name](a); } catch (e) { if (Z.fail) Z.fail(e); return undefined; } }
   function toTitle() {
     resetRun();
-    G.phase = 'title'; G.replay = null; G.titleSnap = 0.6; // 11-16: 타이틀 들어간 뒤 0.6초는 카메라·주인공 맞춤이 바로 따라감(늦게 따라오며 머리가 칸·말풍선에 잠깐 가리지 않게)
+    G.phase = 'title'; G.replay = null; if (TG.H.hideDunCard) TG.H.hideDunCard(); // 12-08 입장 카드 도중 돌아오면 끔
+    G.titleSnap = 0.6; // 11-16: 타이틀 들어간 뒤 0.6초는 카메라·주인공 맞춤이 바로 따라감(늦게 따라오며 머리가 칸·말풍선에 잠깐 가리지 않게)
     TG.PL.x = 0; TG.PL.z = 3.5; TG.PL.px = 0; TG.PL.pz = 3.5; TG.PL.yaw = TG.PL.tyaw = 0;
     TG.H.show(TG.H.title, true); TG.H.show(TG.H.hud, false); TG.H.show(TG.H.result, false); TG.H.show(TG.H.pause, false);
     TG.A.bgm('bgm_win', 0.6, true);
@@ -221,6 +222,7 @@
     TG.A.stopBgm(0.4);
     const mh = TG.AR.manholeMeshes[0];
     G.lid = { mesh: mh, t: 0, y0: mh.position.y };
+    G.cardHold = 0; if (TG.H.dunPre) TG.H.dunPre(DUNGEON.id);
     G.dunBanner = false; // 11-19 광장에서 첫 던전으로 출발 — 이름 띠는 updateIntro 0.25초에
   }
   // 광장에서 고른 던전·단계(js/dungeons.js DN.sel)로. 튜토리얼 전엔 「방송 파이프 굴」 1단계 고정
@@ -293,8 +295,14 @@
 
   function updateIntro(dt) {
     G.introT += dt;
-    const t = G.introT, L = G.lid;
-    if (!G.dunBanner && t >= 0.25) { G.dunBanner = true; TG.H.showBanner(DUNGEON.name, DUNGEON.tut ? (tutDone() ? (LV > 1 ? TG.LEVELS[LV].say + ' · ' : '') + DUNGEON.again : DUNGEON.tag) : TG.LEVELS[LV].say + ' · ' + DUNGEON.tag, 'gold', 1.6); }
+    if (!G.dunBanner && G.introT >= 0.05) { // 12-08 입장 카드(그림)가 뜨면 맨홀 연출을 카드 뒤로 1.1초 미룸 — 그림 못 받았으면 예전 금색 띠 그대로
+      G.dunBanner = true;
+      const say = DUNGEON.tut ? (tutDone() ? DUNGEON.again : DUNGEON.tag) : DUNGEON.tag, lvs = TG.DN.hasLevels(DUNGEON.id);
+      if (TG.H.showDunCard && TG.H.showDunCard(DUNGEON, lvs ? LV + '단계 · ' + TG.LEVELS[LV].say : '', say, 1.45)) G.cardHold = 1.1;
+      else { G.cardHold = 0; TG.H.showBanner(DUNGEON.name, DUNGEON.tut ? (tutDone() ? (LV > 1 ? TG.LEVELS[LV].say + ' · ' : '') + DUNGEON.again : DUNGEON.tag) : TG.LEVELS[LV].say + ' · ' + DUNGEON.tag, 'gold', 1.6); }
+    }
+    const t = G.introT - (G.cardHold || 0), L = G.lid;
+    if (t < 0) return;
     // 맨홀 뚜껑이 들썩 → 튀어오름
     if (t < 0.9) {
       const k = TG.dm.sin(t * 40) * 0.04 * (t > 0.3 ? 1 : 0);
@@ -344,6 +352,68 @@
     if (G.phase === 'shelter' || G.floorDone) return 0;
     return Math.max(0, 1 - G.fogPop / FL(G.floor).budget);
   };
+  // ── 12-06 주민5던전 장치(규칙 — 난수 0, 시간·자리·차례 셈만. 새 RULE 키(tempo·coil·sun·splash·echo5)가 있을 때만 → 지금 9던전 영향 0) ──
+  //   tempo(ROGUN): 판 시간 per 초 주기 — fastAt~slowAt 「빠르게!」 안개 걷기 ×fast, slowAt~per 「천천히~」 ×slow(u.tk — fogs.js 걷기에만, 뭉치 돌진·보스 제외)
+  //   coil(ANNACONDA): n번째 A = 반짝 고리 안개 → 퐁 하면 둘레 r 안개가 t 초 동안 그 자리로 끌려옴(그동안 멈춤). 퐁 자리가 주인공 2.5 안이면 안 끌음(주인공 위로 몰리지 않게)
+  //   sun(HAENA): 가운데(0,0)에서 뻗는 햇살 부채꼴(반각 half) 이 per 초에 한 바퀴 — 그 안 안개는 소리 피해 ×k(G.hitUnit, 큰 소리 제외)
+  //   splash(DETA): 안쪽 분수 4곳(AR.vents2) 이 gap 초 간격으로 차례로 「촤악!」 — 둘레 r 안개를 주인공 반대쪽으로 push 칸 밀어냄
+  //   echo5(WOAD): 주인공 소리(WV.fire) n번째 = 「잔향!」 — 그 파형 피해 ×k(dmgK), 맞은 안개(보스 제외) push 칸 밀쳐냄. 빔(모쉬)은 밀쳐내기만
+  function res5Init() { return { tT: 0, tempo: 0, tempoN: 0, coilSeq: 0, coilN: 0, coilPops: 0, coilPulled: 0, coilSkip: 0, sunHits: 0, spT: 0, spI: 0, spN: 0, spPush: 0, echoSeq: 0, echoN: 0, echoPush: 0, echoW: [] }; }
+  const lv5 = () => (TG.RES_LV ? TG.RES_LV(DUNGEON.id, LV) : {});
+  function tempoK(R) { const d = RULE.tempo, k = lv5(), ph = R.tT % d.per; return ph >= d.slowAt ? (k.slow || d.slow) : ph >= d.fastAt ? (k.fast || d.fast) : 1; }
+  G.inSun = function (x, z) { const d = RULE.sun; if (!d) return false; const per = lv5().per || d.per, a = (G.r5.tT / per) * 6.2832; return TG.dm.hypot(x, z) > 1.2 && Math.abs(TG.angDiff(a, TG.dm.atan2(x, z))) < d.half; }
+  function res5Sim(dt, p) {
+    const R = G.r5, L = TG.F.list, FX = TG.FX, live = (u) => u.state === 'live' && u.kind !== 'cocoon' && u.kind !== 'tick';
+    R.tT += dt;
+    if (RULE.tempo) {
+      const k = tempoK(R), st = k > 1 ? 1 : k < 1 ? -1 : 0;
+      for (const u of L) if (live(u)) u.tk = k;
+      if (st !== R.tempo) { R.tempo = st; if (st) { R.tempoN++; FX.text(st > 0 ? '빠르게!' : '천천히~', p.x, 3.2, p.z, 'word'); TG.A.play('sfx_bonk', { rate: st > 0 ? 2.2 : 1.2, gain: 0.3 }); } }
+    }
+    if (RULE.coil) for (const u of L) if (u.coilT > 0 && u.state === 'live') { u.coilT -= dt; const dx = u.coilX - u.x, dz = u.coilZ - u.z, d = TG.dm.hypot(dx, dz); if (d > 1.1) { const m = Math.min(d - 1.1, dt * 12); u.x += (dx / d) * m; u.z += (dz / d) * m; } }
+    if (RULE.splash) {
+      const d = RULE.splash, k = lv5(), V = TG.AR.vents2, gap = k.gap || d.gap, push = k.push || d.push;
+      R.spT += dt;
+      if (R.spT >= gap) {
+        R.spT -= gap; const i = R.spI % 4, x = V[i][0], z = V[i][1]; R.spI++; R.spN++;
+        for (const u of L) if (live(u) && u.spawnT >= 0.3 && TG.dm.ipow((u.x - x), 2) + TG.dm.ipow((u.z - z), 2) < d.r * d.r) { const ax = u.x - p.x, az = u.z - p.z, al = TG.dm.hypot(ax, az) || 1; u.vx += (ax / al) * push * 2.6; u.vz += (az / al) * push * 2.6; R.spPush++; }
+        FX.ring(x, z, { r0: 0.6, r1: d.r, dur: 0.45, color: 0x9fe8ff, width: 0.26, hdr: 1.2 }); FX.ring(x, z, { wall: true, r0: 0.5, r1: 1.2, dur: 0.5, color: 0xd8fbff, h: 2.6, alpha: 0.6 });
+        FX.text('촤악!', x, 3.0, z, 'word'); TG.A.play('sfx_steam', { rate: 1.6, gain: 0.4 });
+      }
+    }
+  }
+  function resCoilPop(u) {
+    const R = G.r5, d = RULE.coil, k = lv5(), r = k.r || d.r, p = P(), FX = TG.FX; R.coilPops++;
+    FX.text('쏙!', u.x, u.y + 1.9, u.z, 'cheer'); FX.ring(u.x, u.z, { r0: r, r1: 0.6, dur: 0.45, color: 0xff7cc0, width: 0.25, hdr: 1.25 });
+    if (TG.dm.hypot(p.x - u.x, p.z - u.z) < 2.5) { R.coilSkip++; return; }
+    for (const v of TG.F.list) if (v !== u && v.state === 'live' && v.kind !== 'cocoon' && v.kind !== 'tick' && TG.dm.ipow((v.x - u.x), 2) + TG.dm.ipow((v.z - u.z), 2) < r * r && TG.dm.hypot(v.x - p.x, v.z - p.z) > 1.5) { v.coilT = d.t; v.coilX = u.x; v.coilZ = u.z; v.stun = Math.max(v.stun || 0, d.t); R.coilPulled++; }
+    TG.A.play('sfx_pick', { rate: 1.7, gain: 0.4 });
+  }
+  function echoFire(dir, lv, n) { // 12-06 WOAD 잔향 5박: 주인공 소리만 셈(보조·펫 X). WV.fire 는 소리를 WV.pending 에 넣음 → 그 중 본 소리(drop·w2 아닌 것)에 dmgK ×k + 표시, 발사된 뒤 파형·빔을 dir 로 찾아 밀쳐내기
+    if (!RULE.echo5) return TG.WV.fire(dir, lv, n);
+    const R = G.r5, d = RULE.echo5, n0 = TG.WV.pending.length;
+    const r = TG.WV.fire(dir, lv, n);
+    R.echoSeq++;
+    if (R.echoSeq % d.n === 0) {
+      R.echoN++; const p = P();
+      for (let i = n0; i < TG.WV.pending.length; i++) { const q = TG.WV.pending[i]; if (q.drop || q.w2) continue; if (!q.bolt) q.dmgK = (q.dmgK || 1) * d.k; R.echoW.push({ q, w: null, seen: new Set(), life: 3 }); }
+      TG.FX.text('잔향!', p.x, 3.0, p.z, 'cheer'); TG.FX.ring(p.x, p.z, { r0: 0.6, r1: 3.2, dur: 0.4, color: 0xff9a4a, width: 0.24, hdr: 1.3 }); TG.A.play('sfx_pick', { rate: 0.9, gain: 0.4 });
+    }
+    return r;
+  }
+  function res5Echo(dt) { // 잔향 파형·빔이 새로 맞힌 안개 밀쳐냄(보스 X)
+    const R = G.r5; if (!R.echoW.length) return;
+    const push = RULE.echo5.push, p = P(), byId = {};
+    for (const u of TG.F.list) byId[u.id] = u;
+    const shove = (u) => { if (!u || u.state !== 'live' || u.kind === 'cocoon') return; const ax = u.x - p.x, az = u.z - p.z, al = TG.dm.hypot(ax, az) || 1; u.vx += (ax / al) * push * 2.6; u.vz += (az / al) * push * 2.6; R.echoPush++; };
+    R.echoW = R.echoW.filter((e) => {
+      e.life -= dt; if (e.life <= 0) return false;
+      if (!e.w) { if (TG.WV.pending.indexOf(e.q) >= 0) return true; e.w = (e.q.bolt ? TG.WV.bolts.find((b) => b.dir === e.q.dir && !b.done) : TG.WV.pool.find((w) => w.on && !w.done && w.dir === e.q.dir && w.t < 0.1)) || null; if (!e.w) return false; e.id = e.w.id; }
+      if (e.w.id !== e.id) return false;
+      for (const k of e.w.hit) if (k !== 'boss' && !e.seen.has(k)) { e.seen.add(k); shove(byId[k]); }
+      return !e.w.done && (e.q.bolt ? TG.WV.bolts.indexOf(e.w) >= 0 : e.w.on);
+    });
+  }
   // ── 11-28 주민 던전 장치(규칙 — 난수 0, 시간·자리만. 주민 던전 RULE 키가 있을 때만 → 지금 6던전 영향 0) ──
   //   dial(POY): 다이얼 발판 = AR.vents2 앞 3곳(안쪽 바닥 격자, 충돌 없음). 주인공이 발판 위(반지름 1.25)에 hold 초 서 있으면 「딸깍!」 둘레 r 안 안개가 dur 초 느려짐(×slow), 발판마다 쿨 cd 초(단계별 TG.RES_LV)
   //   bubble(LOKI): 말풍선 안개 퐁 → 둘레 3.5 안개 jump 초 멈춤(u.stun) + 그동안 피해 ×1.2(hitUnit) · drum(KILLATON): 파동이 북(스피커 자리 6곳)에 닿으면 둘레 r 링 — 링 안 안개에 기본 소리 ×k 피해, 북마다 쿨
@@ -428,6 +498,7 @@
       if (line) { u.line = true; u.spd = kind === 'bubble' ? 3.1 : u.spd; u.ph = 0; G.lineN = (G.lineN || 0) + 1; } // 줄은 같은 빠르기(앞뒤가 흩어지지 않게)
       if (RULE.mirror && kind === 'bubble') { G.mirrorSeq = (G.mirrorSeq || 0) + 1; if (G.mirrorSeq % RULE.mirror === 0) { u.mirror = true; G.mirrorN = (G.mirrorN || 0) + 1; } } // 11-24 모쉬 「거울 안개」: 3마리 중 1마리(차례 — 시드·기록과 무관한 고정 순서)
       if (RULE.bubble && kind === 'bubble') { G.bubSeq = (G.bubSeq || 0) + 1; if (G.bubSeq % RULE.bubble === 0) { u.bub = true; G.res.bubN++; } } // 11-28 LOKI 「말풍선 안개」: 3번째 A마다(차례 셈 — 시드·기록과 무관한 고정 순서, 판마다 0부터)
+      if (RULE.coil && kind === 'bubble') { G.r5.coilSeq++; if (G.r5.coilSeq % (lv5().n || RULE.coil.n) === 0) { u.coil = true; G.r5.coilN++; } } // 12-06 ANNACONDA 「반짝 고리 안개」: n번째 A마다(차례 셈, 판마다 0부터)
       if (RULE.slowpoke && kind === 'bubble') { G.slowSeq = (G.slowSeq || 0) + 1; if (G.slowSeq % RULE.slowpoke === 0) { u.slow = true; u.scale = 1.5; u.hp = u.maxHp = 3; u.spd *= 0.55; G.slowN = (G.slowN || 0) + 1; } } // 11-24 쎄니 「느림보 안개」: 3마리 중 1마리 — 크고(1.5) 느리고(×0.55) 튼튼함 3, 맞을수록 작아짐(hitUnit)
     }
     if (RULE.seed && kind === 'bubble' && n >= 2 && F_count('seed') < 4) { // 11-24 베리 「씨앗 안개」: 무리마다 1마리(작음 0.7·튼튼함 1, 열매 위에 콩콩 — 그림) — 퐁 하면 열매 익음 + 꽃 자국(onPop)
@@ -563,6 +634,7 @@
   G.HS = HS;
   let mirrorBusy = false; // 거울 튕김이 또 튕기지 않게
   G.hitUnit = function (u, dmg, ox, oz, quiet, level, tint) {
+    if (RULE.sun && dmg < 50 && G.inSun(u.x, u.z)) { dmg *= lv5().k || RULE.sun.k; G.r5.sunHits++; } // 12-06 HAENA 햇살 안 안개 피해 ×k
     if (u.bubJ > 0 && dmg < 50) dmg *= 1.2; // 11-28 LOKI 말풍선 퐁 「깜짝 점프」 중엔 피해 ×1.2(규칙)
     const big = dmg >= 50, lv = level || 0;
     const r = TG.F.damage(u, dmg, ox, oz, big);
@@ -652,7 +724,8 @@
     else if (u.byBig && G.combo > 0 && G.combo % 10 === 0) FX.text('퐁!', u.x, y + 1.2, u.z, 'pop');
     G.popped++;
     if (u.seed) { G.seedPops = (G.seedPops || 0) + 1; FX.text('열매 익었다!', u.x, y + 1.7, u.z, 'cheer'); for (let i = 0; i < 5; i++) FX.emit(FX.CELL.heart, u.x, y + 0.4, u.z, { vx: TG.fra(-2, 2), vy: TG.fra(3, 5.5), vz: TG.fra(-2, 2), life: 0.8, size: 0.5, size1: 0.2, color: [2.4, 0.7, 0.8], grav: 7, rot: 0, pop: true }); TG.FL.add(u.x, u.z, false); TG.A.play('sfx_pick', { rate: 1.6, gain: 0.5 }); } // 11-24 베리 「씨앗 안개」 퐁 → 열매 익음 + 꽃 자국(밟으면 조금 회복 — 응원 「버티게」)
-    if (u.bub && RULE.bubble) resBubblePop(u); // 11-28 LOKI 말풍선 안개 퐁 → 둘레 3.5 안개 깜짝 점프(멈춤)
+    if (u.bub && RULE.bubble) resBubblePop(u);
+    if (u.coil && RULE.coil) resCoilPop(u); // 12-06 ANNACONDA 고리 안개 퐁 → 둘레 안개 쏙 모음 // 11-28 LOKI 말풍선 안개 퐁 → 둘레 3.5 안개 깜짝 점프(멈춤)
     if (u.dark) { G.darkPops = (G.darkPops || 0) + 1; FX.text('불 켜졌다!', u.x, y + 1.9, u.z, 'cheer'); FX.ring(u.x, u.z, { r0: 0.5, r1: 6, dur: 0.6, color: 0x9ff4ff, width: 0.25, hdr: 1.3, alpha: 0.8 }); TG.R.bloomPulse = Math.max(TG.R.bloomPulse || 0, 0.3); TG.A.play('sfx_pick', { rate: 1.3, gain: 0.5 }); } // 11-24 모쉬 깜깜 안개 퐁 → 불 켜짐(그림)
     if (!u.byBig && !big && G.hsCd <= 0) { FX.hitstop(HS.pop); G.hsCd = HS.cdPop; } // 11-25 타격감: 평타로 퐁 날 때도 50ms(큰 소리 연쇄 퐁은 X — 화면이 끊기지 않게)
     if (!u.byBig) addGauge(big ? 8 : u.kind === 'echo' ? 6 : 4);
@@ -672,6 +745,7 @@
   G.onHurt = function (src, res) {
     const FX = TG.FX, p = P();
     { const k = src && src.kind ? src.kind : src === TG.F.boss ? 'boss' : '?'; (G.hurtBy || (G.hurtBy = {}))[k] = (G.hurtBy[k] || 0) + 1; } // 시험용 셈(무엇에 맞았나) — api.state().hurtBy
+    if (res === 'coat') return; // 12-06 데타 「장난 우비」가 막음(그림·글은 js/heroes4.js H4.coat)
     if (res === 'shield') {
       TG.A.syn('shield'); FX.shake(0.12); vib('shield');
       FX.text('보호 방울 톡!', p.x, 3.6, p.z, 'word');
@@ -915,7 +989,7 @@
     push: { R: 11.5, spd: 26, max: 1.6, dmg: 3, boss: 12 }, // 밀려 나는 빠르기, 최대 비행 초, 체력 많은 안개 피해
     beam: { R: 12.5 },                                   // 보스 피해는 wave.js BEAM.bossDmg(빔이 직접 맞힘)
     flower: { R: 12.5, boss: 12 },
-    paint: { R: 9.0, spin: 0.5 }, // 11-17 쎄니 「퍼플팡팡!」: 한 바퀴(spin 초) 돌며 둘레 R 에 물감 → 물감 구역(wave.js WV.mist: 3초 느려짐+도트, 바닥 물감 4초 밟으면 느려짐). (옛) 11-16 밤 쎄니 「퍼플팡팡!」: 넓은 부채꼴(겨눈 쪽 ±half 라디안 ≈ 275° — 처음 ±1.8(206°)은 자동 모드 봇이 뒤쪽 안개에 맞아 보스전 1판 짐 → 넓힘)·반경 R 안 안개가 dur 초 보라로 물들며 작아짐 → 별·반짝이로 퐁. 체력 많은 안개도 퐁(큰 소리 판정 99), 보스는 피해만
+    paint: { R: 10.5, spin: 0.5, bossDmg: 2.5 }, // 12-07 쎄니 상향(게임팀회의_20261206 안건 1 A안): 범위 9.0 → 10.5 · 보스 도트 2 → 2.5 · 물감 구역 끝에 「팡!」(물든 안개 한꺼번에 퐁, 보스 제외 — wave.js zones, 주인공 쎄니 물감에만). 11-17 쎄니 「퍼플팡팡!」: 한 바퀴(spin 초) 돌며 둘레 R 에 물감 → 물감 구역(wave.js WV.mist: 3초 느려짐+도트, 바닥 물감 4초 밟으면 느려짐). (옛) 11-16 밤 쎄니 「퍼플팡팡!」: 넓은 부채꼴(겨눈 쪽 ±half 라디안 ≈ 275° — 처음 ±1.8(206°)은 자동 모드 봇이 뒤쪽 안개에 맞아 보스전 1판 짐 → 넓힘)·반경 R 안 안개가 dur 초 보라로 물들며 작아짐 → 별·반짝이로 퐁. 체력 많은 안개도 퐁(큰 소리 판정 99), 보스는 피해만
   };
   const bigVoice = () => { const h = TG.hero; if (h && h.ult) TG.A.play(h.ult, { gain: 0.95 }); }; // 큰 소리 목소리(assets/audio/<ult>.mp3, 없으면 조용히)
   function bigSound() {
@@ -943,6 +1017,7 @@
       if (kind === 'push') return bigPush(x, z, pow, lv);
       if (kind === 'beam') return bigBeam(x, z, pow, lv);
       if (kind === 'paint') return bigPaint(x, z, pow, lv);
+      if (TG.H4 && TG.H4.BIG[kind]) return TG.H4.BIG[kind](x, z, pow, lv, G); // 12-06 주민4플레이: parachute(로건)·star(애나콘다)·sunny(해나)·prank(데타) — js/heroes4.js
       const flower = kind === 'flower', R2 = (flower ? BIG.flower.R : 12.5) * pow, bf = TG.hero.bigFx || {}; // 12-01 킬라톤 'drum' 「둥! 떼창!」 = 옛 둥근 파동 틀 그대로(색·글만 bigFx)
       FX.hitstop(80); FX.shake(flower ? 0.4 : 0.75); FX.punch(flower ? 0.05 : 0.1); TG.R.bloomPulse = 0.32; vib('big');
       TG.A.play('sfx_big', { gain: flower ? 0.6 : 1, rate: flower ? 1.15 : 1 }); if (!flower) TG.A.boom(); else TG.A.syn('rescue');
@@ -1094,7 +1169,7 @@
     FX.text('보라 물감!', x + TG.dm.sin(dir) * 2.4, 3.8, z + TG.dm.cos(dir) * 2.4, 'word');
     p.spin = { t: 0, dur: Pa.spin, turns: 1 }; // 한 바퀴 싹(그림만)
     { const v = TG.H.zoneVig; if (v) { v.classList.remove('on'); void v.offsetWidth; v.style.boxShadow = 'inset 0 0 40px 8px rgba(164,107,255,0.65)'; v.classList.add('on'); setTimeout(() => { v.style.boxShadow = ''; }, 320); } } // 가장자리 0.3초 보라 테두리(색만 잠깐 — 'on' 끄기는 hud.js 구역 판단에 맡김, 검토 ①)
-    paintBurst(x, z, dir, R2, Pa.spin, G, { boss: true });
+    paintBurst(x, z, dir, R2, Pa.spin, G, { boss: true, bossDmg: Pa.bossDmg, pang: true }); // 12-07 pang·bossDmg = 주인공 쎄니 물감만(보조 쎄니 paintBurst 는 그대로 — 베리 주인공 영향 X)
     p.noHurt = Math.max(p.noHurt, Pa.spin + 1.0); // 돌며 뿌리는 동안(1.5초) 나를 못 건드림 — 큰 소리에 잠깐 숨 돌릴 틈(세포체조·꽃 피었다처럼)
     TG.AS.fastAll(); // 모두 잠깐 아주 빨라짐(소리 간격 0.5·이동 1.25)
     TG.AS.onBig(x, z, G); // 보조 캐릭터도 함께 (60초에 한 번)
@@ -1144,7 +1219,7 @@
     if (autoT) {
       const L0 = TG.WV.stat(0), dir = TG.dm.atan2(autoT.x - p.x, autoT.z - p.z);
       G.fireDir = dir; p.tyaw = dir; p.faceLock = Math.max(p.faceLock, 0.12);
-      if (G.autoCd <= 0) { TG.WV.fire(dir, 0, 1 + G.mod.more); G.autoCd = L0.cd * (TG.hero.style && TG.hero.style.bolt ? AUTO.cdBolt : AUTO.cd) * TG.AS.cdMul(); G.shots++; G.autoShots++; } // 11-17: 푸슝 빔(한 발 한 명)은 자동 간격 배율 1.2(파형 1.5) — 자동 모드 측정 모쉬 보스전 +22% → 맞춤
+      if (G.autoCd <= 0) { echoFire(dir, 0, 1 + G.mod.more); G.autoCd = L0.cd * (TG.hero.style && TG.hero.style.bolt ? AUTO.cdBolt : AUTO.cd) * TG.AS.cdMul(); G.shots++; G.autoShots++; } // 11-17: 푸슝 빔(한 발 한 명)은 자동 간격 배율 1.2(파형 1.5) — 자동 모드 측정 모쉬 보스전 +22% → 맞춤
       return;
     }
     if (inp.aim != null) G.faceDir = inp.aim;
@@ -1153,7 +1228,7 @@
     G.fireDir = dir;
     p.tyaw = dir; p.faceLock = Math.max(p.faceLock, 0.12);
     if (G.autoCd <= 0) {
-      TG.WV.fire(dir, slv, 1 + G.mod.more); G.autoCd = L.cd * TG.AS.cdMul(); G.stillT = 0; // AS.cdMul = 쎄니 응원 「빠르게」(간격 25% 짧게 / 퍼플팡팡 뒤 50%)
+      echoFire(dir, slv, 1 + G.mod.more); G.autoCd = L.cd * TG.AS.cdMul(); G.stillT = 0; // AS.cdMul = 쎄니 응원 「빠르게」(간격 25% 짧게 / 퍼플팡팡 뒤 50%)
       G.shots++; if (inp.aim != null) G.aimShots++;
     }
   }
@@ -1555,6 +1630,17 @@
     } else if (pt.type === 'slam' && !pt.done) { // 쿵 내려앉기: 예고 원 밖으로
       const dx = p.x - pt.tx, dz = p.z - pt.tz, d = TG.dm.hypot(dx, dz), need = hr + 1.6;
       if (d < need) { const k = 6 / Math.max(d, 0.2); o.x += (d < 0.05 ? 1 : dx) * k; o.z += dz * k; }
+    } else if (pt.type === 'sweep' && pt.whip) { // 12-06 ANNACONDA 전선(whip): 쓸고 가는 반쪽의 반대편(보스 뒤)으로 — POY 바늘(sweep)은 그대로(봇 피하기 없음)
+      const px = p.x - pt.cx, pz = p.z - pt.cz, pd = TG.dm.hypot(px, pz) || 0.01;
+      if (pd < pt.len + 1.5) { const pa = TG.dm.atan2(px, pz), back = pt.a0 + pt.arc * 0.5 + Math.PI, dB = Math.abs(TG.angDiff(pa, back)); if (dB < 0.9) { o.x = 0; o.z = 0; } else { o.x = px / pd; o.z = pz / pd; } o.only = true; } // 12-06 2차: 이미 보스 뒤(쓸지 않는 쪽)면 그대로, 아니면 바깥으로(길이 밖)
+    } else if (pt.type === 'squeeze' && pt.out) { // 12-06 DETA 물결(바깥으로 퍼짐): 고리가 오기 전에 가장 가까운 틈 각으로 돌아가 그 자리에서 기다림
+      const px = p.x - pt.cx, pz = p.z - pt.cz, pd = TG.dm.hypot(px, pz) || 0.01, ringR = pt.r;
+      if (pd > ringR - 1.2 && pd < ringR + 6) {
+        const pa = TG.dm.atan2(px, pz); let best = 9;
+        for (const g of pt.gaps) { const a = TG.angDiff(pa, g); if (Math.abs(a) < Math.abs(best)) best = a; }
+        if (Math.abs(best) > pt.hw * 0.5) { const tx = TG.dm.cos(pa), tz = -TG.dm.sin(pa), turn = TG.clamp(best * pd / 1.2, -1, 1), rx = px / pd, rz = pz / pd; const vx = tx * turn + rx * 0.35, vz = tz * turn + rz * 0.35, l = TG.dm.hypot(vx, vz) || 1; o.x = vx / l; o.z = vz / l; } else { o.x = 0; o.z = 0; }
+        o.only = true;
+      }
     } else if (pt.type === 'squeeze') { // 고리 조이기: 가장 가까운 틈 쪽으로 돌아가서, 고리가 올 때 그 틈으로 나감
       const px = p.x - pt.cx, pz = p.z - pt.cz, pd = TG.dm.hypot(px, pz) || 0.01;
       const ringR = pt.t < pt.pre ? pt.R0 : pt.r;
@@ -1616,6 +1702,7 @@
       let cnt = 0; for (const u of F.list) if (u.state === 'live' && u.kind !== 'cocoon' && TG.dm.ipow((u.x - p.x), 2) + TG.dm.ipow((u.z - p.z), 2) < 100) cnt++;
       if (cnt >= 6 || (b && b.state === 'fight')) G.inBig = true;
     }
+    if (TG.H5 && TG.H5.botPress && TG.H5.botPress()) G.inBig = true; // 12-07 시험 봇: 로키 「한 번 더」(필살기 두 번에 한 번, 딱 맞을 때)
     // 쉼터: 2초 뒤 고름 (칸이 줄었으면 회복, 아니면 보호 방울)
     if (G.phase === 'shelter' && G.shelterPick < 0 && G.shelterT > 2) G.inPick = p.hp < p.maxHp ? 0 : 1;
     if (hold) return { x: 0, z: 0 };
@@ -1754,7 +1841,7 @@
     if (!snap && G.drawT - fitMeasT < 0.1 && G.drawT >= fitMeasT) return; // 재기는 0.1초마다(배치 읽기·투영 — 가볍게), 따라가기는 매 프레임
     fitMeasT = G.drawT;
     const pick = document.getElementById('charPick'), PL = P();
-    { // 공개본 「시험용(베타)」 안내(#gzBeta, 공개 빌드가 오른쪽 위에 붙임)가 있으면 주인공 칸을 그 바로 아래로 — 없으면 CSS 자리 그대로
+    { // 공개본 「시험용(베타)」 안내(#gzBeta, 공개 때 오른쪽 위에 붙임)가 있으면 주인공 칸을 그 바로 아래로 — 없으면 CSS 자리 그대로
       const gb = document.getElementById('gzBeta');
       if (pick) { const top = gb && gb.style.visibility !== 'hidden' ? Math.round(gb.getBoundingClientRect().bottom + 6) : null; const v = top ? top + 'px' : ''; if (pick.style.top !== v) pick.style.top = v; }
     }
@@ -1878,14 +1965,16 @@
       if (G.bench) benchTick(dt);
       updateFire(dt, input, inp);
       if (G.phase === 'floor' || G.phase === 'boss') { G.playTicks++; if (inp.auto) G.autoTicks++; }
-      if (inp.big && !bigSound() && G.realT - (G.denyT || -9) > 0.4) { // 못 쓸 때도 반응: 버튼 흔들림 + 짧은 소리 + 한마디
+      if (inp.big && !(TG.H4 && TG.H4.press && TG.H4.press(G)) && !bigSound() && G.realT - (G.denyT || -9) > 0.4) { // 12-07 로키 「다 같이~ 뛰어!」: 기다리는 중이면 두 번째 누름을 「뛰어!」로 씀(다른 주인공은 늘 false) // 못 쓸 때도 반응: 버튼 흔들림 + 짧은 소리 + 한마디
         G.denyT = G.realT; TG.H.bigDeny(G.gauge < 100 ? '아직!' : '잠깐!'); TG.A.ui(0.55);
       }
       if (inp.star && TG.U) TG.U.press(); if (inp.starSkip && TG.U) TG.U.skip(); // 11-25 유니크 ★(기록 깃발과 같은 길)
       reviveTick(dt); // 11-18 다시 일어나기 카운트(쓰러진 채)
       TG.C.sim(dt, p, G);
+      if (TG.H4) TG.H4.sim(dt, p, G, input); // 12-06 주민4플레이: 특성(깡총 출발·아침 걸음·장난 우비)·낙하산 박자·햇님 박자·깜짝 물통·별 반짝이(그 주인공일 때만)
       TG.WV.zones(dt, G); // 11-17 쎄니 물감 구역(느려짐·도트) — 안개 움직임 전에, 카드가 되돌린 slowK 에 곱함
-      if (RULE.dial || RULE.bubble) resSim(dt, p); // 11-28 주민 던전 장치(POY 다이얼 발판 느려짐·LOKI 점프 시계) — slowK 에 곱함
+      if (RULE.dial || RULE.bubble) resSim(dt, p);
+      if ((RULE.tempo || RULE.coil || RULE.splash || RULE.sun) && (G.phase === 'floor' || G.phase === 'boss')) res5Sim(dt, p); // 12-06 주민5던전 장치(템포·고리 끌기·분수·햇살 시계) // 11-28 주민 던전 장치(POY 다이얼 발판 느려짐·LOKI 점프 시계) — slowK 에 곱함
       updateHints(dt, input);
       updateArrow();
     } else { p.charging = false; p.stillLv = 0; G.fireOn = false; p.keepFace = false; }
@@ -1906,7 +1995,8 @@
     }
     TG.F.update(dt, G.realT, p, G);
     TG.WV.update(dt, G);
-    if (RULE.drum && (G.phase === 'floor' || G.phase === 'boss')) resDrum(dt); // 11-28 KILLATON 정글 북(파동이 북에 닿으면 둥! 링)
+    if (RULE.drum && (G.phase === 'floor' || G.phase === 'boss')) resDrum(dt);
+    if (RULE.echo5) res5Echo(dt); // 12-06 WOAD 잔향 밀쳐내기 // 11-28 KILLATON 정글 북(파동이 북에 닿으면 둥! 링)
     TG.FL.sim(dt, p, G, play && (G.phase === 'floor' || G.phase === 'boss' || G.phase === 'shelter'));
     TG.AS.sim(dt, p, G, G.phase === 'floor' || G.phase === 'boss');
     G.comboT -= dt; if (G.comboT <= 0) G.combo = 0;
@@ -2115,7 +2205,7 @@
         cu: G.cu ? { t: +G.cu.t.toFixed(2), dur: G.cu.dur, skip: G.cu.skip, done: G.cu.done, home: G.cu.home } : null, camDist: +cam.dist.toFixed(2), bgm: TG.A.bgmName, tempLoops: Object.assign({}, TG.A.tempUsed || {}), skipShown: !!(TG.H.cuSkipBtn && !TG.H.cuSkipBtn.classList.contains('hide')), // 11-24 확대 연출·음악
         heroWait: G.heroWait || null, replayWait: G.replayWait || null, face: TG.PL.faceState ? TG.PL.faceState() : null,
         // 11-24 허조교·모쉬 던전 규칙 상태
-        rule: Object.assign({}, RULE, { boss: RULE.boss ? RULE.boss.var : null }), beta: TG.beta(), res: G.res ? Object.assign({}, G.res, { pads: G.res.pads.map((q) => +q.cd.toFixed(2)), drums: G.res.drums.map((v) => +v.toFixed(2)) }) : null, dialT: TG.F.list.filter((u) => u.dialT > 0).length, bubs: TG.F.list.filter((u) => u.state === 'live' && u.bub).length, bubJ: TG.F.list.filter((u) => u.bubJ > 0).length, bossPat: TG.F.boss && TG.F.boss.pat ? TG.F.boss.pat.type + (TG.F.boss.pat.rush ? ':rush' : '') + (TG.F.boss.pat.rail ? ':rail' : '') + (TG.F.boss.pat.drum4 ? ':drum' + TG.F.boss.pat.drum4 : '') + (TG.F.boss.pat.two ? ':two' : '') : null, bossOrderN: TG.F.boss && TG.F.boss.order ? TG.F.boss.order.map((r) => r.length) : null, bossDrops: TG.F.boss ? TG.F.boss.drops.length : 0, bossLv: TG.F.boss ? TG.F.boss.lv || null : null, lineN: G.lineN || 0, lines: F.list.filter((u) => u.state === 'live' && u.line).length, wallPops: F.wallPops || 0, mirrorN: G.mirrorN || 0, mirrors: F.list.filter((u) => u.state === 'live' && u.mirror).length, mirrorChains: G.mirrorChains || 0,
+        rule: Object.assign({}, RULE, { boss: RULE.boss ? RULE.boss.var : null }), beta: TG.beta(), r5: G.r5 ? Object.assign({}, G.r5, { echoW: G.r5.echoW.length, tT: +G.r5.tT.toFixed(2) }) : null, coils: TG.F.list.filter((u) => u.state === 'live' && u.coil).length, coilT: TG.F.list.filter((u) => u.coilT > 0).length, tk: (TG.F.list.find((u) => u.state === 'live' && u.tk) || {}).tk || null, res: G.res ? Object.assign({}, G.res, { pads: G.res.pads.map((q) => +q.cd.toFixed(2)), drums: G.res.drums.map((v) => +v.toFixed(2)) }) : null, dialT: TG.F.list.filter((u) => u.dialT > 0).length, bubs: TG.F.list.filter((u) => u.state === 'live' && u.bub).length, bubJ: TG.F.list.filter((u) => u.bubJ > 0).length, bossPat: TG.F.boss && TG.F.boss.pat ? TG.F.boss.pat.type + (TG.F.boss.pat.rush ? ':rush' : '') + (TG.F.boss.pat.rail ? ':rail' : '') + (TG.F.boss.pat.drum4 ? ':drum' + TG.F.boss.pat.drum4 : '') + (TG.F.boss.pat.two ? ':two' : '') + (TG.F.boss.pat.tick ? ':tick' + TG.F.boss.pat.tick : '') + (TG.F.boss.pat.echo8 ? ':echo' + TG.F.boss.pat.echo8 : '') + (TG.F.boss.pat.whip ? ':whip' + TG.F.boss.pat.whip : '') + (TG.F.boss.pat.out ? ':out' + TG.F.boss.pat.gaps.length : '') + (TG.F.boss.pat.sun ? ':sun' : '') : null, bossOrderN: TG.F.boss && TG.F.boss.order ? TG.F.boss.order.map((r) => r.length) : null, bossDrops: TG.F.boss ? TG.F.boss.drops.length : 0, bossLv: TG.F.boss ? TG.F.boss.lv || null : null, lineN: G.lineN || 0, lines: F.list.filter((u) => u.state === 'live' && u.line).length, wallPops: F.wallPops || 0, mirrorN: G.mirrorN || 0, mirrors: F.list.filter((u) => u.state === 'live' && u.mirror).length, mirrorChains: G.mirrorChains || 0,
         darkN: G.darkN || 0, darks: F.list.filter((u) => u.state === 'live' && u.dark).length, darkPops: G.darkPops || 0, darkK: +(G.darkK || 0).toFixed(3), hemi: +TG.R.hemi.intensity.toFixed(3), callN: G.callN || 0, beatN: G.beatN || 0, cuPose: p.cuPose ? { name: p.cuPose.name, t: +p.cuPose.t.toFixed(2) } : null, cuPoseK: +(TG.PL.cuPoseK || 0).toFixed(3), bossVar: F.boss ? (F.boss.variant || null) : null, bossOrder: F.boss && F.boss.order ? F.boss.order.length : 0,
         // 11-24 쎄니·베리 던전 상태(귀여운 보스·느림보·타일·씨앗·확대 동작)
         bossCute: !!(F.boss && F.boss.cute), bossGauge: F.boss && F.boss.cute ? +(1 - F.boss.hp / F.boss.maxHp).toFixed(3) : null, bossGaugeWord: F.boss ? (F.boss.gauge || null) : null, friend: !!(F.boss && F.boss.friend), friendN: G.friendN || 0, friendWord: G.friendWord || null, nudgeN: G.nudgeN || 0, decoN: G.decoN || 0, bossVisible: !!(F.bossObj && F.bossObj.group.visible), bossMat: F.bossObj && F.bossObj.mesh ? (F.bossObj.mesh.material === F.bossObj.mats.cloud ? 'cloud' : F.bossObj.mesh.material === F.bossObj.mats.tree ? 'tree' : 'def') : null,

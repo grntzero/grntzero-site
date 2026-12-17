@@ -5,7 +5,7 @@
    · 장착 3칸(어느 아티스트 카드든) → 능력치 5종(✨소리 크기 · 🌸범위 · 🎵줍기 자석 · ⭐이동 · 🌈큰 소리 충전), 상한 능력 하나 +10% · 합계 +15%(유니크 끼우면 15/20). 세트: 같은 아티스트 10장 칭호 「○○ 팬」 · 30장 응원 1개 켜짐(능력치, 상한 안) · 80장 도감 완성.
    · 끝까지 모드(?rank=1)·기록 재생은 능력치 끔(표준 수치 A안, v8 13-4) — game.js startPlay 가 G.eq 를 null 로. 카드 지급도 끝까지 모드는 서버 몫(12/3)이라 여기선 안 함 [대표 확인].
    · 저장 = 기기(localStorage) ez_w1_cards 하나(베타 판 번호 w1 → TG.W.wipe() 가 같이 지움). 서버(2단계 12/4)는 이 파일의 give/award 를 서버 결과로 바꾸면 됨.
-   · 카드 그림(11-25 대표 「카드 그림 제대로」) = 겹쳐 그리기: 틀(등급 색, 코드) + 배경 그림 4(assets/cards/bg_*.webp) + 캐릭터(게임 3D 모델 헤드리스 렌더 ch_<id>_<의상>_<표정>.webp — 11-25 대표 「의상까지 바뀌는 걸로·표정도 여러 가지」: 의상 4 = 포즈 + 옷 색·소품(무대 원래 옷+마이크·별 배지 / 연습 트레이닝복·머리띠·수건·손목밴드 / 축제 축제옷·꽃 화관·망토 / 반짝 금빛·왕관·별), 표정 4(웃음·윙크·놀람·신남, 칸마다 정해진 규칙 K.exprOf) 전부 코드·텍스처 색 바꾸기(AI 얼굴 생성 0)) + 효과 오버레이 5(fx_*.webp) + 아이콘·이름 띠. 쎄니·베리도 게임 3D 모델 그대로(실제 얼굴·AI 얼굴 X). 주민 8명은 공통 실루엣 「곧 만나요」(대표 11-25 「주민은 나중에」). 유니크 A안 실제 사진은 유니크 날(12/1)에. */
+   · 카드 그림(11-25 대표 「카드 그림 제대로」) = 겹쳐 그리기: 틀(등급 색, 코드) + 배경 그림 4(assets/cards/bg_*.webp) + 캐릭터(게임 3D 모델 헤드리스 렌더 ch_<id>_<의상>_<표정>.webp — 11-25 대표 「의상까지 바뀌는 걸로·표정도 여러 가지」: 의상 4 = 포즈 + 옷 색·소품(무대 원래 옷+마이크·별 배지 / 연습 트레이닝복·머리띠·수건·손목밴드 / 축제 축제옷·꽃 화관·망토 / 반짝 금빛·왕관·별), 표정 4(웃음·윙크·놀람·신남, 칸마다 정해진 규칙 K.exprOf) 전부 코드·텍스처 색 바꾸기) + 효과 오버레이 5(fx_*.webp) + 아이콘·이름 띠. 쎄니·베리도 게임 3D 모델 그대로(실제 얼굴 X). 주민 8명도 12-08 같은 방식(게임 3D 모델 렌더, 대표 「1+2로 해줘」) — 그림 파일이 없는 사람만 공통 실루엣 「곧 만나요」. 유니크 A안 실제 사진은 유니크 날(12/1)에. */
 (function () {
   'use strict';
   const TG = window.TG;
@@ -49,11 +49,11 @@
     { id: 'poy', name: '포이', col: '#00c853', dun: 'poy_dial', set: { eff: 'rainbow', pct: 2 } },
     { id: 'loki', name: '로키', col: '#ff9f1c', dun: 'loki_train', set: { eff: 'star', pct: 2 } }, // 11-28 대표 결정: 30장 응원 「음표 +3%」 → 「이동 +2%」(별 = 이동 속도, cards.js recalc spdMul). 유니크 능력치도 응원 종류를 따라 이동(K.effOf)
     { id: 'killaton', name: '킬라톤', col: '#2e7d32', dun: 'killaton_jungle', set: { eff: 'note', pct: 3 } },
-    { id: 'annaconda', name: '애나콘다', col: '#ff5fb8', dun: null, set: { eff: 'note', pct: 3 } },
-    { id: 'haena', name: '해나', col: '#ffb300', dun: null, set: { eff: 'note', pct: 3 } },
-    { id: 'deta', name: '데타', col: '#c6ff00', dun: null, set: { eff: 'petal', pct: 2 } },
-    { id: 'rogun', name: '로건', col: '#3d7bff', dun: null, set: { eff: 'star', pct: 2 } },
-    { id: 'woad', name: '오드', col: '#ff6f61', dun: null, set: { eff: 'spark', pct: 2 } }];
+    { id: 'annaconda', name: '애나콘다', col: '#ff5fb8', dun: 'annaconda_stage', set: { eff: 'note', pct: 3 } },
+    { id: 'haena', name: '해나', col: '#ffb300', dun: 'haena_sunrise', set: { eff: 'note', pct: 3 } },
+    { id: 'deta', name: '데타', col: '#c6ff00', dun: 'deta_pool', set: { eff: 'petal', pct: 2 } },
+    { id: 'rogun', name: '로건', col: '#3d7bff', dun: 'rogun_track', set: { eff: 'star', pct: 2 } },
+    { id: 'woad', name: '오드', col: '#ff6f61', dun: 'woad_skate', set: { eff: 'spark', pct: 2 } }]; // 12-06 주민5던전: 5명 dun = 새 던전(카드 나오는 던전) — 확률·상한·총 1,040장 그대로
   K.byId = {}; K.ARTISTS.forEach((a) => (K.byId[a.id] = a));
   K.TOTAL = K.ARTISTS.length * K.PER; // 1,040
   K.ownerOf = (dun) => { const a = K.ARTISTS.find((x) => x.dun === dun); return a ? a.id : null; };
@@ -186,8 +186,8 @@
   };
   K.card = (id) => { if (!K.has(id)) return null; const s = K.split(id); if (s.idx === 'U') return { id, artist: s.artist, idx: 'U', g: 5, n: 1, unique: true }; const c = K.data.c[id]; return { id, artist: s.artist, idx: s.idx, g: c.g, n: c.n, unique: false }; };
 
-  // ── 그림(11-25 「카드 그림 제대로」): 겹쳐 그리기 = 틀(등급 색, 코드) + 배경 그림 4(assets/cards/bg_*.webp, 힉스필드) + 캐릭터(게임 3D 모델을 헤드리스로 렌더한 ch_<id>_<의상>_<표정>.webp — 의상 4 = 포즈 + 옷 색·소품, 표정 4 = 칸 규칙 K.exprOf, 실제 얼굴·AI 얼굴 X) + 효과 오버레이 5(fx_*.webp, 힉스필드 투명) + 효과 아이콘 + 이름 띠.
-  //    주민 8명(포이~오드)은 캐릭터 그림이 아직 없음(대표 11-25 「나중에」) → 같은 틀·배경·효과에 공통 실루엣 + 「곧 만나요」. 잠긴 칸 = 배경 흐리게 + 캐릭터 어두운 실루엣 + ?. 같은 그림은 캐시. ──
+  // ── 그림(11-25 「카드 그림 제대로」): 겹쳐 그리기 = 틀(등급 색, 코드) + 배경 그림 4(assets/cards/bg_*.webp) + 캐릭터(게임 3D 모델을 헤드리스로 렌더한 ch_<id>_<의상>_<표정>.webp — 의상 4 = 포즈 + 옷 색·소품, 표정 4 = 칸 규칙 K.exprOf, 실제 얼굴 X) + 효과 오버레이 5(fx_*.webp, 투명) + 효과 아이콘 + 이름 띠.
+  //    주민 8명(포이~오드)도 12-08부터 게임 3D 모델 렌더 그림(주인공과 같은 방식: 의상 4 옷 색·소품 × 표정 4). 그림 파일이 없는 사람(K.hasArt 거짓)만 공통 실루엣 + 「곧 만나요」. 잠긴 칸 = 배경 흐리게 + 캐릭터 어두운 실루엣 + ?. 같은 그림은 캐시. ──
   K.ASSET = 'assets/cards/';
   const EFF_PATH = { // 44×44 좌표계 가운데 (22,22)
     spark: '<path d="M22 6 L25 19 L38 22 L25 25 L22 38 L19 25 L6 22 L19 19 Z" fill="#fff"/>',
@@ -199,11 +199,19 @@
   K.effIcon = (eff, size) => { const e = K.EFFECTS[eff]; return '<svg class="kEff" viewBox="0 0 44 44" aria-label="' + e.name + '" role="img"' + (size ? ' width="' + size + '" height="' + size + '"' : '') + '><circle cx="22" cy="22" r="20" fill="' + e.col + '" stroke="#1b1424" stroke-width="2"/>' + EFF_PATH[e.id] + '</svg>'; };
   const shade = (hex, k) => { const n = parseInt(hex.slice(1), 16); const r = (n >> 16) & 255, g = (n >> 8) & 255, b = n & 255; const f = (v) => Math.max(0, Math.min(255, Math.round(k >= 0 ? v + (255 - v) * k : v * (1 + k)))); return '#' + [f(r), f(g), f(b)].map((v) => v.toString(16).padStart(2, '0')).join(''); };
   const OUT_GLOW = ['#fff3b0', '#bfe9ff', '#ffd0e8', '#fff9c4']; // 의상별 캐릭터 뒤 빛(무대 노랑 · 연습 하늘 · 축제 분홍 · 반짝 크림)
-  // 파일 이름: 캐릭터 그림은 플레이 5명만(play:true). 주민은 null → 실루엣
+  // 파일 이름: 캐릭터 그림 = 플레이 5명(play:true) + 그림 파일이 있는 주민(K.ART_RES, 12-08 주민 8명도 게임 3D 모델 렌더 ch_<id>_<의상>_<표정>.webp). 둘 다 아니면 null → 실루엣 「곧 만나요」
+  K.ART_RES = { poy: 1, loki: 1, killaton: 1, annaconda: 1, haena: 1, deta: 1, rogun: 1, woad: 1 }; // 12-08 주민카드(던전퀄리티_20261207/기록_주민카드.md) — 그림 파일이 없는 주민은 여기서 빼면 실루엣으로 돌아감
+  K.PHOTO = { sefo: 1, gunner: 1, moshee: 1, sseni: 1, berri: 1, poy: 1, loki: 1, killaton: 1, annaconda: 1, haena: 1, deta: 1, rogun: 1, woad: 1 }; // 12-08 대표 「쎄니베리도 프로필사진으로해줘!」 13명 전부
+  K.PHOTO_CHAR = false;
+  K.PH_FIT = { sefo: [0.003, 0.211, 0.492, 0.5657], gunner: [0.003, 0.233, 0.58, 0.4186, 1.12], moshee: [0.003, 0.277, 0.558, 0.4614, 1.2], sseni: [0.005, 0.21, 0.524, 0.4446, 1, 4], berri: [0.008, 0.211, 0.442, 0.4500, 1, 4], poy: [0.005, 0.202, 0.464, 0.4614, 0.95], loki: [0.005, 0.219, 0.506, 0.4493], killaton: [0.005, 0.241, 0.497, 0.5300], annaconda: [0.005, 0.21, 0.472, 0.4071, 0.93], haena: [0.06, 0.294, 0.6, 0.6179, 0.93, 2], deta: [0.005, 0.195, 0.512, 0.5879, 0.95], rogun: [0.005, 0.195, 0.484, 0.4564, 1.04], woad: [0.005, 0.202, 0.489, 0.4236] }; // 12-08 대표 「뒤죽박죽 · 기준을 짜야」: 기준 = 머리 길이(정수리~턱). 눈금 그림으로 사진마다 [정수리 y, 턱 y(사진 높이 비율), 가로 가운데(머리 0.6 + 몸 0.4), 가로/세로, 머리 보정(모쉬 상자 1.2·대표 눈으로 허조교 1.12·애나·해나 0.93·로건 1.04), 아래로(쎄니·베리 +4)]. 자동 얼굴 상자는 선글라스·각도에 흔들려 버림
+  K.LG_H = { woad: 34, loki: 15, berri: 25, deta: 32, annaconda: 25, moshee: 22 }; // 네모에 가까운 로고는 키를 더 줘 글자 크기 비슷하게
+  K.PH_HEAD = 36; K.PH_TOP = 13; // 모든 사진: 머리 길이 36(카드 단위, 안쪽 110 중) · 정수리 y=13 · 가로 가운데 x=50
+  const phBox = (id) => { const f = K.PH_FIT[id]; if (!f) return { x: -4, y: 11, w: 108, h: 162 }; const H = K.PH_HEAD * (f[4] || 1) / (f[1] - f[0]), W = H * f[3]; return { x: 50 - f[2] * W, y: K.PH_TOP + (f[5] || 0) - f[0] * H, w: W, h: H }; };
+  K.hasArt = (a) => !!(a && (a.play || K.ART_RES[a.id]));
   K.EXPRS = ['웃음', '윙크', '놀람', '신남'];                       // 표정 4(11-25 「표정도 여러 가지」) — 그림 파일 이름 ch_<id>_<의상>_<표정>.webp
   K.exprOf = (p) => (p.place + p.eff) % 4;                          // 칸마다 정해진 표정(배경+효과 번호, 저장 데이터·규칙과 무관 — 같은 칸은 늘 같은 표정, 의상 줄 20칸 안에 4표정이 섞임)
   K.artFiles = (id) => { const s = K.split(id), a = K.byId[s.artist]; if (!a) return null; const p = s.idx === 'U' ? { out: 3, place: 0, eff: K.effOf(id) } : K.parts(s.idx), ch = 'ch_' + a.id + '_' + p.out + '_' + K.exprOf(p);
-    return { bg: K.ASSET + 'bg_' + K.PLACES[p.place].id + '.webp', bgS: K.ASSET + 'bg_' + K.PLACES[p.place].id + '_s.webp', ch: a.play ? K.ASSET + ch + '.webp' : null, chS: a.play ? K.ASSET + ch + '_s.webp' : null, fx: K.ASSET + 'fx_' + K.EFFECTS[p.eff].id + '.webp', expr: K.EXPRS[K.exprOf(p)] }; };
+    return { bg: K.ASSET + 'bg_' + K.PLACES[p.place].id + '.webp', bgS: K.ASSET + 'bg_' + K.PLACES[p.place].id + '_s.webp', ch: K.hasArt(a) ? K.ASSET + ch + '.webp' : null, chS: K.hasArt(a) ? K.ASSET + ch + '_s.webp' : null, fx: K.ASSET + 'fx_' + K.EFFECTS[p.eff].id + '.webp', expr: K.EXPRS[K.exprOf(p)] }; };
   // 주민 공통 실루엣(얼굴 없음): 둥근 머리 + 몸 + 음표, 아티스트 색 반투명
   const silArt = (a, dark) => { const c = dark ? '#2a2238' : shade(a.col, -0.15); return '<g opacity="' + (dark ? '0.8' : '0.85') + '"><ellipse cx="50" cy="112" rx="22" ry="4" fill="#1b1424" opacity="0.25"/><rect x="34" y="72" width="32" height="38" rx="12" fill="' + c + '"/><rect x="25" y="78" width="9" height="20" rx="4.5" fill="' + c + '"/><rect x="66" y="78" width="9" height="20" rx="4.5" fill="' + c + '"/><circle cx="50" cy="58" r="15" fill="' + c + '"/>' + (dark ? '' : '<path d="M56 86 v12 a3.5 3.5 0 1 1 -2.2 -3.2 V84 l9 -2 v10 a3.5 3.5 0 1 1 -2.2 -3.2 V85 z" fill="#fff" opacity="0.9"/>') + '</g>'; };
   let artN = 0; const artCache = {};
@@ -216,6 +224,9 @@
     h += '<defs><linearGradient id="' + uid + 'f" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="' + shade(G.col, 0.55) + '"/><stop offset="0.45" stop-color="' + G.col + '"/><stop offset="1" stop-color="' + shade(G.col, -0.35) + '"/></linearGradient>'
       + (unique ? '<linearGradient id="' + uid + 'u" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffd23f"/><stop offset="0.5" stop-color="#7a5cff"/><stop offset="1" stop-color="#2fe0f0"/></linearGradient>' : '')
       + '<radialGradient id="' + uid + 'g" cx="0.5" cy="0.62" r="0.5"><stop offset="0" stop-color="' + OUT_GLOW[p.out] + '" stop-opacity="0.85"/><stop offset="1" stop-color="' + OUT_GLOW[p.out] + '" stop-opacity="0"/></radialGradient>'
+      + ((unique && !locked && K.PHOTO[a.id]) ? '<filter id="' + uid + 'k" x="-15%" y="-15%" width="130%" height="130%" color-interpolation-filters="sRGB"><feGaussianBlur in="SourceAlpha" stdDeviation="2.6" result="g"/><feFlood flood-color="#fff" flood-opacity="0.75"/><feComposite in2="g" operator="in" result="w"/><feMerge><feMergeNode in="w"/><feMergeNode in="SourceGraphic"/></feMerge></filter>' : '')
+      + ((unique && !locked && K.PHOTO[a.id]) ? '<linearGradient id="' + uid + 'h" x1="0" y1="0" x2="1" y2="1"><stop offset="0.3" stop-color="#fff" stop-opacity="0"/><stop offset="0.42" stop-color="#fff" stop-opacity="0.22"/><stop offset="0.5" stop-color="#fff" stop-opacity="0"/></linearGradient>' : '')
+      + ((unique && !locked && K.PHOTO[a.id]) ? '<linearGradient id="' + uid + 'v" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#17131f" stop-opacity="0"/><stop offset="1" stop-color="#17131f" stop-opacity="0.9"/></linearGradient>' : '')
       + '<clipPath id="' + uid + 'c"><rect x="7" y="7" width="86" height="110" rx="6"/></clipPath>'
       + (locked ? '<filter id="' + uid + 's" color-interpolation-filters="sRGB"><feColorMatrix type="matrix" values="0 0 0 0 0.16  0 0 0 0 0.13  0 0 0 0 0.22  0 0 0 0.85 0"/></filter>' : '')
       + (unique ? '<filter id="' + uid + 'b" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="2.2"/></filter>' : '') + '</defs>';
@@ -224,21 +235,25 @@
     h += '<rect x="5" y="5" width="90" height="114" rx="7.5" fill="none" stroke="' + (unique ? '#fff' : shade(G.col, 0.7)) + '" stroke-width="1.2" opacity="0.9"/>';
     // 안: 배경 그림 → 의상 빛 → 그림자 → 캐릭터(렌더 webp / 주민 실루엣) → 효과 오버레이
     h += '<g clip-path="url(#' + uid + 'c)">';
-    h += '<image href="' + F.bg + '" x="7" y="7" width="86" height="110" preserveAspectRatio="xMidYMid slice"' + (locked ? ' opacity="0.4"' : '') + '/>';
-    if (!locked) h += '<ellipse cx="50" cy="78" rx="40" ry="42" fill="url(#' + uid + 'g)"/>';
-    if (!locked) h += '<ellipse cx="50" cy="113" rx="24" ry="4.5" fill="#1b1424" opacity="0.28"/>';
-    if (unique && !locked && F.ch) h += '<image href="' + F.ch + '" x="-14" y="-6" width="128" height="120" preserveAspectRatio="xMidYMin slice" opacity="0.38" filter="url(#' + uid + 'b)"/>'; // 11-25 유니크 카드 A안 「실제 사진 뒤 크게」 **자리**: 사진은 대표가 고르는 것(프레스킷 원본, 본인 동의·쎄니·베리는 캐릭터만) → 그때까지 같은 3D 렌더를 크게·흐리게 뒤에(AI 생성 X)
-    if (F.ch) h += '<image href="' + F.ch + '" x="7" y="12" width="86" height="104" preserveAspectRatio="xMidYMax meet"' + (locked ? ' filter="url(#' + uid + 's)"' : '') + '/>';
-    else h += silArt(a, locked);
-    if (!locked) h += '<image href="' + F.fx + '" x="7" y="7" width="86" height="110" preserveAspectRatio="xMidYMid slice" opacity="0.95"/>';
+    const PH = unique && !locked && K.PHOTO[a.id] ? K.ASSET + 'pc_' + a.id + '.webp' : null; // 12-08 유니크: 실제 프레스킷 누끼 사진(원본 그대로, 자르기·배치만). 쎄니·베리도 사진(대표 지시·보호자 동의 12-08)
+    if (PH) h += '<image href="' + K.ASSET + 'ub_' + a.id + '.webp" x="7" y="7" width="86" height="110" preserveAspectRatio="xMidYMid slice"/>' + '<image href="' + F.fx + '" x="7" y="7" width="86" height="110" preserveAspectRatio="xMidYMid slice" opacity="0.5"/>' + (() => { const b = phBox(a.id), at = 'x="' + b.x.toFixed(2) + '" y="' + b.y.toFixed(2) + '" width="' + b.w.toFixed(2) + '" height="' + b.h.toFixed(2) + '"'; return '<linearGradient id="' + uid + 'pf"><stop offset="0" stop-color="#000"/><stop offset="0.1" stop-color="#fff"/><stop offset="0.9" stop-color="#fff"/><stop offset="1" stop-color="#000"/></linearGradient><mask id="' + uid + 'pm"><rect ' + at + ' fill="url(#' + uid + 'pf)"/></mask><g mask="url(#' + uid + 'pm)"><image href="' + PH + '" ' + at + ' preserveAspectRatio="none" filter="url(#' + uid + 'k)"/></g>'; })() + '<rect x="7" y="92" width="86" height="25" fill="url(#' + uid + 'v)"/><rect x="7" y="7" width="86" height="110" fill="url(#' + uid + 'h)"/>'; // 12-08 유니크 새 판(대표 「배경이랑 막 겹쳐버리네 · 제대로 만들어보자」): 배경 → 효과 → 사람(이 맥에서 오린 사진, 외부 전송 0) → 반짝
+    else h += '<image href="' + F.bg + '" x="7" y="7" width="86" height="110" preserveAspectRatio="xMidYMid slice"' + (locked ? ' opacity="0.4"' : '') + '/>';
+    if (!locked && !PH) h += '<ellipse cx="50" cy="78" rx="40" ry="42" fill="url(#' + uid + 'g)"/>';
+    if (!locked && !PH) h += '<ellipse cx="50" cy="113" rx="24" ry="4.5" fill="#1b1424" opacity="0.28"/>';
+    if (unique && !locked && F.ch && !PH) h += '<image href="' + F.ch + '" x="-14" y="-6" width="128" height="120" preserveAspectRatio="xMidYMin slice" opacity="0.38" filter="url(#' + uid + 'b)"/>'; // 11-25 유니크 카드 A안 「실제 사진 뒤 크게」 **자리**: 사진은 대표가 고르는 것(프레스킷 원본, 본인 동의) → 그때까지 같은 3D 렌더를 크게·흐리게 뒤에
+    if (F.ch && PH && K.PHOTO_CHAR) h += '<image href="' + F.ch + '" x="40" y="42" width="58" height="74" preserveAspectRatio="xMidYMax meet"/>'; // 사진 카드: 캐릭터는 앞 오른쪽 작게
+    else if (F.ch && !PH) h += '<image href="' + F.ch + '" x="7" y="12" width="86" height="104" preserveAspectRatio="xMidYMax meet"' + (locked ? ' filter="url(#' + uid + 's)"' : '') + '/>';
+    else if (!PH) h += silArt(a, locked);
+    if (!locked && !PH) h += '<image href="' + F.fx + '" x="7" y="7" width="86" height="110" preserveAspectRatio="xMidYMid slice" opacity="0.68"/>'; // 12-08 0.95 → 0.68: 새 배경에서 캐릭터가 덜 가리게(효과는 오른쪽 위 아이콘으로도 보임)
     h += '</g>';
     if (locked) h += '<rect x="7" y="7" width="86" height="110" rx="6" fill="#2a2238" opacity="0.35"/><text x="50" y="72" text-anchor="middle" font-size="28" font-weight="900" fill="#fff" stroke="#1b1424" stroke-width="1.5" paint-order="stroke">?</text>';
     // 등급 3·4단·유니크: 네 귀퉁이 보석
     if (!locked && (unique || g >= 3)) { const gem = unique ? '#fff' : shade(G.col, 0.75); [[7.5, 7.5], [92.5, 7.5], [7.5, 116.5], [92.5, 116.5]].forEach((c) => { h += '<circle cx="' + c[0] + '" cy="' + c[1] + '" r="2.6" fill="' + gem + '" stroke="#1b1424" stroke-width="1"/>'; }); }
-    h += '<g transform="translate(66 10) scale(0.6)">' + K.effIcon(p.eff).replace('<svg class="kEff" viewBox="0 0 44 44"', '<svg viewBox="0 0 44 44" width="44" height="44"') + '</g>';
+    if (PH) h += '<filter id="' + uid + 'ls" x="-20%" y="-40%" width="140%" height="180%"><feDropShadow dx="0" dy="0.6" stdDeviation="0.9" flood-color="#000" flood-opacity="0.85"/></filter><image href="' + K.ASSET + 'lg_' + a.id + '.webp" x="16" y="' + (115 - (K.LG_H[a.id] || 19)) + '" width="68" height="' + (K.LG_H[a.id] || 19) + '" preserveAspectRatio="xMidYMid meet" filter="url(#' + uid + 'ls)"/>'; // 12-08 대표 「동그라미 하지 말고 특별하니깐 로고」: 유니크 사진 카드는 효과 동그라미 대신 프레스킷 흰 로고(아래 어두운 띠 위)
+    else h += '<g transform="' + 'translate(66 10) scale(0.6)' + '">' + K.effIcon(p.eff).replace('<svg class="kEff" viewBox="0 0 44 44"', '<svg viewBox="0 0 44 44" width="44" height="44"') + '</g>';
     h += '<rect x="7" y="117" width="86" height="17" rx="4" fill="#fff6e0" stroke="#1b1424" stroke-width="1.5"/>';
     const uqN = unique && !locked && TG.U && TG.U.DEFS[a.id] ? TG.U.DEFS[a.id].name : null; // 11-25 유니크 연출 이름(js/unique.js) — 카드 글에 공격·필살 단어 없음
-    h += '<text x="50" y="129.5" text-anchor="middle" font-size="' + (uqN ? 8.2 : 9.5) + '" font-weight="900" fill="#1b1424">' + (locked ? '?' : unique ? a.name + ' 유니크' + (uqN ? ' · ' + uqN : '') : F.ch ? a.name + ' · ' + K.OUTFITS[p.out] : a.name + ' · 곧 만나요') + '</text>';
+    h += '<text x="50" y="129.5" text-anchor="middle" font-size="' + (uqN ? 8.2 : 9.5) + '" font-weight="900" fill="#1b1424"' + (uqN && (a.name.length + uqN.length) > 8 ? ' textLength="78" lengthAdjust="spacingAndGlyphs"' : '') + '>' + (locked ? '?' : unique ? a.name + ' 유니크' + (uqN ? ' · ' + uqN : '') : F.ch ? a.name + ' · ' + K.OUTFITS[p.out] : a.name + ' · 곧 만나요') + '</text>';
     if (!locked) h += '<text x="12" y="19" font-size="9" font-weight="900" fill="' + G.ink + '" stroke="#fff" stroke-width="2.4" paint-order="stroke">' + (unique ? '★' : G.name) + '</text>';
     h += '</svg>';
     return (artCache[key] = h);

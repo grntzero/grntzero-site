@@ -172,7 +172,7 @@
       // 단계별 표정(맞을수록 기가 꺾임): 심술 → 당황(땀방울) → 지쳐 울상. 무섭지 않게
       sel: 'uMood', fUni: ' uniform float uMood;', uni: { uMood: bossMood },
       faces: [{ brow: true, mouth: 'pout' }, { brow: 'worry', mouth: 'o', sweat: true }, { brow: 'worry', lid: 0.26, mouth: 'wavy', sweat: true }] });
-    // 11-24 귀여운 보스(쎄니 「삐진 먹구름」·베리 「잠꾸러기 큰 나무」, 계획 v8 11쪽): 같은 포도송이 모양·같은 규칙 틀, 재질(표정 3벌)만 바꿔 끼움 — 새 3D 없음(크레딧 0)
+    // 11-24 귀여운 보스(쎄니 「삐진 먹구름」·베리 「잠꾸러기 큰 나무」, 계획 v8 11쪽): 같은 포도송이 모양·같은 규칙 틀, 재질(표정 3벌)만 바꿔 끼움 — 새 3D 없음
     //  먹구름: 삐짐(눈썹↘·삐죽) → 놀람(물감 맞음) → 웃음(친구) / 큰 나무: 쿨쿨(눈 감김) → 하품(반쯤 뜸) → 웃음. 무서운 얼굴 X
     const bossMatCloud = fogMat({ color: 0xd8dcee, key: 'bosscloud', rim: 0.55, spec: 0.6, flashCol: 'vec3(1.0, 0.9, 1.05)', gy0: '0.0', gy1: '4.6', cx: '0.0', cy: '2.3', cz: '-0.3', sep: 0.3, ey: 0.1, size: 0.205,
       sel: 'uMood', fUni: ' uniform float uMood;', uni: { uMood: bossMood }, faces: [{ brow: true, mouth: 'pout' }, { mouth: 'o' }, { mouth: 'smile' }] });
@@ -336,7 +336,7 @@
   const teles = [];
   function initTele(scene) {
     const g = new T.PlaneGeometry(1, 1); g.rotateX(-Math.PI / 2);
-    for (let i = 0; i < 10; i++) {
+    for (let i = 0; i < 48; i++) { // 12-06 10 → 48(주민5던전 tick12·사방 잔향은 예고 원이 많음 — 그림만, 빈 것 찾기라 기존 던전 그림·규칙 같음)
       const m = new T.Mesh(g, new T.ShaderMaterial({
         uniforms: { uK: { value: 0 }, uCircle: { value: 1 }, uA: { value: 0 } },
         vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }',
@@ -402,7 +402,7 @@
   F.count = function (kind) { let n = 0; for (const u of F.list) if (u.kind === kind) n++; return n; };
   F.alive = function () { let n = 0; for (const u of F.list) if (u.state === 'live' && u.kind !== 'cocoon') n++; return n; };
   // 지금 떠 있는 안개의 게이지 양 합
-  F.liveVal = function () { let n = 0; for (const u of F.list) if (u.state === 'live' || u.state === 'dying') n += u.val; return n; };
+  F.liveVal = function () { let n = 0; for (const u of F.list) if (u.state === 'live' || u.state === 'dying' || u.state === 'ally') n += u.val; return n; }; // 12-07 ally(포이 믹스 친구)도 아직 남은 몫 — 곧 퐁 하며 fogPop 에 들어감(새로 더 나오지 않게)
 
   // 째깍이 줄 행진: 가장자리에서 SEFO 쪽으로 한 줄
   F.spawnTickLine = function (n, px, pz) {
@@ -500,6 +500,7 @@
         continue;
       }
       if (u.spawnT < 0) continue;
+      if (u.state === 'ally') { if (TG.H5) TG.H5.allyStep(u, dt, G); else u.state = 'live'; continue; } // 12-07 포이 「딱 좋게 믹스!」 믹스 친구(내 편 — 주인공을 안 건드림, js/heroes5.js). 다른 주인공 판엔 안 생김
       // 11-17 표시 시계: 쎄니 물감 구역 안(보라 물듦)·바닥 물감 위 — wave.js WV.zones 가 매 걸음 다시 켬
       if (u.mistT > 0) u.mistT -= dt; if (u.stainT > 0) u.stainT -= dt;
       // 11-17 허조교 고함 「올려놔!」: 뚱 멈춤(u.stun 초) — 제자리에 서서 어질, 다가오지 않음(닿는 판정은 그대로 — 홀린 게 아니라 멈춘 것). 뛰는 중인 째깍이는 뛰기 끝나고
@@ -615,7 +616,7 @@
         }
       } else {
         // 안개: SEFO 쪽으로 둥실둥실 (째깍 원판 안에서는 느려짐)
-        let sp = u.spd * (u.spawnT < 0.5 ? 0.3 : 1) * u.slowK;
+        let sp = u.spd * (u.spawnT < 0.5 ? 0.3 : 1) * u.slowK * (u.tk || 1); // 12-06 u.tk = ROGUN 템포 구령(걷기만 — 뭉치 돌진·보스 제외, 다른 던전은 1 → 값 같음)
         if (!playing) sp = 0;
         // 11-27 걸음 7종(js/looks.js walk · 규칙, 난수 0 — 시간 t·박자 bph·자리만): float = 기존 둥실 · march = 허조교 줄 행진(u.line 그대로) · hop 박마다 한 칸 · zig S 자 · dash 짧게 달렸다 멈춤 · spin 제자리 빙글 → 접근 · roll 똑바로 굴러오다 벽에 튕김. 평균 빠르기는 float 과 비슷하게(hop 2·sin² 평균 1, dash 1.5/0.36, spin 0.15/2.2)
         const wk = u.walk; let sx = dx / d, sz = dz / d; u.spinK = 0;
@@ -638,6 +639,12 @@
         else if (wk === 'rail') { if (Math.abs(dx) > 0.9 && d > 1.4) { sx = dx > 0 ? 1 : -1; sz = 0; } else { sx = 0; sz = dz > 0 ? 1 : -1; } }
         else if (wk === 'orbit') { const w = TG.clamp(d / 14, 0, 0.62), a = Math.max(0.6, Math.sqrt(1 - w * w)), s0 = u.id % 2 ? 1 : -1, nx = sx * a - sz * w * s0, nz = sz * a + sx * w * s0, nl = TG.dm.hypot(nx, nz) || 1; sx = nx / nl; sz = nz / nl; sp *= 1.2; } // 11-28 1층 28~36초 띠에 맞춤(처음 0.82·×1.08 은 42~46초)
         else if (wk === 'swing') { const w = TG.dm.sin(t * 2.1 + u.ph) * 0.85, nx = sx - sz * w, nz = sz + sx * w, nl = TG.dm.hypot(nx, nz) || 1; sx = nx / nl; sz = nz / nl; sp *= 1 + 0.38 * TG.dm.sin(t * 4.2 + u.ph); }
+        // 12-06 주민5던전 걸음 5종(규칙, 난수 0 — 시간 t·u.ph·자리만. 새 5던전만 씀 → 지금 9던전 영향 0): sprint 출발 자세→전력 질주 · coil 리본 S 꿈틀 + 쭉 · rise 해 뜨고 지기 빠르기 · splash 물수제비 3번 · carve 스케이트 큰 S + ×1.12
+        else if (wk === 'sprint') { const c = (t + u.ph) % 1.6; sp *= c < 0.4 ? 0.5 : 1.17; } // 12-06 측정 뒤: 0.6초×0.2/×1.48 은 높은 단계에서 질주가 너무 빨라 0.4초×0.5/×1.17(평균 1.0)
+        else if (wk === 'coil') { const c = (t + u.ph) % 2.4; if (c < 1.95) { const w = TG.dm.sin(t * 2.0 + u.ph) * 0.5, nx = sx - sz * w, nz = sz + sx * w, nl = TG.dm.hypot(nx, nz) || 1; sx = nx / nl; sz = nz / nl; sp *= 0.83; } else sp *= 2.0; } // 12-06 측정 뒤: 「쭉」 0.3초×3.0 → 0.45초×2.0(평균 1.05)
+        else if (wk === 'rise') { const q = TG.dm.sin((t + u.ph) * 1.0472); sp *= 0.4 + 1.2 * q * q; }
+        else if (wk === 'splash') { const c = (t + u.ph) % 1.5; sp *= c < 0.5 ? 1.4 : c < 0.9 ? 1.2 : c < 1.2 ? 0.8 : 0.4; } // 12-06 측정 뒤: 1.8/1.2/0.6/0 → 1.4/1.2/0.8/0.4(평균 1.03)
+        else if (wk === 'carve') { const w = TG.dm.sin(t * 1.4 + u.ph) * 0.6, nx = sx - sz * w, nz = sz + sx * w, nl = TG.dm.hypot(nx, nz) || 1; sx = nx / nl; sz = nz / nl; sp *= 1.12; }
         if (u.kind === 'clump') {
           u.dashT -= dt * u.slowK;
           if (u.dashT <= 0 && !u.dash && d < 10 && playing) { u.dash = 0.0001; u.sqT = 0.13; }
@@ -648,12 +655,15 @@
           if (u.ripT <= 0) { u.ripT = 0.55; TG.FX.emit(TG.FX.CELL.ring, u.x, u.y + 0.1, u.z, { life: 0.5, size: 0.9, size1: 2.6, color: [0.8, 1.3, 2.2], alpha: 0.7 }); }
         }
         if (u.dash) { sx = dx / d; sz = dz / d; } // 뭉치 돌진은 곧장(걸음 무관)
-        u.vx = TG.damp(u.vx, sx * sp, u.dash ? 8 : 2.2, dt); u.vz = TG.damp(u.vz, sz * sp, u.dash ? 8 : 2.2, dt);
+        const dk = u.dash ? 8 : wk === 'coil' ? 3 : 2.2; u.vx = TG.damp(u.vx, sx * sp, dk, dt); u.vz = TG.damp(u.vz, sz * sp, dk, dt); // 12-06 coil 「쭉」만 조금 빨리 따라감(sprint·splash 는 측정 뒤 기존과 같은 2.2 — 9단계에서 너무 셌음, 리듬은 높이(그림)로 보임)
         const base = u.kind === 'clump' ? 0.12 : 0.95;
         if (u.line) u.y = TG.damp(u.y, base + Math.abs(TG.dm.sin(t * Math.PI / 0.517)) * 0.42, 12, dt); // 11-24 허조교 줄 안개: 구령 박자(116 BPM = 0.517초)에 맞춰 통통 행진(그림 쪽 높이만)
         else if (wk === 'hop' && playing) u.y = TG.damp(u.y, base + TG.dm.sin(Math.PI * bph) * 0.55, 14, dt); // 11-27 hop: 박자에 맞춰 뛰어오름(그림 쪽 높이만)
         else if (wk === 'jump' && playing) { const c = t % 1.0; u.y = TG.damp(u.y, base + (c < 0.5 ? TG.dm.sin(c / 0.5 * Math.PI) * 1.1 : 0), 16, dt); } // 11-28 LOKI 「다 같이 뛰어!」 크게 점프(그림 쪽 높이만)
         else if (wk === 'ratchet' && playing) u.y = TG.damp(u.y, base + (bph < 0.5 ? 0.12 : 0), 20, dt); // 11-28 딸깍(그림만)
+        else if (wk === 'sprint' && playing) u.y = TG.damp(u.y, base + ((t + u.ph) % 1.6 < 0.4 ? -0.1 : 0.08), 14, dt); // 12-06 출발 자세 낮춤(그림만)
+        else if (wk === 'rise' && playing) { const q = TG.dm.sin((t + u.ph) * 1.0472); u.y = TG.damp(u.y, base + q * q * 0.7, 8, dt); } // 12-06 해 뜨고 지기(그림만)
+        else if (wk === 'splash' && playing) { const c = (t + u.ph) % 1.5, h = c < 0.5 ? TG.dm.sin(c / 0.5 * Math.PI) * 0.7 : c < 0.9 ? TG.dm.sin((c - 0.5) / 0.4 * Math.PI) * 0.4 : c < 1.2 ? TG.dm.sin((c - 0.9) / 0.3 * Math.PI) * 0.2 : 0; u.y = TG.damp(u.y, base + h, 18, dt); } // 12-06 물수제비(그림만)
         else u.y = TG.damp(u.y, base + TG.dm.sin(t * 2.6 + u.ph) * (u.kind === 'clump' ? 0.08 : 0.16), 6, dt);
         u.yaw += TG.angDiff(u.yaw, TG.dm.atan2(dx, dz)) * (1 - TG.dm.exp(-6 * dt));
         const hitR = u.r * u.scale + 0.5;
@@ -748,7 +758,7 @@
     b.pat = null; b.drops.length = 0; b.roll = 0; b.wob = 0;
     teles.forEach((q) => { q.on = false; q.m.visible = false; });
   }
-  function bossDrop(b, x, z, delay, spawn, fake) { F.tele('circle', x, z, { r: DROP_R, dur: delay }); b.drops.push({ x, z, t: delay, spawn, fake: !!fake }); } // 11-27 fake = 모쉬 「거울 분신」 가짜 큐브(내려앉는 그림만, 닿아도 안 아픔·안개 안 나옴)
+  function bossDrop(b, x, z, delay, spawn, fake, r) { F.tele('circle', x, z, { r: r || DROP_R, dur: delay }); b.drops.push(r ? { x, z, t: delay, spawn, fake: !!fake, r } : { x, z, t: delay, spawn, fake: !!fake }); } // 12-06 r = 작은 예고 원(주민5던전 tick12·사방 잔향만 — 없으면 DROP_R 그대로) // 11-27 fake = 모쉬 「거울 분신」 가짜 큐브(내려앉는 그림만, 닿아도 안 아픔·안개 안 나옴)
   // 굴러갈 길: 벽에 닿으면 멈추거나(bounce=false) 튕겨서 남은 거리만큼 더 감
   function rollPath(x, z, dir, len, bounce) {
     const segs = []; let sx = TG.dm.sin(dir), sz = TG.dm.cos(dir);
@@ -783,6 +793,15 @@
       b.pat = { type: 'roll', left: chain ? 3 : 1, len: chain ? 14 : 17, bounce: b.phase >= 2, rush };
       rollAim(b, P, 0.8);
       if (rush) say(type, chain ? '칙칙폭폭 세 번!' : '칙칙 돌진!'); else if (chain) say('rolls', '데굴데굴 세 번!'); else say('roll', null);
+    } else if (type === 'sunrise') { // 12-06 HAENA 「해가 떠오른다!」: 예고 원이 주인공 둘레 반원 호(동 → 위(북) → 서, 반지름 3.6)를 따라 차례로(rain 과 같은 난수 수 — 자리마다 TG.srr 2번). 9단계 자리 +2(호가 더 길게)
+      const n = 3 + Math.min(2, b.phase) + (b.lv >= 9 ? 2 : 0), pre = 0.8 / sk, spots = [[P.x, P.z]];
+      if (b.phase >= 1) spots.push([P.x + P.vx * 0.7, P.z + P.vz * 0.7]);
+      const m = n - spots.length;
+      for (let k = 0; spots.length < n; k++) { const a = Math.PI / 2 - (m > 1 ? k / (m - 1) : 0.5) * Math.PI * (b.lv >= 9 ? 1.5 : 1) + TG.srr(-0.12, 0.12), r = 3.6 + TG.srr(-0.3, 0.3); spots.push([P.x + TG.dm.cos(a) * r, P.z - TG.dm.sin(a) * r]); }
+      say('sunrise', '해가 떠오른다!');
+      spots.forEach(([x, z], i) => bossDrop(b, TG.clamp(x, -18, 18), TG.clamp(z, -12, 12), pre + i * 0.16, i < 3, false));
+      b.pat = { type: 'rain', t: 0, end: pre + n * 0.16 + 0.3, sun: true };
+      b.sq = 0.2;
     } else if (type === 'rail_rain') { // 11-28 LOKI 「말풍선 비」: 예고 원이 주인공을 지나는 가로 선로(x축) 위에 줄지어(rain 과 같은 난수 수 — 자리마다 TG.srr 2번)
       const n = 3 + Math.min(2, b.phase), pre = 0.8 / sk, spots = [[P.x, P.z]];
       if (b.phase >= 1) spots.push([P.x + P.vx * 0.7, P.z + P.vz * 0.7]);
@@ -801,7 +820,7 @@
       spots.forEach(([x, z], i) => bossDrop(b, TG.clamp(x, -18, 18), TG.clamp(z, -12, 12), pre + i * 0.12, decoy ? i === 0 : i < 3, decoy && i > 0)); // 거울 분신: 진짜(안개 나옴·아픔)는 첫 자리 하나, 나머지는 가짜 큐브
       b.pat = { type: 'rain', t: 0, end: pre + n * 0.12 + 0.3 };
       b.sq = 0.2;
-    } else if (type === 'slam' || type === 'horn3' || type === 'drum4') {
+    } else if (type === 'slam' || type === 'horn3' || type === 'drum4' || type === 'tick12' || type === 'echo8') {
       const pre = 1.0 / sk, tx = TG.clamp(P.x, -16, 16), tz = TG.clamp(P.z, -10.5, 10.5);
       b.pat = { type: 'slam', t: 0, pre, sx: b.x, sz: b.z, tx, tz, done: false };
       F.tele('circle', tx, tz, { r: hr + 0.2, dur: pre + 0.16 });
@@ -810,15 +829,37 @@
         four.forEach(([ox, oz], i) => bossDrop(b, TG.clamp(P.x + ox * 3.2, -18, 18), TG.clamp(P.z + oz * 3.2, -12, 12), pre + 0.16 + i * gap, false));
         if (b.lv >= 9) diag.forEach(([ox, oz], i) => bossDrop(b, TG.clamp(P.x + ox * 4.4, -18, 18), TG.clamp(P.z + oz * 4.4, -12, 12), pre + 0.16 + (4 + i) * gap, false));
         say('drum4', '둥·둥·둥·둥!'); b.pat.drum4 = b.lv >= 9 ? 8 : 4;
+      } else if (type === 'tick12') { // 12-06 ROGUN 「째깍째깍 한 바퀴!」: 쿵 자리 둘레 반지름 6 위 12시(북)부터 시계 방향 예고 원 12개(반지름 1.2) 차례로 — 안쪽(4.8 안, 쿵 원 밖)·바깥(7.2 밖)으로 피함. 9단계 반지름 9.5 원이 반대 방향으로 한 바퀴 더. 추가 난수 0
+        const gap = 0.12 / sk, t0 = pre + 0.16 + 0.3;
+        for (let k = 0; k < 12; k++) { const a = k * 0.5236; bossDrop(b, TG.clamp(tx + TG.dm.sin(a) * 6, -18, 18), TG.clamp(tz - TG.dm.cos(a) * 6, -12, 12), t0 + k * gap, false, false, 1.2); }
+        if (b.lv >= 9) for (let k = 0; k < 12; k++) { const a = -k * 0.5236; bossDrop(b, TG.clamp(tx + TG.dm.sin(a) * 9.5, -18, 18), TG.clamp(tz - TG.dm.cos(a) * 9.5, -12, 12), t0 + (12 + k) * gap, false, false, 1.2); }
+        say('tick12', '째깍째깍 한 바퀴!'); b.pat.tick = b.lv >= 9 ? 24 : 12;
+      } else if (type === 'echo8') { // 12-06 WOAD 「사방 잔향!」: 쿵 자리에서 8방향 줄 따라 예고 원(반지름 1.2) 2개씩(4.5·8) 바깥으로 차례로 — 줄 사이나 반지름 6 띠(5.7~6.8 늘 비어 있음)로 피함. 9단계 22.5° 돌린 8방향이 0.5초 뒤 한 번 더. 추가 난수 0
+        const gap = 0.18 / sk, t0 = pre + 0.16 + 0.2, sets = b.lv >= 9 ? 2 : 1;
+        for (let s2 = 0; s2 < sets; s2++) for (let j = 0; j < 8; j++) { const a = j * 0.7854 + s2 * 0.3927; for (let i = 0; i < 2; i++) { const r = [4.5, 8][i]; bossDrop(b, TG.clamp(tx + TG.dm.sin(a) * r, -18, 18), TG.clamp(tz + TG.dm.cos(a) * r, -12, 12), t0 + s2 * 0.5 / sk + i * gap, false, false, 1.2); } }
+        say('echo8', '사방 잔향!'); b.pat.echo8 = sets * 8;
       } else if (type === 'horn3') { const la = TG.dm.atan2(P.x - b.x, P.z - b.z); for (let i = 1; i <= 2; i++) bossDrop(b, TG.clamp(P.x + TG.dm.sin(la) * i * 3.0, -18, 18), TG.clamp(P.z + TG.dm.cos(la) * i * 3.0, -12, 12), pre + 0.16 + i * 0.1, false); say('horn3', '나팔 3연타!'); } // 기상 나팔 3연타: 쿵 + 앞쪽으로 예고 원 2개(난수 0)
       else say('slam', null);
       b.sq = 0.2;
+    } else if (type === 'whip') { // 12-06 ANNACONDA 「전선 휘리릭~!」: sweep 과 같은 난수 수(TG.srr 1번 = 시작 쪽 흔들림). 전선(길이 6, 9단계 7 — 12-06 수정2 대표: 7→6, 9단계도 같은 비율 8→7)이 주인공 쪽 −90° 에서 +90° 까지(반 바퀴, ×g) 한 번 쓸고(9단계는 왕복) — 반대쪽 반은 늘 안전 — 예고 0.9초 = 시작 자리 줄. 판정은 sweep 과 같은 바늘 판정
+      const pa = TG.dm.atan2(P.x - b.x, P.z - b.z), g = TG.srr(0.78, 1.02), nine = b.lv >= 9, len = nine ? 7 : 6, a0 = pa - Math.PI / 2 * g;
+      b.pat = { type: 'sweep', t: 0, pre: 0.9 / sk, dur: (nine ? 4.4 : 2.2) / sk, cx: b.x, cz: b.z, a0, ang: a0, pang: a0, len, two: false, whip: nine ? 1 : 0.5, arc: Math.PI * g }; // 12-06 측정 뒤 손봄: 1~8단계 한 번 쓸기(2.2초, 왕복 X)·길이 7, 9단계 왕복 1번·길이 8 (처음 왕복 2.6초·길이 8은 봇이 보스전에서 자주 쓰러짐)
+      for (let i = 0; i <= 2; i++) F.tele('line', b.x, b.z, { dir: a0 + b.pat.arc * i * 0.5, len: len + 0.4, w: 1.3, dur: b.pat.pre }); // 12-06 2차: 쓸고 갈 부채꼴(시작·가운데·끝 줄) 예고 — 반대쪽이 안전한 걸 보이게
+      say('whip', '전선 휘리릭~!');
+      TG.A.play('sfx_steam', { gain: 0.45, rate: 1.4 });
     } else if (type === 'sweep') { // 11-28 POY 「볼륨 바늘 휙~」: squeeze 와 같은 난수 수(TG.srr 1번 = 시작 각). 바늘(길이 9)이 보스 둘레를 한 바퀴(3.2초/단계 배율) — 예고 0.9초 동안 바늘 자리 줄. 9단계는 반대편 바늘 하나 더
       const pa = TG.dm.atan2(P.x - b.x, P.z - b.z), g = TG.srr(0.78, 1.02), a0 = pa + g * 2.0, two = b.lv >= 9;
       b.pat = { type: 'sweep', t: 0, pre: 0.9 / sk, dur: 3.2 / sk, cx: b.x, cz: b.z, a0, ang: a0, pang: a0, len: 9, two };
       F.tele('line', b.x, b.z, { dir: a0, len: 9.4, w: 1.3, dur: b.pat.pre }); if (two) F.tele('line', b.x, b.z, { dir: a0 + Math.PI, len: 9.4, w: 1.3, dur: b.pat.pre });
       say('sweep', '볼륨 바늘 휙~!');
       TG.A.play('sfx_steam', { gain: 0.45, rate: 1.1 });
+    } else if (type === 'ripple') { // 12-06 DETA 「물결 퍼진다!」: squeeze 와 같은 난수 수(TG.srr 1번 = 틈 각). 고리가 보스 몸에서 바깥으로 퍼짐(조이기의 거꾸로) — 틈 3곳(9단계 2곳)으로 빠져나감
+      const pa = TG.dm.atan2(P.x - b.x, P.z - b.z), g = TG.srr(0.78, 1.02);
+      const R1 = b.r * b.scale * 0.9, R0 = TG.clamp(TG.dm.hypot(P.x - b.x, P.z - b.z) + 3, 7.5, 12);
+      b.pat = { type: 'squeeze', t: 0, pre: 1.0 / sk, dur: (R0 - R1) / (3.8 * sk), cx: b.x, cz: b.z, R0, R1, hw: 0.36, gaps: b.lv >= 9 ? [pa + g, pa - g * 1.6] : [pa + g, pa - g, pa + Math.PI], rain: null, out: true };
+      b.pat.r = b.pat.pr = b.pat.R1;
+      say('ripple', '물결 퍼진다!');
+      TG.A.play('sfx_steam', { gain: 0.5, rate: 1.0 });
     } else { // 'squeeze' | 'combo' | 'call4'
       const pa = TG.dm.atan2(P.x - b.x, P.z - b.z), g = TG.srr(0.78, 1.02), call4 = type === 'call4';
       const R1 = b.r * b.scale * 0.9, R0 = TG.clamp(TG.dm.hypot(P.x - b.x, P.z - b.z) + 3, 7.5, 12); // 늘 SEFO 조금 바깥에서 시작(화면 안에 보이게)
@@ -916,7 +957,7 @@
         b.y = TG.damp(b.y, 0.3, 8, dt); b.x = pt.cx; b.z = pt.cz;
         if (pt.t < pt.pre) b.sq = 0.1 * (TG.dm.sin(pt.t * 26) > 0 ? 1 : 0.4);
         else {
-          const k = Math.min(1, (pt.t - pt.pre) / pt.dur); pt.ang = pt.a0 + k * 6.2832;
+          const k = Math.min(1, (pt.t - pt.pre) / pt.dur); pt.ang = pt.whip ? pt.a0 + pt.arc * 0.5 * (1 - TG.dm.cos(k * pt.whip * 6.2832)) : pt.a0 + k * 6.2832; // 12-06 whip = 왕복(0 → arc → 0, 9단계 2번)
           const px = P.x - pt.cx, pz = P.z - pt.cz, pd = TG.dm.hypot(px, pz);
           if (!hold && pd > 0.8 && pd < pt.len + 0.4) { const pa = TG.dm.atan2(px, pz), w = TG.dm.atan2(0.75, pd); if (Math.abs(TG.angDiff(pt.ang, pa)) < w || (pt.two && Math.abs(TG.angDiff(pt.ang + Math.PI, pa)) < w)) { const h = P.hurt(pt.cx + px * 0.6, pt.cz + pz * 0.6); if (h) G.onHurt(b, h); } }
           if (k >= 1) { b.pat = null; b.sq = 0.2; TG.FX.popBurst(b.x, 1.2, b.z, 1.0); }
@@ -925,11 +966,11 @@
         const pt = b.pat; pt.t += dt; pt.pr = pt.r;
         b.y = TG.damp(b.y, 0.3 + TG.dm.sin(t * 1.6) * 0.15, 6, dt);
         if (pt.t < pt.pre) {
-          const k = pt.t / pt.pre; pt.r = pt.R1 + (pt.R0 - pt.R1) * (1 - TG.dm.ipow(1 - Math.min(1, k * 1.35), 3));
+          const k = pt.t / pt.pre; pt.r = pt.out ? pt.R1 + 0.6 * TG.dm.sin(k * Math.PI) : pt.R1 + (pt.R0 - pt.R1) * (1 - TG.dm.ipow(1 - Math.min(1, k * 1.35), 3)); // 12-06 ripple(out) 예고 = 몸 둘레에서 출렁
           b.sq = 0.1 * (TG.dm.sin(pt.t * 26) > 0 ? 1 : 0.4);
         } else {
           const k = Math.min(1, (pt.t - pt.pre) / pt.dur);
-          pt.r = pt.R0 + (pt.R1 - pt.R0) * k;
+          pt.r = pt.out ? pt.R1 + (pt.R0 + 4 - pt.R1) * k : pt.R0 + (pt.R1 - pt.R0) * k; // 12-06 ripple = 바깥으로(R0 + 4 까지 — 화면 끝 가까이)
           const px = P.x - pt.cx, pz = P.z - pt.cz, pd = TG.dm.hypot(px, pz);
           if (!hold && Math.abs(pd - pt.r) < 0.8 && pd > 0.5) {
             const pa = TG.dm.atan2(px, pz);
@@ -947,7 +988,7 @@
         if (q.spawn) { const u = F.spawn('bubble', q.x, q.z, { small: true }); if (u) { u.spawnT = 0.3; u.y = 7; u.scale = 1; } }
         TG.FX.ring(q.x, q.z, { r0: 0.5, r1: 2.6, dur: 0.4, color: q.fake ? 0x9ff4ff : 0xe6eaf4, width: 0.22 });
         TG.FX.popBurst(q.x, 1.0, q.z, 1.2, q.fake ? [0.7, 1.4, 1.6] : null);
-        if (!q.fake && TG.dm.hypot(P.x - q.x, P.z - q.z) < DROP_R) { if (b.cute) bossNudge(b, P, G, P.x - q.x, P.z - q.z, TG.dm.hypot(P.x - q.x, P.z - q.z) || 1); else { const h = P.hurt(q.x, q.z); if (h) G.onHurt(b, h); } } // 귀여운 보스의 비·잎은 살짝 밀기만(안개 방울은 그대로 나옴 — 바닥 안개만 아프게, v8 11쪽)
+        if (!q.fake && TG.dm.hypot(P.x - q.x, P.z - q.z) < (q.r || DROP_R)) { if (b.cute) bossNudge(b, P, G, P.x - q.x, P.z - q.z, TG.dm.hypot(P.x - q.x, P.z - q.z) || 1); else { const h = P.hurt(q.x, q.z); if (h) G.onHurt(b, h); } } // 귀여운 보스의 비·잎은 살짝 밀기만(안개 방울은 그대로 나옴 — 바닥 안개만 아프게, v8 11쪽)
         TG.FX.shake(0.08); TG.A.play('sfx_pop', { rate: 0.7, gain: 0.6 });
         b.drops.splice(i, 1); i--;
       }
@@ -1041,6 +1082,7 @@
       o.pgr.rotation.y = o.partsSpin === false ? 0 : o.spin; o.pgr.scale.set(tight, 1, tight); // 11-24 베리 나무 줄기·열매는 돌지 않음(looks.js spin:false)
       if (o.bossDraw) o.bossDraw(o, b, t, dt, ph); // 11-28 주민 던전 보스 몸짓(js/looks_res.js — 딸깍 다이얼·기관차 피스톤·북 꽃잎, 그림만)
       { const sw = b.state === 'fight' && b.pat && b.pat.type === 'sweep' ? b.pat : null; o.needle.visible = !!sw; // 11-28 POY 바늘(규칙 값 b.pat.ang 을 읽기만)
+        if (sw) { const nm = o.needle.children[0].children[0].material, hx = sw.whip ? 0xff7cc0 : 0xf2f4fa; if (nm.color.getHex() !== hx) nm.color.setHex(hx); o.needle.scale.z = 1; } // 12-06 ANNACONDA 전선(whip)은 분홍 네온 색(그림만)
         if (sw) { const pre = sw.t < sw.pre, a = pre ? sw.a0 : L(sw.pang, sw.ang, al); o.needle.position.set(sw.cx, 0, sw.cz); o.needle.children[0].rotation.y = a; o.needle.children[1].rotation.y = a + Math.PI; o.needle.children[1].visible = !!sw.two; const s = pre ? 0.55 + 0.45 * Math.min(1, sw.t / sw.pre) : 1; o.needle.scale.set(1, pre ? 0.6 + 0.4 * (TG.dm.sin(t * 24) > 0 ? 1 : 0) : 1, s); } }
       o.group.updateMatrixWorld(true);
       const remain = b.state === 'dying' ? 0 : 3 - ph;
@@ -1103,6 +1145,7 @@
         else { const q = TG.dm.sin((u.sqT / 0.13) * Math.PI); sx = 1 + q * 0.5; sy = 1 - q * 0.46; } // 11-18 타격감: 찌그러짐 0.4/0.38 → 0.5/0.46 (뜀·돌진 등 맞힘 아닌 찌그러짐은 그대로)
       }
       if (u.kind !== 'tick') { const w = TG.dm.sin(t * 3.1 + u.ph) * 0.04; sx += w; sy -= w; }
+      if (u.meltT > 0) { const e = TG.dm.sin(TG.clamp(u.meltT / 0.5, 0, 1) * Math.PI); sx *= 1 + 0.08 * e; sy *= 1 - 0.15 * e; u.meltT -= dt; } // 12-06 해나 「쨍쨍 햇님!」 노곤노곤 말랑 납작(그림만 — js/heroes4.js 가 박마다 meltT 를 켬)
       if (u.state === 'dying') { // 눌렸다 → 부풀며 터짐
         const q = u.dieT / 0.12;
         if (q < 0.5) { sx *= 1 + 0.16 * (q / 0.5); sy *= 1 - 0.3 * (q / 0.5); } else { const e = (q - 0.5) / 0.5; sx *= 1.16 + 0.06 * e; sy *= 0.7 + 0.45 * e; } // 작게 부풂(최대 약 1.2배)
@@ -1129,7 +1172,7 @@
       tmpM.compose(tmpP.set(ux, uy, uz), tmpQ, tmpS.set(s * sx, s * sy, s * sx));
       const lkx = TG.clamp(TG.dm.sin(la) * 1.5, -1, 1), lky = TG.clamp(-TG.dm.cos(la), -0.25, 1) * 0.8 - 0.1, ph = (u.id * 0.371) % 1;
       const put = (mesh, flash, look, i, w) => { mesh.setMatrixAt(i, tmpM); flash.array[i] = fl; const a = look.array; a[i * 4] = lkx; a[i * 4 + 1] = lky; a[i * 4 + 2] = ph; a[i * 4 + 3] = w; };
-      const vary = (attr, i) => { const fv = hsh(u.id, 3); attr.array[i * 2] = u.paint > 0 || u.mistT > 0 ? 3 : u.mirror || u.bub ? 4 : u.dark ? 5 : u.slow ? 6 : u.seed ? 7 : Math.floor(hsh(u.id, 2) * 3); attr.array[i * 2 + 1] = u.dark ? 1 : fv < 0.5 ? 0 : fv < 0.8 ? 1 : 2; }; // 색조 3단(+물든 보라 3) · 표정 3종 (id 해시)
+      const vary = (attr, i) => { const fv = hsh(u.id, 3); attr.array[i * 2] = u.paint > 0 || u.mistT > 0 ? 3 : u.mirror || u.bub || u.coil ? 4 : u.dark ? 5 : u.slow ? 6 : u.seed ? 7 : Math.floor(hsh(u.id, 2) * 3); attr.array[i * 2 + 1] = u.dark ? 1 : fv < 0.5 ? 0 : fv < 0.8 ? 1 : 2; }; // 색조 3단(+물든 보라 3) · 표정 3종 (id 해시)
       if (u.kind === 'bubble') { vary(F.bubbleVar, nb); put(F.bubbleMesh, F.bubbleFlash, F.bubbleLook, nb, 0); nb++; pushShadow(ux, uz, 1.6 * s); }
       else if (u.kind === 'echo') { put(F.echoMesh, F.echoFlash, F.echoLook, ne, u.shield ? 1 : 0); ne++; pushShadow(ux, uz, 1.8 * s); }
       else { vary(F.clumpVar, nc); put(F.clumpMesh, F.clumpFlash, F.clumpLook, nc, 0); nc++; pushShadow(ux, uz, 3.0 * s); }

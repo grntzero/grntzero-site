@@ -1,6 +1,6 @@
 /* 톱니골 던전 — 주인공(SEFO·BERRI·허조교·MOSHEE, js/heroes.js): 리깅 모델 + idle/run 블렌딩 + 프로시저럴 덧칠(기울기·통통·스쿼시·반동·맞음·큰 소리 점프·쉬기)
-   11-16 베리: 같은 뼈 이름이라 SEFO 동작 9개를 그대로 씀(tools/build_berri.py). 딸기 막대(베리 마라카스)는 GLB 안에서 RightHand 뼈 자식 — 손을 따라감
-   11-16 MOSHEE: 큐브 머리 앞 화면판(moshee_face_screen, Head 뼈 자식)의 그림을 표정 아틀라스 7칸(tools/build_moshee.py)에서 골라 보임(PL.face) — 평소 웃음·소리 ^^·큰 소리 하트·안개 닿음 놀람·쉼 Z·이김 별눈·카드 윙크 */
+   11-16 베리: 같은 뼈 이름이라 SEFO 동작 9개를 그대로 씀. 딸기 막대(베리 마라카스)는 GLB 안에서 RightHand 뼈 자식 — 손을 따라감
+   11-16 MOSHEE: 큐브 머리 앞 화면판(moshee_face_screen, Head 뼈 자식)의 그림을 표정 아틀라스 7칸에서 골라 보임(PL.face) — 평소 웃음·소리 ^^·큰 소리 하트·안개 닿음 놀람·쉼 Z·이김 별눈·카드 윙크 */
 (function () {
   'use strict';
   const TG = window.TG, T = THREE;
@@ -15,7 +15,7 @@
       if (PL.back34 && PL.back34.parent) PL.back34.parent.remove(PL.back34);
       const drop = []; PL.model.traverse((o) => { if (o.userData.isOutline || /_codeprop$/.test(o.name)) drop.push(o); }); drop.forEach((o) => o.parent && o.parent.remove(o)); // 지난번 외곽선·실루엣 껍데기 걷어냄 // 12-01: 코드 손 소품(포이·로키·킬라톤)도 걷어냄(같은 모델을 다시 고르면 새로 붙임 — 두 겹 X)
       if (PL.faceScr && PL.faceScr.material) PL.faceScr.material.dispose(); // MOSHEE 표정 재질(바꿀 때마다 새로 만듦)
-      PL.bones = null; PL._ovl = null; PL.headP0 = null; PL.flashT = 0; PL.outlines = null; PL.mats = null; PL.mega = null; PL.back34 = null; PL.wand = null; PL.xray = null; PL.special = null; PL.faceScr = null;
+      PL.bones = null; PL._ovl = null; PL.headP0 = null; PL.flashT = 0; PL.outlines = null; PL.mats = null; PL.mega = null; PL.back34 = null; PL.wand = null; PL.xray = null; PL.special = null; PL.faceScr = null; PL.konda = null; PL.kondaHide = false;
     }
     PL.init(scene);
   };
@@ -106,10 +106,14 @@
         xm.onBeforeCompile = src.onBeforeCompile; xm.customProgramCacheKey = src.customProgramCacheKey;
         const x = new T.SkinnedMesh(o.geometry, xm); x.bind(o.skeleton, o.bindMatrix); x.frustumCulled = false;
         x.position.copy(o.position); x.quaternion.copy(o.quaternion); x.scale.copy(o.scale);
-        x.userData.isOutline = true; x.renderOrder = 0.5; o.parent.add(x); PL.xray = x;
+        x.userData.isOutline = true; x.renderOrder = 0.5; o.parent.add(x); if (!PL.xray) PL.xray = x; // 12-06 몸(첫 메시) 것만 — 애나 뱀 분리 GLB 는 메시 2개(char1·konda_shoulder)
       }
     });
     PL.mainMesh = meshes[0];
+    // 12-06 애나 어깨 뱀(뱀 분리 GLB 의 konda_shoulder): 뱀 + 외곽선 + x-ray 실루엣은 같은 geometry → 그걸로 묶어 같이 숨김(js/heroes4.js 가 콘다 날아갈 때 부름)
+    PL.konda = []; PL.kondaHide = false;
+    { const kg = model.getObjectByName('konda_shoulder'); if (kg && kg.geometry) model.traverse((o) => { if (o.isMesh && o.geometry === kg.geometry) { o.userData.konda = true; PL.konda.push(o); } }); }
+    PL.setKondaHide = function (h) { PL.kondaHide = !!h; (PL.konda || []).forEach((o) => { o.visible = !h && !(PL._low && PL.outlines && PL.outlines.indexOf(o) >= 0); }); };
     PL.headP0 = PL.bones && PL.bones.Head ? PL.bones.Head.position.clone() : null; // 11-17 2차: 머리 뼈의 처음 자리(동작 클립에 Head 위치 트랙이 없어 매 프레임 여기서 다시 놓음 — 모쉬 머리 내밀기가 쌓이지 않게)
 
     // 애니메이션: 뿌리 이동 빼기 (Hips 위치 x,z 고정)
@@ -185,7 +189,7 @@
       x: 0, z: 3.5, y: 0, vy: 0, vx: 0, vz: 0, kx: 0, kz: 0, yaw: Math.PI * 0, tyaw: 0, speed: 0,
       hp: 3, maxHp: 3, shield: 0, inv: 0, flash: 0, glow: 0, sq: 0, sqv: 0, lean: 0, side: 0, recoil: -1, recoilDir: 0,
       faceLock: 0, airborne: false, cheerT: -1, cheerOut: false, resting: false, restT: 0, slow: 1, spdMul: 1, onLand: null, noHurt: 0,
-      chargeVis: 0, chargeLevel: 0, charging: false, introFly: false, lastHurt: 99, zoneT: 0, inZone: false, keepFace: false, aimK: 0, aimDir: 0, aimR: 8, aimA: 0, spin: null, headSpin: 0,
+      chargeVis: 0, chargeLevel: 0, charging: false, introFly: false, lastHurt: 99, zoneT: 0, inZone: false, keepFace: false, aimK: 0, aimDir: 0, aimR: 8, aimA: 0, spin: null, headSpin: 0, traitK: 1, // 12-06 traitK(js/heroes4.js 특성 이동 배율)
     });
     PL.px = PL.rx = PL.x; PL.pz = PL.rz = PL.z; PL.py = PL.ry = PL.y;
     PL.root.position.set(PL.x, 0, PL.z);
@@ -209,6 +213,7 @@
   // 안개에 닿음: 「소리 크기」 1칸 줄고 뒤로 통 밀림 (보호 방울이 있으면 대신 톡). 돌려줌: false | 'shield' | true
   PL.hurt = function (fx, fz) {
     if (PL.inv > 0 || PL.resting || TG.Q.god || PL.noHurt > 0) return false;
+    if (TG.H4 && TG.H4.coat(PL, fx, fz)) return 'coat'; // 12-06 데타 「장난 우비」: 층·보스전마다 처음 한 번 튕겨 냄(꽃잎 보호막보다 먼저 — 설계 v3)
     const sh = PL.shield > 0; let gd = false;
     if (sh) PL.shield--;
     else {
@@ -217,7 +222,7 @@
       if (gk > 0) { PL.guardAcc = (PL.guardAcc || 0) + 1 / (1 + gk); if (PL.guardAcc < 1 - 1e-9) gd = true; else PL.guardAcc -= 1; }
       if (!gd) PL.hp = Math.max(0, PL.hp - 1);
     }
-    PL.inv = 1.5; PL.flash = 1; // 닿은 뒤 1.5초는 다시 안 닿음 (다시 일어나기가 없어져 1.2 → 1.5초)
+    PL.inv = PL.hero.invT || 1.5; PL.flash = 1; // 12-06 invT: 애나콘다 「반짝 보호」 1.8초(다른 주인공은 칸 없음 = 1.5 그대로) // 닿은 뒤 1.5초는 다시 안 닿음 (다시 일어나기가 없어져 1.2 → 1.5초)
     const dx = PL.x - fx, dz = PL.z - fz, d = TG.dm.hypot(dx, dz) || 1;
     PL.kx = (dx / d) * 9; PL.kz = (dz / d) * 9;
     PL.kick(-6);
@@ -276,8 +281,9 @@
     const ax = input ? input.x : 0, az = input ? input.z : 0;
     const mag = Math.min(1, TG.dm.hypot(ax, az));
     const cheering = PL.cheerT >= 0;
-    const maxs = PL.MAXSPD * PL.spdMul * (TG.AS ? TG.AS.spdMul() : 1) * (TG.PET ? TG.PET.spdMul() : 1) * PL.slow * (cheering ? 0.35 : 1) * (PL.resting ? 0 : 1) * (PL.special === 'arise' ? 0.2 : 1); // AS.spdMul = 쎄니 「퍼플팡팡」 뒤 잠깐 빨라짐(규칙 쪽) · 11-30 PET.spdMul = 꼬마 쎌 펫 하트 1칸 「힘내!」 2초 +10%(규칙 — 기록 rec.pet)
-    if (simOn && !PL.introFly) {
+    const maxs = PL.MAXSPD * PL.spdMul * (TG.AS ? TG.AS.spdMul() : 1) * (TG.PET ? TG.PET.spdMul() : 1) * PL.slow * (cheering ? 0.35 : 1) * (PL.resting ? 0 : 1) * (PL.special === 'arise' ? 0.2 : 1) * (PL.traitK || 1); // 12-06 traitK = 로건 깡총 출발·해나 아침 걸음(js/heroes4.js, 다른 주인공은 없음 = 1) // AS.spdMul = 쎄니 「퍼플팡팡」 뒤 잠깐 빨라짐(규칙 쪽) · 11-30 PET.spdMul = 꼬마 쎌 펫 하트 1칸 「힘내!」 2초 +10%(규칙 — 기록 rec.pet)
+    if (simOn && !PL.introFly && TG.H5 && TG.H5.walkStep(PL, dt)) { /* 12-07 애나 「깜짝 런웨이!」: 걷는 1.2초 동안 런웨이 따라 스르륵(js/heroes5.js — 다른 주인공은 늘 false) */ }
+    else if (simOn && !PL.introFly) {
       const tx = ax * maxs, tz = az * maxs;
       PL.vx = TG.damp(PL.vx, tx, mag > 0.05 ? 16 : 20, dt);
       PL.vz = TG.damp(PL.vz, tz, mag > 0.05 ? 16 : 20, dt);
@@ -337,7 +343,7 @@
     const t = c.t || 0, inK = Math.min(1, t / 0.18), outK = c.dur > 8 ? 1 : Math.min(1, Math.max(0, (c.dur - t) / 0.15)), k = inK * outK * (TG.G && (TG.G.cu || TG.G.uqPose) ? 1 : 0); PL.cuPoseK = k; if (k <= 0) return; // 11-25 유니크 연출(G.uqPose)도 같은 덧칠
     const yaw = PL.yaw, fwd = poseF.set(TG.dm.sin(yaw), 0, TG.dm.cos(yaw)), right = poseR.set(TG.dm.cos(yaw), 0, -TG.dm.sin(yaw)), up = poseAx2.set(0, 1, 0);
     if (PL.__cuOps) { for (const [bn, ax, ang] of PL.__cuOps) rotW(B[bn], ax === 'r' ? right : ax === 'f' ? fwd : up, ang * k); return; } // 시험용 덮어쓰기(자세 맞추기)
-    if (c.name === 'helmet') { // 오른손을 헬멧 위로(톡톡) — 자세값은 캡처로 맞춤(11-24 스크래치 pose.py: 위팔 right −1.6·fwd +0.5, 아래팔 right −2.3)
+    if (c.name === 'helmet') { // 오른손을 헬멧 위로(톡톡) — 자세값은 캡처로 맞춤(11-24: 위팔 right −1.6·fwd +0.5, 아래팔 right −2.3)
       const tap = Math.abs(TG.dm.sin(t * 14)) * 0.2;
       rotW(B.RightArm, right, -1.6 * k); rotW(B.RightArm, fwd, 0.5 * k); rotW(B.RightForeArm, right, -(2.3 - tap) * k);
       rotW(B.Head, right, 0.1 * k); rotW(B.Spine02, right, -0.06 * k);
@@ -358,7 +364,7 @@
       const tap = TG.dm.sin(t * 13) * 0.18;
       rotW(B.RightArm, right, -1.15 * k); rotW(B.RightArm, fwd, -0.25 * k); rotW(B.RightForeArm, right, -(1.1 + tap) * k);
       rotW(B.Head, fwd, 0.14 * k); rotW(B.Spine02, right, -0.08 * k);
-    } else if (c.name === 'vee') { // 11-24 쎄니 「브이」: 오른손을 볼 옆으로(위팔 right −1.3·fwd −0.2, 아래팔 right −2.1 — 스크래치 pose.py 로 3벌 비교, fwd + 는 이 리그에서 손이 머리 뒤로 숨음) + 고개 갸웃·살짝 숙임(귀엽게)
+    } else if (c.name === 'vee') { // 11-24 쎄니 「브이」: 오른손을 볼 옆으로(위팔 right −1.3·fwd −0.2, 아래팔 right −2.1 — 3벌 비교, fwd + 는 이 리그에서 손이 머리 뒤로 숨음) + 고개 갸웃·살짝 숙임(귀엽게)
       const bob = TG.dm.sin(t * 8) * 0.05;
       rotW(B.RightArm, right, -1.3 * k); rotW(B.RightArm, fwd, -0.2 * k); rotW(B.RightForeArm, right, (-2.1 + bob) * k);
       rotW(B.Head, fwd, 0.22 * k); rotW(B.Head, right, 0.06 * k); rotW(B.Spine02, fwd, 0.06 * k);
@@ -561,7 +567,7 @@
     if (low !== PL._low) {
       PL._low = low;
       PL.mats.forEach((m) => (m.opacity = low ? 0.4 : 1));
-      if (PL.outlines) PL.outlines.forEach((o) => (o.visible = !low));
+      if (PL.outlines) PL.outlines.forEach((o) => (o.visible = !low && !(PL.kondaHide && o.userData.konda))); // 12-06 숨긴 어깨 뱀 외곽선은 다시 켜지 않음
       if (PL.back34) PL.back34.material.opacity = low ? 0.4 : 1;
     }
     const play = TG.G && (TG.G.phase === 'floor' || TG.G.phase === 'boss');
@@ -599,7 +605,7 @@
   function buildProps() {
     const R = TG.R, B = PL.bones || {};
     const keep = (g) => g.traverse((o) => { if (o.isMesh && !o.userData.isOutline) { o.castShadow = true; o.renderOrder = 9; PL.mats.push(o.material); } else if (o.userData.isOutline) { o.renderOrder = 1; PL.outlines = PL.outlines || []; PL.outlines.push(o); } });
-    if (PL.hero.propNode) { // 베리 딸기 막대·세포 확성기(v0)·쎄니 소리굽쇠·MOSHEE 붐박스(RightHand 자식)·허조교 호루라기(Spine 자식)는 GLB 안 노드 (tools/build_hero.py) — 찾아서 소리 낼 때 톡 커지게만
+    if (PL.hero.propNode) { // 베리 딸기 막대·세포 확성기(v0)·쎄니 소리굽쇠·MOSHEE 붐박스(RightHand 자식)·허조교 호루라기(Spine 자식)는 GLB 안 노드  — 찾아서 소리 낼 때 톡 커지게만
       PL.model.traverse((o) => { if (o.name === PL.hero.propNode) PL.wand = o; });
       if (PL.wand) { PL.wandS0 = PL.wand.scale.clone(); if (PL.hero.propScale) { PL.wandS0.multiplyScalar(PL.hero.propScale); PL.wand.scale.copy(PL.wandS0); } } // 11-18 propScale: 세포 확성기 1.55배(GLB 확성기가 몸 대비 작아 들고 있는 느낌이 안 났음)
     }
