@@ -253,6 +253,21 @@ ul{margin:0;padding:0;list-style:none}
 /* 푸터 */
 .ft{background:var(--ink);border-top:1px solid var(--line)}
 .ft .wrap{padding-block:36px 44px}
+/* 2026-12-17 자료 받기 섹션 */
+.band.docs{border-top:1px solid var(--line)}
+.band.docs>.wrap{padding-block:clamp(40px,5vw,64px)}
+.dgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(20px,3vw,36px);margin-top:clamp(18px,3vw,28px)}
+.dgrp{display:flex;flex-direction:column;gap:12px;min-width:0}
+.dgrp h5{font-family:var(--disp);font-weight:700;font-size:13px;letter-spacing:.2em;color:var(--gold);margin:0 0 2px;display:flex;align-items:center;gap:12px}
+.dgrp h5::after{content:"";flex:1;height:1px;background:var(--line)}
+.dc{border:1px solid var(--line);background:rgba(25,19,8,.8);padding:18px 18px 16px;display:flex;flex-direction:column;gap:4px;flex:1}
+.dc:hover{border-color:rgba(198,163,92,.55)}
+.dc h4{font-size:16px;font-weight:700;color:var(--cream);margin:0}
+.dc p{font-size:13.5px;color:var(--mut);margin:0;line-height:1.6}
+.dchips{display:flex;flex-wrap:wrap;gap:8px;margin-top:auto;padding-top:12px}
+.dchip{display:inline-flex;align-items:center;justify-content:center;min-height:40px;padding:0 14px;border:1px solid rgba(198,163,92,.55);color:var(--gold2);font-size:13.5px;font-weight:600;white-space:nowrap}
+.dchip:hover{background:var(--gold);color:var(--ink)}
+@media(max-width:900px){.dgrid{grid-template-columns:1fr}.dchip{min-height:44px;flex:1 1 0}}
 /* 2026-10-31 자료·패밀리 링크 */
 .dlinks{display:flex;flex-wrap:wrap;gap:8px;margin-top:22px}
 .dlinks a{border:1px solid var(--line);background:rgba(25,19,8,.8);padding:10px 14px;font-size:14px;font-weight:600;color:var(--cream)}
@@ -616,17 +631,6 @@ a:focus-visible,button:focus-visible{outline:2px solid var(--gold2);outline-offs
         <div class="ln"><i>ADDRESS</i><b>경기도 수원시 영통구 영통로 105, 7층</b></div>
         <div class="ln"><i>OPEN</i><b>문의 24시간 접수 · 빠른 답장</b></div>
       </div>
-      <div class="dlinks">
-        <span class="dlh">자료 받기</span>
-        <a href="/doc/grunt-zero-company-profile.pdf" target="_blank" rel="noopener">회사소개서 PDF 가로형 ↓</a>
-        <a href="/doc/grunt-zero-company-profile-portrait.pdf" target="_blank" rel="noopener">회사소개서 PDF 세로형 ↓</a>
-        <a href="/doc/GRUNTZERO_TECHNICAL_RIDER.pdf" target="_blank" rel="noopener">테크니컬 라이더 PDF ↓</a>
-        <a href="/doc/GRUNTZERO_RENTAL_SERVICE.pdf" target="_blank" rel="noopener">장비 렌탈 안내 PDF ↓</a>
-        <a href="https://dl.grntzero.com/" target="_blank" rel="noopener">로고 · 프로필 자료실 →</a>
-        <a href="https://sefoent.com/doc/sefo-kids-club-brochure.pdf" target="_blank" rel="noopener">어린이클럽 소개서 PDF 가로형 ↓</a>
-        <a href="https://sefoent.com/doc/sefo-kids-club-brochure-portrait.pdf" target="_blank" rel="noopener">어린이클럽 소개서 PDF 세로형 ↓</a>
-        <a href="https://sefoent.com/" target="_blank" rel="noopener">세포의 어린이클럽 →</a>
-      </div>
     </div>
     <div class="ask">
       <h4>온라인 문의</h4>
@@ -652,6 +656,24 @@ a:focus-visible,button:focus-visible{outline:2px solid var(--gold2);outline-offs
         </div>
       </form>
     </div>
+</div></section>
+
+<section class="band docs" id="docs"><div class="wrap">
+  <div class="shd"><h2>DOWNLOAD</h2><span class="kr">자료 받기</span></div>
+  <div class="dgrid">
+    <div class="dgrp"><h5>회사 소개</h5>
+      <div class="dc"><h4>회사소개서</h4><p>그런트제로 사업 소개</p><div class="dchips"><a class="dchip" href="/doc/grunt-zero-company-profile.pdf" target="_blank" rel="noopener">가로형 PDF ↓</a><a class="dchip" href="/doc/grunt-zero-company-profile-portrait.pdf" target="_blank" rel="noopener">세로형 PDF ↓</a></div></div>
+      <div class="dc"><h4>어린이클럽 소개서</h4><p>유치원·기관 어린이 공연</p><div class="dchips"><a class="dchip" href="https://sefoent.com/doc/sefo-kids-club-brochure.pdf" target="_blank" rel="noopener">가로형 PDF ↓</a><a class="dchip" href="https://sefoent.com/doc/sefo-kids-club-brochure-portrait.pdf" target="_blank" rel="noopener">세로형 PDF ↓</a></div></div>
+    </div>
+    <div class="dgrp"><h5>공연 준비</h5>
+      <div class="dc"><h4>테크니컬 라이더</h4><p>무대·음향 조건 안내</p><div class="dchips"><a class="dchip" href="/doc/GRUNTZERO_TECHNICAL_RIDER.pdf" target="_blank" rel="noopener">PDF ↓</a></div></div>
+      <div class="dc"><h4>장비 렌탈 안내</h4><p>음향·조명 렌탈 구성</p><div class="dchips"><a class="dchip" href="/doc/GRUNTZERO_RENTAL_SERVICE.pdf" target="_blank" rel="noopener">PDF ↓</a></div></div>
+    </div>
+    <div class="dgrp"><h5>자료실 · 바로가기</h5>
+      <div class="dc"><h4>로고 · 프로필 자료실</h4><p>로고와 프로필 내려받기</p><div class="dchips"><a class="dchip" href="https://dl.grntzero.com/" target="_blank" rel="noopener">자료실 열기 →</a></div></div>
+      <div class="dc"><h4>세포의 어린이클럽</h4><p>어린이 공연 전용 홈페이지</p><div class="dchips"><a class="dchip" href="https://sefoent.com/" target="_blank" rel="noopener">홈페이지 열기 →</a></div></div>
+    </div>
+  </div>
 </div></section>
 
 <section class="band alt" id="game"><div class="wrap">
