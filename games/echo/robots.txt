@@ -1,4 +1,0 @@
-User-agent: *
-Allow: /
-
-Sitemap: https://echo.sefoent.com/sitemap.xml
