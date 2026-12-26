@@ -326,7 +326,12 @@ b{font-weight:700}
 .vlink{display:inline-block;margin-top:10px;color:var(--gold2);font-size:14px;font-weight:600}
 @media (max-width:720px){.cover.pf>img.bg{width:100%;opacity:.55;-webkit-mask-image:linear-gradient(0deg,transparent 10%,#000 60%);mask-image:linear-gradient(0deg,transparent 10%,#000 60%)}}
 .kidsn{margin:10px 0 0;font-size:14px;color:#D3CCBD}.kidsn b{color:var(--gold2)}.kidsn a{color:inherit;text-decoration:underline;text-underline-offset:3px}
-.jump a.hot{position:sticky;right:0;box-shadow:-14px 0 12px 2px rgba(13,10,6,.95)}
+.jump .wrap{overflow:visible}
+.jump .jl{display:flex;gap:4px;min-width:0;overflow-x:auto;scrollbar-width:none;overscroll-behavior-x:contain}
+.jump .jl::-webkit-scrollbar{display:none}
+@media (max-width:720px){.jump .jl{gap:0;padding-right:20px;-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 20px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 20px),transparent)}}
+@media screen{.cover::after{background:linear-gradient(180deg,rgba(13,10,6,.8) 0,rgba(13,10,6,.62) 60px,rgba(13,10,6,0) 180px),linear-gradient(0deg,var(--bg) 3%,rgba(13,10,6,.6) 42%,rgba(13,10,6,.25) 100%)}}
+.cover .top span,.kick{color:#F0D9A0;text-shadow:0 0 2px rgba(13,10,6,.95),0 0 4px rgba(13,10,6,.95),0 0 9px rgba(13,10,6,.85),0 0 16px rgba(13,10,6,.6)}
 @media (max-width:720px){.jump a{font-size:12.5px;padding:6px 9px;letter-spacing:.04em}}
 @media print{.cover.pf>img.bg{width:70%}.disc{grid-template-columns:repeat(4,1fr)}.disc div,.aw li{break-inside:avoid}}
 </style>
@@ -344,7 +349,7 @@ b{font-weight:700}
     <div class="cta"><a class="btn p" href="#book">섭외 문의</a><a class="btn g" href="ANNACONDA_HAENA_PressKit_2027.pdf" download="ANNACONDA_HAENA_PressKit_2027.pdf">프레스킷 PDF ↓</a></div>
   </div>
 </header>
-<nav class="jump"><div class="wrap"><a href="#about">ABOUT</a><a href="#video">LIVE VIDEO</a><a href="#festival">FESTIVAL</a><a href="#stage">ON STAGE</a><a href="#music">MUSIC</a><a href="#book" class="hot">BOOK</a></div></nav>
+<nav class="jump"><div class="wrap"><div class="jl"><a href="#about">ABOUT</a><a href="#video">LIVE VIDEO</a><a href="#festival">FESTIVAL</a><a href="#stage">ON STAGE</a><a href="#music">MUSIC</a></div><a href="#book" class="hot">BOOK</a></div></nav>
 <main class="wrap">
 <section class="sec" id="about"><div class="hd"><span class="n">01</span><h2>About</h2><span>아티스트 소개</span></div><div class="about"><div><blockquote>“두 개의 에너지가<br>하나의 무대로.”</blockquote><p>ANNACONDA &amp; HAENA는 <b>이국적 매력</b>의 ANNACONDA와 <b>해처럼 빛나는 에너지</b>의 HAENA가 만나 폭발적인 무대를 선사하는 여자 DJ 듀오입니다.</p><p>한강 사일런트디스코, 대학교 축제, 캠핑 페스티벌, 리조트 풀파티까지 — 축제의 성격에 맞춰 무대를 뒤흔듭니다.</p></div><div class="ph"><img src="img/pf.webp?v=1792453290" alt="ANNACONDA & HAENA 프로필 사진"></div></div><div class="vals"><div><b>FIERCE</b><span>맹렬한</span></div><div><b>POWERFUL</b><span>강렬한</span></div><div><b>ENCHANTING</b><span>매혹적인</span></div></div></section>
 <section class="sec" id="video"><div class="hd"><span class="n">02</span><h2>Live Video</h2><span>공연 영상</span></div><p class="lead">썸네일을 누르면 바로 재생됩니다.</p><div class="vg g4"><button class="v" data-yt="1p_ZN25ViJc" data-v="1" data-p="img/vt/1p_ZN25ViJc.jpg"><img src="img/vt/1p_ZN25ViJc.jpg?v=2" alt="" loading="lazy"><span class="pl">▶</span><span class="cap"><b>한강 사일런트디스코 × 여전사들</b></span></button><button class="v" data-yt="pR5ncOOW-MU" data-v="1" data-p="img/vt/pR5ncOOW-MU.jpg"><img src="img/vt/pR5ncOOW-MU.jpg?v=2" alt="" loading="lazy"><span class="pl">▶</span><span class="cap"><b>대학교 축제</b></span></button><button class="v" data-yt="3Wmk8mPiQpI" data-v="1" data-p="img/vt/3Wmk8mPiQpI.jpg"><img src="img/vt/3Wmk8mPiQpI.jpg?v=2" alt="" loading="lazy"><span class="pl">▶</span><span class="cap"><b>카즈미 캠핑페스티벌</b></span></button><button class="v" data-yt="ZiZ8MaiMhic" data-v="1" data-p="img/vt/ZiZ8MaiMhic.jpg"><img src="img/vt/ZiZ8MaiMhic.jpg?v=2" alt="" loading="lazy"><span class="pl">▶</span><span class="cap"><b>물벼락만 맞다 끝남</b></span></button><button class="v" data-yt="ZnMG53zPGSM" data-v="1" data-p="img/vt/ZnMG53zPGSM.jpg"><img src="img/vt/ZnMG53zPGSM.jpg?v=2" alt="" loading="lazy"><span class="pl">▶</span><span class="cap"><b>휘닉스파크 패밀리 풀파티</b></span></button></div></section>

@@ -326,7 +326,12 @@ b{font-weight:700}
 .vlink{display:inline-block;margin-top:10px;color:var(--gold2);font-size:14px;font-weight:600}
 @media (max-width:720px){.cover.pf>img.bg{width:100%;opacity:.55;-webkit-mask-image:linear-gradient(0deg,transparent 10%,#000 60%);mask-image:linear-gradient(0deg,transparent 10%,#000 60%)}}
 .kidsn{margin:10px 0 0;font-size:14px;color:#D3CCBD}.kidsn b{color:var(--gold2)}.kidsn a{color:inherit;text-decoration:underline;text-underline-offset:3px}
-.jump a.hot{position:sticky;right:0;box-shadow:-14px 0 12px 2px rgba(13,10,6,.95)}
+.jump .wrap{overflow:visible}
+.jump .jl{display:flex;gap:4px;min-width:0;overflow-x:auto;scrollbar-width:none;overscroll-behavior-x:contain}
+.jump .jl::-webkit-scrollbar{display:none}
+@media (max-width:720px){.jump .jl{gap:0;padding-right:20px;-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 20px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 20px),transparent)}}
+@media screen{.cover::after{background:linear-gradient(180deg,rgba(13,10,6,.8) 0,rgba(13,10,6,.62) 60px,rgba(13,10,6,0) 180px),linear-gradient(0deg,var(--bg) 3%,rgba(13,10,6,.6) 42%,rgba(13,10,6,.25) 100%)}}
+.cover .top span,.kick{color:#F0D9A0;text-shadow:0 0 2px rgba(13,10,6,.95),0 0 4px rgba(13,10,6,.95),0 0 9px rgba(13,10,6,.85),0 0 16px rgba(13,10,6,.6)}
 @media (max-width:720px){.jump a{font-size:12.5px;padding:6px 9px;letter-spacing:.04em}}
 @media print{.cover.pf>img.bg{width:70%}.disc{grid-template-columns:repeat(4,1fr)}.disc div,.aw li{break-inside:avoid}}
 </style>
@@ -343,7 +348,7 @@ b{font-weight:700}
     <div class="cta"><a class="btn p" href="#book">섭외 문의</a><a class="btn g" href="ANNACONDA_PressKit_2027.pdf" download="ANNACONDA_PressKit_2027.pdf">프레스킷 PDF ↓</a></div>
   </div>
 </header>
-<nav class="jump"><div class="wrap"><a href="#about">ABOUT</a><a href="#video">LIVE VIDEO</a><a href="#festival">FESTIVAL</a><a href="#stage">ON STAGE</a><a href="#music">MUSIC</a><a href="#book" class="hot">BOOK</a></div></nav>
+<nav class="jump"><div class="wrap"><div class="jl"><a href="#about">ABOUT</a><a href="#video">LIVE VIDEO</a><a href="#festival">FESTIVAL</a><a href="#stage">ON STAGE</a><a href="#music">MUSIC</a></div><a href="#book" class="hot">BOOK</a></div></nav>
 <main class="wrap">
 <section class="sec" id="about"><div class="hd"><span class="n">01</span><h2>About</h2><span>아티스트 소개</span></div><div class="about"><div><blockquote>“이국적인 분위기,<br>강렬한 보이스.”</blockquote><p>ANNACONDA는 <b>이국적인 분위기와 강렬한 보이스</b>로 청중을 사로잡는 솔로 DJ입니다. 무대 앞까지 나와 관객과 직접 호흡하며, 처음 보는 관객도 금세 함께 뛰게 만듭니다.</p><p>위덕대·덕성여대·강릉원주대·동국대·춘해보건대 등 <b>대학 축제</b>부터 휘닉스파크·장흥물축제·경주EDM페스티벌 같은 <b>워터·EDM 페스티벌</b>, 사일런트디스코와 기업 연말 파티까지 — 무대 성격에 맞춰 분위기를 바꿔 갑니다.</p><p>HAENA와 함께하는 여자 듀오 <b>ANNACONDA &amp; HAENA</b>로도 활동합니다.</p></div><div class="ph"><img src="img/pf.webp?v=1792402832" alt="ANNACONDA 프로필 사진"></div></div><div class="vals"><div><b>CAPTIVATING</b><span>매혹적인</span></div><div><b>INFECTIOUS</b><span>전염성 있는</span></div><div><b>BOLD</b><span>대담한</span></div></div></section>
 <section class="sec" id="video"><div class="hd"><span class="n">02</span><h2>Live Video</h2><span>공연 영상</span></div><p class="lead">썸네일을 누르면 바로 재생됩니다.</p><div class="vg g4"><button class="v" data-yt="nFZXPZDmEmY" data-v="1" data-p="img/vt/nFZXPZDmEmY.jpg"><img src="img/vt/nFZXPZDmEmY.jpg?v=2" alt="" loading="lazy"><span class="pl">▶</span><span class="cap"><b>경상국립대 렛츠고</b></span></button><button class="v" data-yt="OkDDXNgZ12Y" data-v="1" data-p="img/vt/OkDDXNgZ12Y.jpg"><img src="img/vt/OkDDXNgZ12Y.jpg?v=2" alt="" loading="lazy"><span class="pl">▶</span><span class="cap"><b>힙한 디제이의 대학교축제</b></span></button><button class="v" data-yt="gTqI48wMx-8" data-v="1" data-p="img/vt/gTqI48wMx-8.jpg"><img src="img/vt/gTqI48wMx-8.jpg?v=2" alt="" loading="lazy"><span class="pl">▶</span><span class="cap"><b>사일런트디스코 뛰어</b></span></button><button class="v" data-yt="lqs8iuu7BXI" data-v="1" data-p="img/vt/lqs8iuu7BXI.jpg"><img src="img/vt/lqs8iuu7BXI.jpg?v=2" alt="" loading="lazy"><span class="pl">▶</span><span class="cap"><b>대학교 축제? 워터밤?</b></span></button></div></section>

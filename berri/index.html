@@ -326,7 +326,12 @@ b{font-weight:700}
 .vlink{display:inline-block;margin-top:10px;color:var(--gold2);font-size:14px;font-weight:600}
 @media (max-width:720px){.cover.pf>img.bg{width:100%;opacity:.55;-webkit-mask-image:linear-gradient(0deg,transparent 10%,#000 60%);mask-image:linear-gradient(0deg,transparent 10%,#000 60%)}}
 .kidsn{margin:10px 0 0;font-size:14px;color:#D3CCBD}.kidsn b{color:var(--gold2)}.kidsn a{color:inherit;text-decoration:underline;text-underline-offset:3px}
-.jump a.hot{position:sticky;right:0;box-shadow:-14px 0 12px 2px rgba(13,10,6,.95)}
+.jump .wrap{overflow:visible}
+.jump .jl{display:flex;gap:4px;min-width:0;overflow-x:auto;scrollbar-width:none;overscroll-behavior-x:contain}
+.jump .jl::-webkit-scrollbar{display:none}
+@media (max-width:720px){.jump .jl{gap:0;padding-right:20px;-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 20px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 20px),transparent)}}
+@media screen{.cover::after{background:linear-gradient(180deg,rgba(13,10,6,.8) 0,rgba(13,10,6,.62) 60px,rgba(13,10,6,0) 180px),linear-gradient(0deg,var(--bg) 3%,rgba(13,10,6,.6) 42%,rgba(13,10,6,.25) 100%)}}
+.cover .top span,.kick{color:#F0D9A0;text-shadow:0 0 2px rgba(13,10,6,.95),0 0 4px rgba(13,10,6,.95),0 0 9px rgba(13,10,6,.85),0 0 16px rgba(13,10,6,.6)}
 @media (max-width:720px){.jump a{font-size:12.5px;padding:6px 9px;letter-spacing:.04em}}
 @media print{.cover.pf>img.bg{width:70%}.disc{grid-template-columns:repeat(4,1fr)}.disc div,.aw li{break-inside:avoid}}
 </style>
@@ -343,7 +348,7 @@ b{font-weight:700}
     <div class="cta"><a class="btn p" href="#book">섭외 문의</a><a class="btn g" href="BERRI_PressKit_2027.pdf" download="BERRI_PressKit_2027.pdf">프레스킷 PDF ↓</a></div>
   </div>
 </header>
-<nav class="jump"><div class="wrap"><a href="#about">ABOUT</a><a href="#video">LIVE VIDEO</a><a href="#career">CAREER</a><a href="#stage">ON STAGE</a><a href="#book" class="hot">BOOK</a></div></nav>
+<nav class="jump"><div class="wrap"><div class="jl"><a href="#about">ABOUT</a><a href="#video">LIVE VIDEO</a><a href="#career">CAREER</a><a href="#stage">ON STAGE</a></div><a href="#book" class="hot">BOOK</a></div></nav>
 <main class="wrap">
 <section class="sec" id="about"><div class="hd"><span class="n">01</span><h2>About</h2><span>아티스트 소개</span></div><div class="about"><div><blockquote>“밝음, 상큼함,<br>그리고 미소.”</blockquote><p>BERRI는 <b>밝고 상큼한 에너지</b>로 무대를 환하게 밝히는 어린이 DJ입니다. SSENI와 함께 어린이 DJ 듀오 <b>SSENI &amp; BERRI</b>로도 활동합니다.</p><p>스트릿·K-POP 댄스 대회 다수 수상, 뉴발란스 키즈 슈즈 모델 등 무대 밖에서도 활약하고 있습니다.</p><div class="tags"><span class="chip">지역축제</span><span class="chip">가족·어린이</span><span class="chip">워터·물놀이</span><span class="chip">군·기관·기업</span><span class="chip">청소년</span></div></div><div class="ph"><img src="img/pf.webp?v=1792488752" alt="BERRI 프로필 사진"></div></div><div class="vals"><div><b>BRIGHT</b><span>밝음</span></div><div><b>FRESH</b><span>상큼함</span></div><div><b>SMILE</b><span>미소</span></div></div></section>
 <section class="sec" id="video"><div class="hd"><span class="n">02</span><h2>Live Video</h2><span>공연 영상</span></div><p class="lead">썸네일을 누르면 바로 재생됩니다.</p><div class="vg g4"><button class="v" data-yt="1YgaM78fwGI" data-v="1" data-p="img/vt/1YgaM78fwGI.jpg"><img src="img/vt/1YgaM78fwGI.jpg?v=2" alt="" loading="lazy"><span class="pl">▶</span><span class="cap"><b>귀여움 폭발 어린이 디제이</b></span></button><button class="v" data-yt="qyewztExNxM" data-v="1" data-p="img/vt/qyewztExNxM.jpg"><img src="img/vt/qyewztExNxM.jpg?v=2" alt="" loading="lazy"><span class="pl">▶</span><span class="cap"><b>이 음악을 튼 건! 어린이였습니다</b></span></button></div></section>
