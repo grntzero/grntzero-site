@@ -334,11 +334,21 @@ b{font-weight:700}
 .cover .top span,.kick{color:#F0D9A0;text-shadow:0 0 2px rgba(13,10,6,.95),0 0 4px rgba(13,10,6,.95),0 0 9px rgba(13,10,6,.85),0 0 16px rgba(13,10,6,.6)}
 @media (max-width:720px){.jump a{font-size:12.5px;padding:6px 9px;letter-spacing:.04em}}
 @media print{.cover.pf>img.bg{width:70%}.disc{grid-template-columns:repeat(4,1fr)}.disc div,.aw li{break-inside:avoid}}
+
+@media screen and (min-width:901px){.cover.hero>img.bg{inset:0 max(0px,calc(50vw - 960px)) auto auto;height:100%;width:auto;aspect-ratio:1.5;max-width:84%;object-fit:cover;object-position:35% 75%;filter:none;-webkit-mask-image:linear-gradient(90deg,transparent,#000 30%);mask-image:linear-gradient(90deg,transparent,#000 30%);-webkit-mask-composite:source-in;mask-composite:intersect}
+.cover.hero::before{content:"";position:absolute;z-index:1;top:0;bottom:0;right:max(0px,calc(50vw - 960px));width:min(260px,max(0px,calc(50vw - 960px)*2));background:linear-gradient(90deg,transparent,var(--bg))}
+.cover.hero::after{background:linear-gradient(180deg,rgba(13,10,6,.72) 0,rgba(13,10,6,.45) 60px,rgba(13,10,6,0) 150px),linear-gradient(0deg,var(--bg) 2%,rgba(13,10,6,.35) 22%,rgba(13,10,6,0) 45%),linear-gradient(90deg,rgba(13,10,6,.82) 12%,rgba(13,10,6,.5) 34%,rgba(13,10,6,0) 52%)}}
+@media screen and (max-width:900px){.cover.hero{--hh:min(92.0vw,620px,52svh);min-height:0}
+.cover.hero>img.bg{inset:0px 0 auto 0;width:100%;height:var(--hh);object-fit:cover;object-position:60% 100%;filter:none;-webkit-mask-image:linear-gradient(0deg,transparent,#000 20%);mask-image:linear-gradient(0deg,transparent,#000 20%);-webkit-mask-composite:source-in;mask-composite:intersect}
+.cover.hero::after{background:linear-gradient(180deg,rgba(13,10,6,.72) 0,rgba(13,10,6,.45) 60px,rgba(13,10,6,0) 150px)}
+.cover.hero .wrap.in{padding-top:calc(var(--hh) + -14px)}}
+@media print{.cover.hero>img.bg{inset:0mm auto auto 0;width:calc(100% - .3mm);height:177mm;object-fit:cover;object-position:62% 100%;filter:none;-webkit-mask-image:none;mask-image:none;-webkit-mask-composite:source-in;mask-composite:intersect}
+.cover.hero::after{inset:0 -1mm;background:linear-gradient(180deg,rgba(13,10,6,0) 142mm,var(--bg) 174mm)}.cover.hero .kick{text-shadow:none}}
 </style>
 </head>
 <body>
-<header class="cover">
-  <img class="bg" src="img/cover.webp?v=1792402827" alt="DETA">
+<header class="cover hero">
+  <img class="bg" src="img/cover.webp?v=1798288677" alt="DETA">
   <div class="top"><div class="wrap"><a href="https://artist.grntzero.com/" aria-label="그런트제로 아티스트 전체 보기"><img src="img/gz_logo.png" alt="GRUNT ZERO"></a><span>ARTIST PRESS KIT<br>2027</span></div></div>
   <div class="wrap in">
     <div class="kick">GRUNT ZERO · SOLO DJ</div>

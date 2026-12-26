@@ -334,11 +334,21 @@ b{font-weight:700}
 .cover .top span,.kick{color:#F0D9A0;text-shadow:0 0 2px rgba(13,10,6,.95),0 0 4px rgba(13,10,6,.95),0 0 9px rgba(13,10,6,.85),0 0 16px rgba(13,10,6,.6)}
 @media (max-width:720px){.jump a{font-size:12.5px;padding:6px 9px;letter-spacing:.04em}}
 @media print{.cover.pf>img.bg{width:70%}.disc{grid-template-columns:repeat(4,1fr)}.disc div,.aw li{break-inside:avoid}}
+
+@media screen and (min-width:901px){.cover.hero>img.bg{inset:0 max(0px,calc(50vw - 960px)) auto auto;width:min(66%,1080px);height:auto;aspect-ratio:1.5;object-fit:cover;object-position:50% 50%;filter:none;-webkit-mask-image:linear-gradient(90deg,transparent,#000 12%),linear-gradient(0deg,transparent,#000 22%);mask-image:linear-gradient(90deg,transparent,#000 12%),linear-gradient(0deg,transparent,#000 22%);-webkit-mask-composite:source-in;mask-composite:intersect}
+.cover.hero::before{content:"";position:absolute;z-index:1;top:0;bottom:0;right:max(0px,calc(50vw - 960px));width:min(260px,max(0px,calc(50vw - 960px)*2));background:linear-gradient(90deg,transparent,var(--bg))}
+.cover.hero::after{background:linear-gradient(180deg,rgba(13,10,6,.72) 0,rgba(13,10,6,.45) 60px,rgba(13,10,6,0) 150px),linear-gradient(0deg,var(--bg) 2%,rgba(13,10,6,.35) 22%,rgba(13,10,6,0) 45%),linear-gradient(90deg,rgba(13,10,6,.82) 12%,rgba(13,10,6,.5) 34%,rgba(13,10,6,0) 52%)}}
+@media screen and (max-width:900px){.cover.hero{--hh:min(72.0vw,620px,52svh);min-height:0}
+.cover.hero>img.bg{inset:64px 0 auto 0;width:100%;height:var(--hh);object-fit:cover;object-position:50% 30%;filter:none;-webkit-mask-image:linear-gradient(180deg,transparent,#000 14%),linear-gradient(0deg,transparent,#000 22%);mask-image:linear-gradient(180deg,transparent,#000 14%),linear-gradient(0deg,transparent,#000 22%);-webkit-mask-composite:source-in;mask-composite:intersect}
+.cover.hero::after{background:linear-gradient(180deg,rgba(13,10,6,.72) 0,rgba(13,10,6,.45) 60px,rgba(13,10,6,0) 150px)}
+.cover.hero .wrap.in{padding-top:calc(var(--hh) + 50px)}}
+@media print{.cover.hero>img.bg{inset:38mm auto auto 0;width:calc(100% - .3mm);height:150mm;object-fit:cover;object-position:50% 50%;filter:none;-webkit-mask-image:none;mask-image:none;-webkit-mask-composite:source-in;mask-composite:intersect}
+.cover.hero::after{inset:0 -1mm;background:linear-gradient(180deg,var(--bg) 38mm,rgba(13,10,6,0) 60mm,rgba(13,10,6,0) 158mm,var(--bg) 185mm)}.cover.hero .kick{text-shadow:none}}
 </style>
 </head>
 <body>
-<header class="cover">
-  <img class="bg" src="img/cover.webp?v=1792461952" alt="SSENI & BERRI">
+<header class="cover hero">
+  <img class="bg" src="img/cover.webp?v=1798288678" alt="SSENI & BERRI">
   <div class="top"><div class="wrap"><a href="https://artist.grntzero.com/" aria-label="그런트제로 아티스트 전체 보기"><img src="img/gz_logo.png" alt="GRUNT ZERO"></a><span>ARTIST PRESS KIT<br>2027</span></div></div>
   <div class="wrap in">
     <div class="kick">GRUNT ZERO · KIDS DJ DUO</div>
