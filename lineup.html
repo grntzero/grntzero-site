@@ -537,7 +537,7 @@ a:focus-visible,button:focus-visible{outline:2px solid var(--gold2);outline-offs
 <section class="band"><div class="wrap">
   <div class="stats">
     <div><b>226<span style="font-size:.6em">+</span></b><span>지자체 · 기업 고객사</span></div>
-    <div><b>1,700<span style="font-size:.6em">+</span></b><span>누적 공연 횟수 (2022년~)</span><em class="sub">2025년 393회</em></div>
+    <div><b>1,700<span style="font-size:.6em">+</span></b><span>누적 공연 횟수 (2022년~)</span><em class="sub">2026년 453회</em></div>
     <div><b>40<span style="font-size:.55em">만+</span></b><span>누적 관객</span></div>
     <div><b>16</b><span>소속 아티스트 팀</span></div>
   </div>
@@ -918,7 +918,7 @@ a:focus-visible,button:focus-visible{outline:2px solid var(--gold2);outline-offs
   <div class="shd"><h2>CONTACT</h2><span class="kr">섭외 문의</span></div>
   <p class="lede">행사 성격과 예상 인원만 알려주시면, 그에 맞는 공연 구성을 제안드립니다.
     문의는 24시간 접수해 빠르게 답장드리고, 견적·계약서는 당일 준비합니다.</p>
-  <div class="gzbot"><img src="/img/assistant/grunt_ok.webp" alt="" width="120" height="120" loading="lazy"><div class="bub"><span class="nm">비서 그런트</span>안녕하세요, 그런트제로 <b>비서 그런트</b>예요. 남겨 주신 문의는 제가 바로 담당자에게 전해 드릴게요. 급하시면 <a href="tel:18008790"><b>1800-8790</b></a>으로 전화 주셔도 좋아요.</div></div>
+  <div class="gzbot"><img src="/img/assistant/gz_wave.webp?v=1227" alt="" width="120" height="120" loading="lazy"><div class="bub"><span class="nm">비서 그런트</span>안녕하세요, 그런트제로 <b>비서 그런트</b>예요. 남겨 주신 문의는 제가 바로 담당자에게 전해 드릴게요. 급하시면 <a href="tel:18008790"><b>1800-8790</b></a>으로 전화 주셔도 좋아요.</div></div>
   <div class="ctc">
     <div>
       <div class="bignum">1800-8790</div>
@@ -1115,7 +1115,7 @@ document.querySelectorAll('#artist .cph img').forEach(function(im){if(!im.comple
 .gzfab{transition:opacity .25s,transform .25s,visibility .25s}.gzfab.off{opacity:0;transform:translateY(12px);pointer-events:none;visibility:hidden}
 @media(max-width:620px){.gzfab span{display:none}.gzfab{padding:4px}.gzfab img{width:52px;height:52px}}
 </style>
-<a class="gzfab" href="#contact" aria-label="섭외 문의로 가기"><img src="/img/assistant/grunt_face.webp" alt="" width="44" height="44"><span>문의는 비서 그런트에게</span></a>
+<a class="gzfab" href="#contact" aria-label="섭외 문의로 가기"><img src="/img/assistant/gz_face.webp?v=1227" alt="" width="44" height="44"><span>문의는 비서 그런트에게</span></a>
 <script>/* 첫 화면·출연료 표·문의 칸이 보일 땐 버튼 숨김(금액·입력칸 가림 방지) */(function(){var f=document.querySelector('.gzfab');if(!f||!('IntersectionObserver' in window))return;var on={};function u(){var off=false;for(var k in on)if(on[k])off=true;f.classList.toggle('off',off)}['top','fee','tech','contact'].forEach(function(id){var el=document.getElementById(id);if(!el)return;on[id]=(id==='top');new IntersectionObserver(function(e){on[id]=e[0].isIntersecting;u()}).observe(el)});u()})();</script>
 </body>
 </html>
